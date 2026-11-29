@@ -349,6 +349,7 @@ window.addEventListener("unhandledrejection", function(e){
 
       <label class="lb">Klangbild auf einen Griff</label>
       <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button class="ghost eqp" data-eq="bewaehrt" style="flex:1 1 45%">⭐ Bewährt</button>
         <button class="ghost eqp" data-eq="neutral" style="flex:1 1 30%">Neutral</button>
         <button class="ghost eqp" data-eq="sprache" style="flex:1 1 30%">Sprache klar</button>
         <button class="ghost eqp" data-eq="still" style="flex:1 1 30%">Ruhiges Zimmer</button>
@@ -356,6 +357,20 @@ window.addEventListener("unhandledrejection", function(e){
         <button class="ghost eqp" data-eq="nah" style="flex:1 1 30%">Ganz nah am Mikro</button>
       </div>
       <div class="foot" id="eqpresetinfo">Gewählt: <b>Neutral</b></div>
+
+      <div class="hr"></div>
+      <label class="lb">Setup auf einen Griff – Klangbild, roher Ton, Kopfhörer und Hörpause zusammen</label>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <button class="setup1" data-setup="bewaehrt" style="flex:1 1 45%">⭐ Bewährt</button>
+        <button class="ghost setup1" data-setup="kopfhoerer" style="flex:1 1 45%">🎧 Mit Kopfhörer</button>
+        <button class="ghost setup1" data-setup="standard" style="flex:1 1 45%">🏠 Handy-Standard</button>
+      </div>
+      <div class="foot" id="setupinfo">Noch nichts gewählt.</div>
+      <div class="foot">⭐ <b>Bewährt</b> ist das Setup, mit dem es im Feld gut geklappt hat: Rumpeln 100 Hz,
+        Tiefen und Mitten 0, Deutlichkeit +6, Höhen +6, Verstärkung 1,8×, roher Ton an, kein Kopfhörer-Häkchen,
+        Hörpause 1,2 s. Es ist zugleich die Vorgabe für neue Anlagen.<br>
+        🎧 <b>Mit Kopfhörer</b> nimmt dasselbe, lässt aber den Echo-Schutz aus – nur wenn du wirklich Kopfhörer trägst.<br>
+        🏠 <b>Handy-Standard</b> ist die alte Vorgabe: Handy-Verarbeitung an, neutraler Klang, 1,6 s Pause.</div>
 
       <div class="hr"></div>
 
@@ -396,6 +411,7 @@ window.addEventListener("unhandledrejection", function(e){
       <div class="foot" id="echohinweis">Ohne Kopfhörer hört das Mikrofon Mila selbst – dann antwortet sie auf ihr eigenes
         Sprechen und unterbricht sich dauernd. In dem Fall lässt die App dein Mikrofon automatisch stumm, solange sie redet
         (<b>Echo-Schutz</b>). Mit Kopfhörer-Häkchen bleibt das freie Dazwischenreden erhalten.</div>
+      <div class="foot" id="mikstat" style="margin-top:10px"></div>
       <div class="foot">Android dämpft das Mikrofon stark: Rausch- und Echounterdrückung schneiden die hohen
         Konsonanten weg – genau die, an denen die Erkennung hängt. Mit diesem Häkchen geht der <b>unbearbeitete</b> Ton
         an Google. <b>Bitte nur mit Kopfhörern</b>, sonst hört das Mikrofon Mila selbst und sie unterbricht sich.
@@ -433,6 +449,8 @@ window.addEventListener("unhandledrejection", function(e){
           <button class="chip" data-gruppe="grphoeren">👂 Zuhören</button>
           <button class="chip" data-gruppe="grpverbindung">🔌 Verbindung</button>
           <button class="chip" data-gruppe="grpdrive">🧠 Gedächtnis</button>
+          <button class="chip" data-gruppe="grpbilder">🖼 Bilder</button>
+          <button class="chip" data-gruppe="grpwerkzeuge">🧰 Werkzeuge</button>
           <button class="chip" data-gruppe="grptrainer">🎓 Trainer</button>
           <button class="chip" data-gruppe="grpnotreserve">🔋 Notreserve</button>
           <button class="chip" data-gruppe="grpbefehle">📖 Befehle</button>
@@ -655,6 +673,56 @@ window.addEventListener("unhandledrejection", function(e){
     </details>
 
       <h3 class="sec">Wenn etwas fehlt</h3>
+      <h3 class="sec">Bilder</h3>
+      <details class="grp" id="grpbilder"><summary>🖼 Bilder · was im Gedächtnis liegt</summary>
+        <div class="foot">Mila kann Bilder aus deinem Google-Drive-Ordner <b>ansehen</b>: sie beschreibt sie und
+          beantwortet Fragen dazu – auch nach ihrem eigenen Aussehen. Voraussetzung ist die Anmeldung unter 🧠 Google Drive.</div>
+
+        <label class="lb" style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="biAn" style="width:auto">
+          <span>Bilder ansehen erlauben</span>
+        </label>
+
+        <label class="lb">Finden über den Dateinamen (leer = neuestes Bild)</label>
+        <div class="row">
+          <input id="biSuch" placeholder="z. B. Aussehen" style="flex:1" autocomplete="off">
+          <button id="biListe" class="ghost">Suchen</button>
+        </div>
+        <div class="foot" id="biStat"></div>
+        <div id="biBild" style="margin:8px 0"></div>
+        <div class="foot">Das Bild wird <b>nicht</b> hochgeladen – es geht nur zur Beschreibung an Google und
+          bleibt sonst, wo es ist. Erkennen ist kostenlos (die Anfrage zählt wie eine normale Textanfrage).
+          Erstellen neuer Bilder kann sie noch nicht.</div>
+      </details>
+
+      <h3 class="sec">Werkzeuge</h3>
+      <details class="grp" id="grpwerkzeuge"><summary>🧰 Werkzeuge · was sie selbst nachschauen darf</summary>
+        <div class="foot">Im Gespräch darf sie selbst nachsehen, statt zu raten. Sie sagt kurz „einen Moment“,
+          holt die Zahl und antwortet damit. Was sie benutzt, steht im Protokoll.</div>
+
+        <label class="lb" style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="wzAn" style="width:auto">
+          <span>Werkzeuge im Gespräch erlauben</span>
+        </label>
+        <div class="foot">Aus = sie antwortet frei aus dem Kopf. An = sie rechnet, sagt die Uhrzeit und holt das Wetter.</div>
+
+        <label class="lb">Mein Ort fürs Wetter</label>
+        <div class="row">
+          <input id="wzOrt" placeholder="z. B. Neuss" style="flex:1" autocomplete="off">
+          <button id="wzWetter" class="ghost">Wetter testen</button>
+        </div>
+        <div class="foot" id="wzStat"></div>
+
+        <label class="lb">Was sie schon kann</label>
+        <div class="foot">
+          🌤 <b>Wetter</b> – jetzt und heute, für jeden Ort (kostenlos, ohne Schlüssel)<br>
+          🕒 <b>Uhrzeit und Datum</b> – vom Handy, ohne Netz<br>
+          ➗ <b>Rechnen</b> – Grundrechenarten mit Klammern<br>
+          <span style="opacity:.65">📄 Deine Drive-Notizen, Archiv und Aufgaben – das läuft über die Sprachbefehle, nicht über ein Werkzeug.<br>
+          Noch nicht: Bilder ansehen, Bilder erstellen, Internetrecherche.</span>
+        </div>
+      </details>
+
       <h3 class="sec">Trainer</h3>
       <details class="grp" id="grptrainer"><summary>🎓 Trainer · Mila schulen</summary>
         <div class="foot">Hier bringst du ihr <b>deine</b> Aussprache bei: ein Satz, den du wirklich sagst,
@@ -755,6 +823,9 @@ window.addEventListener("unhandledrejection", function(e){
           <button id="upTake" class="ghost" style="flex:1" disabled>Übernehmen</button>
           <button id="upReload" class="ghost" style="flex:1;display:none">Seite neu laden</button>
         </div>
+        <div class="row">
+          <button id="upTest" class="ghost" style="flex:1">Selbsttest der Wege</button>
+        </div>
         <div class="foot" id="upStat"></div>
         <label class="lb">Wo nachgesehen wird (Zeiger-Datei)</label>
         <input id="upQuelle" spellcheck="false" autocomplete="off">
@@ -795,7 +866,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v7.6";
+const VERSION = "v8.1";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -831,6 +902,270 @@ const BEFEHL_RULE = "\n\nBEFEHLE DER APP: Die App hat eigene Sprachbefehle und f
   + "Wenn ich einen solchen Befehl sage, führt ihn die App aus. Behaupte deshalb niemals, du würdest "
   + "etwas anzeigen, öffnen, speichern oder archivieren – das ist nicht deine Aufgabe und stimmt nicht. "
   + "Sage höchstens ein kurzes Wort wie „erledigt“. Frage nicht nach, ob du es tun sollst.";
+
+/* ---------- Werkzeuge: sie darf selbst nachschauen ---------- */
+const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu raten: "
+  + "„wetter“ für Wetter und Vorhersage (Ort notfalls aus dem Gespräch), "
+  + "„uhrzeit“ für Datum und Uhrzeit, „rechnen“ für jede Rechnung. "
+  + "Sage kurz „einen Moment“, rufe das Werkzeug auf und antworte dann mit dem Ergebnis. "
+  + "„bild“ sieh dir ein Bild aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild erwähne oder "
+  + "nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
+  + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
+  + "antwortet, sage das ehrlich. Internetrecherche kann die App noch nicht.";
+
+const TOOL_DECLS = [
+  {
+    name: "wetter",
+    description: "Aktuelles Wetter und Vorhersage für einen Ort. Ohne Ortsangabe gilt der eingestellte Heimatort.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        ort: {type: "STRING", description: "Stadt oder Ort, z. B. Neuss oder Düsseldorf. Leer lassen für den Heimatort."}
+      }
+    }
+  },
+  {
+    name: "uhrzeit",
+    description: "Sagt Datum, Wochentag und die genaue Uhrzeit des Handys.",
+    parameters: {type: "OBJECT", properties: {}}
+  },
+  {
+    name: "bild",
+    description: "Sieht ein Bild aus dem Drive-Gedächtnis an: beschreibt es und beantwortet eine Frage dazu.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        suchwort: {type: "STRING", description: "Teil des Dateinamens, z. B. Aussehen, Mila, Hund. Leer = neuestes Bild."},
+        frage: {type: "STRING", description: "Was soll aus dem Bild beantwortet werden? Leer = einfach beschreiben."}
+      }
+    }
+  },
+  {
+    name: "rechnen",
+    description: "Rechnet eine einfache Rechenaufgabe aus (Grundrechenarten, Klammern, Prozent nicht).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        aufgabe: {type: "STRING", description: "Die Aufgabe in Zahlen und Rechenzeichen, z. B. 17*24+3"}
+      },
+      required: ["aufgabe"]
+    }
+  }
+];
+
+const WETTER_CODE = {
+  0: "klar", 1: "überwiegend klar", 2: "leicht bewölkt", 3: "bedeckt",
+  45: "Nebel", 48: "Reifnebel", 51: "leichter Niesel", 53: "Niesel", 55: "starker Niesel",
+  56: "gefr. Niesel", 57: "gefr. Niesel", 61: "leichter Regen", 63: "Regen", 65: "starker Regen",
+  66: "gefr. Regen", 67: "gefr. Regen", 71: "leichter Schneefall", 73: "Schneefall", 75: "starker Schneefall",
+  77: "Schneegriesel", 80: "leichte Schauer", 81: "Schauer", 82: "heftige Schauer",
+  85: "Schneeschauer", 86: "starke Schneeschauer", 95: "Gewitter", 96: "Gewitter mit Hagel", 99: "Gewitter mit Hagel"
+};
+function wetterWort(code){ return WETTER_CODE[Number(code)] || ("Wetterlage " + code); }
+
+function holeJson(url, ms){
+  return new Promise((res, rej) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms || 9000);
+    fetch(url, {cache: "no-store", signal: ctl.signal})
+      .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(j => { clearTimeout(t); res(j); })
+      .catch(e => { clearTimeout(t); rej(e); });
+  });
+}
+
+function werkzeugUhrzeit(){
+  const d = new Date();
+  const zeit = d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+  const tag  = d.toLocaleDateString("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric"});
+  return "Es ist " + zeit + " Uhr am " + tag + ".";
+}
+
+function werkzeugRechnen(aufgabe){
+  const roh = String(aufgabe || "");
+  let a = roh.replace(/[^0-9+\-*/().,%\s]/g, "").replace(/,/g, ".").replace(/\s+/g, " ").trim();
+  if(!a || !/[0-9]/.test(a)) return "Ich habe keine Rechenaufgabe erkannt.";
+  if(!/[+\-*/]/.test(a)) return "Da ist keine Rechenart drin – „" + roh.slice(0, 40) + "“ ist schon eine Zahl.";
+  try{
+    const r = Function("\"use strict\"; return (" + a + ");")();
+    if(typeof r !== "number" || !isFinite(r)) return "Das ergibt keine sinnvolle Zahl.";
+    const schoen = Math.round(r * 1e6) / 1e6;
+    /* deutsche Schreibweise: Punkt ist Tausender/Dezimaltrenner → Komma */
+    return a.replace(/\./g, ",") + " = " + String(schoen).replace(".", ",");
+  }catch(e){ return "Das konnte ich nicht rechnen."; }
+}
+
+async function werkzeugWetter(ort){
+  let name = String(ort || S.ort || "Neuss").replace(/[<>]/g, "").trim() || "Neuss";
+  const ziel = name;
+  let lat = null, lon = null;
+  const paar = name.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(paar){ lat = Number(paar[1]); lon = Number(paar[2]); }
+  else{
+    try{
+      const g = await holeJson("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name="
+        + encodeURIComponent(name), 8000);
+      const treffer = g && g.results && g.results[0];
+      if(treffer){
+        lat = Number(treffer.latitude); lon = Number(treffer.longitude);
+        name = treffer.name + (treffer.country ? " (" + treffer.country + ")" : "");
+      }
+    }catch(e){ /* unten Rückfallweg */ }
+  }
+  if(lat === null || !isFinite(lat)) return "Den Ort „" + ziel + "“ habe ich nicht gefunden.";
+  let w = null;
+  try{
+    w = await holeJson("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
+      + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m"
+      + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+      + "&forecast_days=2&timezone=Europe%2FBerlin", 9000);
+  }catch(e){
+    /* Rückfallweg: wttr.in liefert auch ohne Schlüssel */
+    try{
+      const j = await holeJson("https://wttr.in/" + encodeURIComponent(ziel) + "?format=j1&lang=de", 9000);
+      const c = j && j.current_condition && j.current_condition[0];
+      if(c) return "In " + ziel + " sind es " + c.temp_C + " Grad (gefühlt " + c.FeelsLikeC + "), "
+        + String((c.lang_de && c.lang_de[0] && c.lang_de[0].value) || c.weatherDesc[0].value).trim()
+        + ", Wind " + c.windspeedKmph + " km/h.";
+    }catch(e2){ /* egal */ }
+    return "Die Wetterdaten sind gerade nicht erreichbar. Sag es ehrlich, statt Zahlen zu erfinden.";
+  }
+  const c = w.current || {};
+  const d = w.daily || {};
+  const temp = Math.round(Number(c.temperature_2m));
+  const gefuehlt = Math.round(Number(c.apparent_temperature));
+  const max = d.temperature_2m_max && d.temperature_2m_max[0] != null ? Math.round(Number(d.temperature_2m_max[0])) : null;
+  const min = d.temperature_2m_min && d.temperature_2m_min[0] != null ? Math.round(Number(d.temperature_2m_min[0])) : null;
+  const regen = d.precipitation_probability_max && d.precipitation_probability_max[0] != null
+    ? Math.round(Number(d.precipitation_probability_max[0])) : null;
+  let text = "In " + name + " sind es " + temp + " Grad (gefühlt " + gefuehlt + "), "
+    + wetterWort(c.weather_code) + ", Wind " + Math.round(Number(c.wind_speed_10m)) + " km/h.";
+  if(max !== null && min !== null) text += " Heute " + min + " bis " + max + " Grad";
+  if(regen !== null) text += ", Regenwahrscheinlichkeit " + regen + " Prozent";
+  if(max !== null) text += ".";
+  return text;
+}
+
+async function werkzeugAusfuehren(tc){
+  const antworten = [];
+  for(const aufruf of (tc.functionCalls || [])){
+    const name = aufruf.name, args = aufruf.args || {};
+    let ergebnis = "";
+    try{
+      if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort);
+      else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
+      else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
+      else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
+      else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
+    }catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e.message || e); }
+    feed("ok", "Werkzeug „" + name + "“ → " + String(ergebnis).slice(0, 140));
+    antworten.push({id: aufruf.id, name: name, response: {result: ergebnis}});
+  }
+  try{
+    if(ws && ws.readyState === 1) ws.send(JSON.stringify({toolResponse: {functionResponses: antworten}}));
+    else feed("w", "Werkzeug-Antwort konnte nicht gesendet werden – Sitzung nicht offen");
+  }catch(e){ feed("w", "Werkzeug-Antwort nicht gesendet: " + (e.message || e)); }
+}
+
+/* ---------- Bilder aus dem Gedächtnis ansehen ---------- */
+async function bilderSuchen(such){
+  if(!upDriveBereit()) throw new Error("Nicht bei Drive angemeldet");
+  let q = "mimeType contains 'image/' and trashed=false";
+  const w = String(such || "").trim();
+  if(w) q += " and name contains '" + w.replace(/'/g, "") + "'";
+  const r = await driveApi("files", {
+    q: q, orderBy: "modifiedTime desc", pageSize: "12",
+    fields: "files(id,name,mimeType,size,modifiedTime)"
+  });
+  const j = await r.json();
+  return j.files || [];
+}
+function bildVerkleinern(dataUrl){
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      try{
+        const max = 1024;
+        const s = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round((img.width || 1) * s));
+        c.height = Math.max(1, Math.round((img.height || 1) * s));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const url = c.toDataURL("image/jpeg", 0.85);
+        res({mime: "image/jpeg", b64: String(url).split(",")[1] || "", dataUrl: url});
+      }catch(e){ rej(e); }
+    };
+    img.onerror = () => rej(new Error("Bild nicht lesbar"));
+    img.src = dataUrl;
+  });
+}
+async function bildHolen(id, mime){
+  const r = await driveApi("files/" + id, {alt: "media", supportsAllDrives: "true"});
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if(buf.length > 12 * 1024 * 1024) throw new Error("Bild ist zu groß (" + Math.round(buf.length / 1048576) + " MB)");
+  const roh = "data:" + (mime || "image/jpeg") + ";base64," + b64encode(buf);
+  try{ return await bildVerkleinern(roh); }
+  catch(e){ return {mime: mime || "image/jpeg", b64: b64encode(buf), dataUrl: roh}; }
+}
+async function bildModellErmitteln(){
+  if(S.bildModell) return S.bildModell;
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(S.key) + "&pageSize=200");
+  const j = await r.json();
+  const liste = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1);
+  const gut = liste.find(m => /flash/i.test(m.name) && !/live|thinking/i.test(m.name)) || liste[0];
+  const name = String((gut || {}).name || "").replace(/^models\//, "");
+  if(name){ S.bildModell = name; save(); }
+  return name;
+}
+async function bildDeuten(bild, frage){
+  const f = String(frage || "").trim() || "Beschreibe knapp, was auf dem Bild zu sehen ist.";
+  const anfrage = async (modell) => {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell + ":generateContent?key=" + encodeURIComponent(S.key);
+    const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        contents: [{role: "user", parts: [
+          {inlineData: {mimeType: bild.mime, data: bild.b64}},
+          {text: f}
+        ]}],
+        generationConfig: {temperature: 0.2, maxOutputTokens: 400}
+      })});
+    const j = await res.json();
+    if(j.error) throw new Error(j.error.message || "Google-Fehler");
+    const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
+      .map(x => x.text || "").join("").trim();
+    if(!text) throw new Error("keine Beschreibung erhalten");
+    return text;
+  };
+  try{ return await anfrage(S.bildModell || TEXT_MODEL); }
+  catch(e){
+    const zweit = await bildModellErmitteln();
+    if(zweit && zweit !== (S.bildModell || TEXT_MODEL)) return await anfrage(zweit);
+    throw e;
+  }
+}
+async function bildAnsehen(id, mime, frage){
+  const bild = await bildHolen(id, mime);
+  const text = await bildDeuten(bild, frage);
+  return {text: text, dataUrl: bild.dataUrl, mime: bild.mime};
+}
+async function werkzeugBild(suchwort, frage){
+  if(S.bilder === false) return "Bilder ansehen ist in den Einstellungen ausgeschaltet.";
+  if(!upDriveBereit()) return "Ich komme gerade nicht an Drive – bitte einmal unter 🧠 Google Drive anmelden.";
+  if(!S.key) return "Ohne Gemini-Schlüssel kann ich Bilder nicht deuten.";
+  let dateien = [];
+  try{ dateien = await bilderSuchen(suchwort); }
+  catch(e){ return "Die Bildersuche ging schief: " + (e.message || e); }
+  if(!dateien.length) return "Im Gedächtnis finde ich kein Bild" + (String(suchwort || "").trim() ? " mit „" + suchwort + "“" : "") + ".";
+  const d = dateien[0];
+  try{
+    const r = await bildAnsehen(d.id, d.mimeType, frage);
+    if($("biBild")) $("biBild").innerHTML = "<img src=\"" + r.dataUrl + "\" alt=\"\" style=\"max-width:100%;border-radius:12px\">";
+    if(!frage && $("biStat")){ /* nichts überschreiben */ }
+    return "Bild „" + d.name + "“: " + r.text;
+  }catch(e){
+    return "Das Bild „" + d.name + "“ konnte ich nicht deuten: " + (e.message || e);
+  }
+}
 
 /* ---------- Antwortlänge: der Grund, warum sie nur zwei Sätze sagte ---------- */
 const LAENGE_TEXTE = {
@@ -886,11 +1221,12 @@ let S = {
   ttsModel:"gemini-3.8-flash-tts", ttsVoice:"Kore",
   briefing:DEFAULT_BRIEFING, vad:"auto", log:[],
   sil:1200, duplex:"full", resum:"", stats:true, reASR:false, micGain:1.8, wakeWorte:[], laenge:"auto", reconn:"schnell",
-  eq:{ preset:"neutral", hp:100, b1:0, b2:0, b3:0, b4:0 }, rawMic:false, wake:false,
+  eq:{ preset:"bewaehrt", hp:100, b1:0, b2:0, b3:6, b4:6 }, rawMic:true, wake:false,
   pttGrace:1600, sysVoice:"", sysRate:1.0, voiceMode:"auto",
   voiceRoute:"gemini", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
   driveClientId:MILA_CLIENT_ID,
-  driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{}
+  driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
+  werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt"
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -913,6 +1249,24 @@ function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,
      Mitschrift mit Unsinn überschrieben („Nerv. Nerv. Nerv.") und gebremst.
      Einmal hart aus – wer ihn will, kann ihn wieder einschalten. */
   if(!S.reASRaus){ S.reASR = false; S.reASRaus = true; save(); }
+  /* v8.0: Das im Feld bewährte Mikrofon-Setup (roher Ton, Deutlichkeit +6, Höhen +6, Pause 1,2 s)
+     einmalig setzen – aber nur, wenn niemand je etwas verstellt hat. Eigene Einstellungen
+     bleiben unangetastet. */
+  if(!S.setupBewaehrtGesetzt){
+    const e0 = (S.eq && typeof S.eq === "object") ? S.eq : {};
+    const unberuehrt = (!e0.preset || e0.preset === "neutral")
+      && !Number(e0.b1) && !Number(e0.b2) && !Number(e0.b3) && !Number(e0.b4)
+      && S.rawMic !== true && S.headphones !== true;
+    if(unberuehrt){
+      S.eq = {preset: "bewaehrt", hp: 100, b1: 0, b2: 0, b3: 6, b4: 6};
+      S.rawMic = true;
+      S.headphones = false;
+      S.sil = 1200;
+      S.setupName = "bewaehrt";
+    }
+    S.setupBewaehrtGesetzt = true;
+    save();
+  }
   if(!S.duplex) S.duplex = "full";
   if(!S.pttGrace) S.pttGrace = 1600;
   if(!S.sysRate)  S.sysRate = 1.0;
@@ -1131,6 +1485,9 @@ function spieltGerade(){
 
 /* ---------- Mikrofon-Equalizer ---------- */
 const EQ_PRESETS = {
+  /* Das Setup, mit dem es im Feld nachweislich gut ging (Stand v5.6):
+     Rumpeln 100 Hz, Tiefen und Mitten 0, Deutlichkeit +6, Höhen +6, Verstärkung 1,8×. */
+  bewaehrt:{ hp:100, b1:0,  b2:0,  b3:6, b4:6,  gain:1.8, text:"Bewährt (so versteht sie mich)" },
   neutral: { hp:100, b1:0,  b2:0,  b3:0, b4:0,  gain:1.8, text:"Neutral" },
   sprache: { hp:120, b1:-3, b2:2,  b3:5, b4:1,  gain:2.0, text:"Sprache klar" },
   still:   { hp:130, b1:-2, b2:1,  b3:3, b4:0,  gain:2.0, text:"Ruhiges Zimmer" },
@@ -1501,7 +1858,11 @@ function connect(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + S.briefing + DRIVE_PART() + RUHE_RULE + laengeRegel() + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + LANG_TAIL }] },
+      systemInstruction: { parts: [{ text: LANG_RULE + S.briefing + DRIVE_PART() + RUHE_RULE + laengeRegel()
+        + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE) + LANG_TAIL }] },
+      /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
+         Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
+      ...(S.werkzeuge === false ? {} : {tools: [{functionDeclarations: TOOL_DECLS}]}),
       /* v4.3: Google riet die Sprache (leeres {} = automatisch erkennen) und schrieb
          dein Deutsch als Spanisch, Vietnamesisch oder Koreanisch mit. Mit einem
          BCP-47-Hinweis wird fest auf Deutsch erkannt – Eingang (Mitschrift) wie Ausgang. */
@@ -1549,6 +1910,13 @@ function connect(frisch){
     window.__msgN = (window.__msgN || 0) + 1;
     if(window.__msgN <= 8){
       feed("", "Antwort " + window.__msgN + ": " + Object.keys(msg).slice(0, 4).join(", "));
+    }
+
+    if(msg.toolCall){
+      feed("", "Google bittet um ein Werkzeug: "
+        + (msg.toolCall.functionCalls || []).map(f => f.name).join(", "));
+      werkzeugAusfuehren(msg.toolCall);
+      return;
     }
 
     if(msg.setupComplete){
@@ -2468,48 +2836,114 @@ async function upMerken(html){
     tx.onerror = () => rej(tx.error || new Error("Speichern abgelehnt"));
   });
 }
+const UP_ZEIGER_ID = "1sOmzjRXoovX13bHaH09lnU0imEVHt057";
+function upDriveBereit(){
+  return typeof driveToken !== "undefined" && !!driveToken && Date.now() < (driveTokenUntil - 60000);
+}
+function upIdAus(text){
+  const m = String(text || "").match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+  if(m) return m[1];
+  const n = String(text || "").trim().match(/^[A-Za-z0-9_-]{25,}$/);
+  return n ? n[0] : "";
+}
+/* Weg 1: Drive-API mit dem Token, das fürs Gedächtnis schon da ist.
+   googleapis.com erlaubt CORS – dieser Weg funktioniert auch dort, wo der
+   offene Download-Link im Browser abgewiesen wird („Failed to fetch“). */
+async function upApiText(id){
+  if(!upDriveBereit()) throw new Error("kein Drive-Token");
+  const r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id)
+    + "?alt=media&supportsAllDrives=true",
+    {headers: {Authorization: "Bearer " + driveToken}, cache: "no-store"});
+  if(!r.ok) throw new Error("Drive-API " + r.status);
+  return await r.text();
+}
+/* Weg 2: der offene Download-Link, ohne Anmeldung */
+async function upOffenText(url){
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache: "no-store"});
+  if(!r.ok) throw new Error("Direkt HTTP " + r.status);
+  return await r.text();
+}
+/* Weg 3: die neueste Mila-App-*.html im Drive (nur mit Token) */
+async function upNeuesteId(){
+  if(!upDriveBereit()) throw new Error("kein Drive-Token");
+  const r = await fetch("https://www.googleapis.com/drive/v3/files"
+    + "?q=" + encodeURIComponent("name contains 'Mila-App-' and trashed=false")
+    + "&orderBy=" + encodeURIComponent("modifiedTime desc") + "&pageSize=5&fields=files(id,name,modifiedTime)",
+    {headers: {Authorization: "Bearer " + driveToken}, cache: "no-store"});
+  if(!r.ok) throw new Error("Drive-Suche " + r.status);
+  const j = await r.json();
+  const f = (j.files || [])[0];
+  if(!f) throw new Error("keine Datei gefunden");
+  return f.id;
+}
 async function upHolen(){
   const feld = $("upQuelle");
   const quelle = (feld && feld.value.trim()) || UP_ZEIGER;
+  const spuren = [];
   upFund = null;
   if($("upTake")) $("upTake").disabled = true;
   upStat("Ich frage nach …");
+
+  /* 1. Zeiger lesen – beide Wege, der zweite als Rückfall */
   let zeiger = "";
   try{
-    const r = await fetch(quelle + (quelle.includes("?") ? "&" : "?") + "t=" + Date.now(), {cache: "no-store"});
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    zeiger = await r.text();
-  }catch(e){
-    upStat("<b>Zeiger nicht erreichbar:</b> " + (e.message || e), "bad");
-    return null;
+    zeiger = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(quelle);
+    spuren.push("Zeiger über " + (upDriveBereit() ? "Drive-API" : "offenen Link"));
+  }catch(e1){
+    spuren.push("Zeiger 1: " + (e1.message || e1));
+    try{
+      zeiger = upDriveBereit() ? await upOffenText(quelle) : await upApiText(UP_ZEIGER_ID);
+      spuren.push("Zeiger über den zweiten Weg");
+    }catch(e2){
+      spuren.push("Zeiger 2: " + (e2.message || e2));
+    }
   }
+
+  /* 2. Welche Kennung ist gemeint? */
+  let id = upIdAus(zeiger);
   let ziel = (String(zeiger).match(/https:\/\/[^\s"'<>]+/) || [])[0] || "";
-  if(!ziel){
-    const idm = String(zeiger).match(/[A-Za-z0-9_-]{25,}/);
-    if(idm) ziel = "https://drive.usercontent.google.com/download?id=" + idm[0] + "&export=download";
+  if(!id && !ziel){
+    try{ id = await upNeuesteId(); spuren.push("Zeiger unlesbar, nehme die neueste Datei im Drive"); }
+    catch(e3){ spuren.push("Drive-Suche: " + (e3.message || e3)); }
   }
-  if(!ziel){
-    upStat("<b>Im Zeiger steht keine Adresse.</b> Inhalt: <code>"
-      + String(zeiger).slice(0,140).replace(/</g,"&lt;") + "</code>", "bad");
+  if(!ziel && id) ziel = "https://drive.usercontent.google.com/download?id=" + id + "&export=download";
+
+  if(!id && !ziel){
+    upStat("<b>Ich komme nicht an die neue Fassung.</b><br>"
+      + "Versucht: " + spuren.join(" · ")
+      + "<br>Hilfe: einmal unter 🧠 <b>Google Drive</b> anmelden – mit Anmeldung nimmt die App den sicheren Weg über die "
+      + "Drive-Schnittstelle. Oder die Fassung über GitHub holen (Actions ▸ Run workflow).", "bad");
     return null;
   }
-  const idm2 = ziel.match(/id=([A-Za-z0-9_-]{10,})/);
-  if(idm2 && !/usercontent\.google\.com/.test(ziel))
-    ziel = "https://drive.usercontent.google.com/download?id=" + idm2[1] + "&export=download";
-  upStat("Ich lade die Fassung … das dauert ein paar Sekunden.");
-  let html = "";
-  try{
-    const r = await fetch(ziel, {cache: "no-store"});
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    html = await r.text();
-  }catch(e){
-    upStat("<b>Datei nicht ladbar:</b> " + (e.message || e), "bad");
+
+  /* 3. Die App-Datei selbst holen */
+  let html = "", fehler = [];
+  if(id){
+    try{ html = await upApiText(id); spuren.push("Datei über Drive-API"); }
+    catch(e){ fehler.push("API: " + (e.message || e)); }
+  }
+  if(!html && ziel){
+    try{ html = await upOffenText(ziel); spuren.push("Datei über offenen Link"); }
+    catch(e){ fehler.push("Direkt: " + (e.message || e)); }
+  }
+  if(!html && !id){
+    try{
+      id = await upNeuesteId();
+      html = await upApiText(id);
+      spuren.push("Datei über Drive-Suche");
+    }catch(e){ fehler.push("Suche: " + (e.message || e)); }
+  }
+  if(!html){
+    upStat("<b>Datei nicht ladbar.</b><br>Versucht: " + spuren.concat(fehler).join(" · ")
+      + "<br>Hilfe: einmal unter 🧠 Google Drive anmelden, dann hier erneut.", "bad");
     return null;
   }
+
+  /* 4. Prüfen, ob es wirklich die App ist */
   const v = (String(html).match(/const\s+VERSION\s*=\s*"([^"]+)"/) || [])[1] || "";
   if(!v || !/<\/html>/i.test(html) || html.length < 50000){
     upStat("<b>Das ist keine App-Datei</b> – " + Math.round(html.length / 1024) + " KB, Version: "
-      + (v || "keine gefunden") + ".", "bad");
+      + (v || "keine gefunden") + ".<br>Versuchte Wege: " + spuren.join(" · "), "bad");
     return null;
   }
   upFund = {html: html, v: v, kb: Math.round(html.length / 1024)};
@@ -2517,11 +2951,22 @@ async function upHolen(){
   upStat("Im Netz: <b>" + v + "</b> · " + upFund.kb + " KB<br>Hier läuft: <b>" + VERSION + "</b><br>"
     + (neuer ? "<b>Neuere Fassung gefunden</b> – auf „Übernehmen“ tippen."
              : (v === VERSION ? "Das ist dieselbe Fassung – nichts zu tun."
-                              : "Die im Netz ist älter – nichts zu tun.")),
+                              : "Die im Netz ist älter – nichts zu tun."))
+    + "<br><span style='opacity:.6'>Weg: " + spuren.join(" · ") + "</span>",
     neuer ? "ok" : "");
   if($("upTake")) $("upTake").disabled = !neuer;
   return upFund;
 }
+async function upSelbsttest(){
+  const zeilen = [];
+  zeilen.push("Anmeldung bei Drive: " + (upDriveBereit() ? "<b>ja</b>" : "<b>nein</b> (nur offener Link möglich)"));
+  try{ const t = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(UP_ZEIGER); zeilen.push("Zeiger lesen: <b>geht</b> – " + t.trim().slice(0, 70)); }
+  catch(e){ zeilen.push("Zeiger lesen: <b>scheitert</b> – " + (e.message || e)); }
+  try{ const id = await upNeuesteId(); zeilen.push("Neueste Datei im Drive: <b>" + id + "</b>"); }
+  catch(e){ zeilen.push("Neueste Datei im Drive: " + (e.message || e)); }
+  upStat(zeilen.join("<br>"));
+}
+
 async function upUebernehmen(){
   if(!upFund || !$("upTake") || $("upTake").disabled){ upStat("Erst „Nachsehen“ drücken.", "warn"); return; }
   try{
@@ -2535,6 +2980,7 @@ async function upUebernehmen(){
   if($("upReload")) $("upReload").style.display = "";
 }
 if($("upCheck"))  $("upCheck").addEventListener("click", () => upHolen());
+if($("upTest"))   $("upTest").addEventListener("click", () => upSelbsttest());
 if($("upTake"))   $("upTake").addEventListener("click", () => upUebernehmen());
 if($("upReload")) $("upReload").addEventListener("click", () => location.reload());
 if($("upQuelle")){
@@ -2542,6 +2988,87 @@ if($("upQuelle")){
   $("upQuelle").addEventListener("change", () => { S.upQuelle = $("upQuelle").value.trim(); save(); });
 }
 if($("upAkt")) $("upAkt").textContent = VERSION;
+
+/* ---------- Bedienung der Werkzeuge ---------- */
+if($("wzAn")){
+  $("wzAn").checked = S.werkzeuge !== false;
+  $("wzAn").addEventListener("change", () => { S.werkzeuge = $("wzAn").checked; save(); });
+}
+if($("wzOrt")){
+  $("wzOrt").value = S.ort || "Neuss";
+  $("wzOrt").addEventListener("change", () => { S.ort = $("wzOrt").value.trim() || "Neuss"; save(); });
+}
+/* ---------- Bedienung der Bilder ---------- */
+if($("biAn")){
+  $("biAn").checked = S.bilder !== false;
+  $("biAn").addEventListener("change", () => { S.bilder = $("biAn").checked; save(); });
+}
+function biStatSetzen(h, c){ const e = $("biStat"); if(e){ e.className = "foot " + (c || ""); e.innerHTML = h; } }
+async function biSuchenUndZeigen(){
+  if(!upDriveBereit()){ biStatSetzen("<b>Erst unter 🧠 Google Drive anmelden.</b> Ohne Anmeldung komme ich nicht an die Bilder.", "bad"); return; }
+  biStatSetzen("Ich schaue in Drive nach …");
+  if($("biBild")) $("biBild").innerHTML = "";
+  let dateien = [];
+  try{ dateien = await bilderSuchen(($("biSuch") || {}).value || ""); }
+  catch(e){ biStatSetzen("<b>Suche ging schief:</b> " + (e.message || e), "bad"); return; }
+  if(!dateien.length){ biStatSetzen("Kein Bild gefunden" + (($("biSuch") || {}).value ? " mit „" + $("biSuch").value + "“" : "") + ".", "warn"); return; }
+  biStatSetzen("Gefunden: <b>" + dateien.length + "</b> Bild(er). Antippen zum Ansehen.");
+  const box = $("biStat");
+  if(box){
+    box.innerHTML = dateien.map((f, i) =>
+      "<div class=\"row\" style=\"margin:4px 0\"><button class=\"chip biZeig\" data-nr=\"" + i + "\" style=\"padding:5px 10px\">ansehen</button>"
+      + "<span style=\"flex:1;opacity:.85\">" + String(f.name).replace(/</g, "&lt;")
+      + "<span style=\"opacity:.6\"> · " + String(f.modifiedTime || "").slice(0, 10) + "</span></span></div>").join("");
+    box.querySelectorAll(".biZeig").forEach(b => b.addEventListener("click", async () => {
+      const f = dateien[Number(b.dataset.nr)];
+      if(!f) return;
+      biStatSetzen("Ich sehe mir „" + String(f.name).replace(/</g, "&lt;") + "“ an …");
+      try{
+        const r = await bildAnsehen(f.id, f.mimeType, ($("biFrage") || {}).value || "");
+        if($("biBild")) $("biBild").innerHTML = "<img src=\"" + r.dataUrl + "\" alt=\"\" style=\"max-width:100%;border-radius:12px\">";
+        biStatSetzen("<b>" + String(f.name).replace(/</g, "&lt;") + ":</b><br>" + String(r.text).replace(/</g, "&lt;"), "ok");
+      }catch(e){
+        biStatSetzen("<b>Ging nicht:</b> " + (e.message || e), "bad");
+      }
+    }));
+  }
+}
+if($("biListe")) $("biListe").addEventListener("click", () => biSuchenUndZeigen());
+
+/* ---------- Mikrofon: wie sie dich gerade hört ---------- */
+function mikStand(){
+  const e = $("mikstat"); if(!e) return;
+  const roh = S.rawMic === true, kh = S.headphones === true;
+  const p = ((Number(S.sil) || 2200) / 1000).toFixed(1).replace(".", ",");
+  const preset = (S.eq && S.eq.preset) || "neutral";
+  const bewaehrt = preset === "bewaehrt" && roh && !kh && (Number(S.sil) || 0) <= 1300;
+  const gut = roh && !kh;
+  e.className = "foot " + (gut ? "ok" : "warn");
+  e.innerHTML = (bewaehrt ? "⭐ <b>Bewährtes Setup ist aktiv.</b><br>" : "")
+    + "So hört sie dich gerade: <b>" + (roh ? "roher Ton" : "Handy-Verarbeitung an") + "</b> · "
+    + (kh ? "mit Kopfhörer-Häkchen" : "ohne Kopfhörer") + " · Pause " + p + " s · Klangbild "
+    + ((EQ_PRESETS[preset] || {}).text || "eigenes") + "<br>"
+    + (roh
+        ? (kh ? "Kopfhörer-Häkchen ist an – dann ist der Echo-Schutz aus. Nur setzen, wenn du wirklich Kopfhörer trägst."
+              : "So ist es gedacht: roher Ton, und der Echo-Schutz greift, solange sie spricht.")
+        : "Die Handy-Verarbeitung schneidet Konsonanten weg. Häkchen „roher Ton“ setzen, wenn sie dich schlecht versteht.");
+}
+mikStand();
+["rawmic", "headphones", "grace"].forEach(id => {
+  const e = $(id);
+  if(e) e.addEventListener("change", () => setTimeout(mikStand, 0));
+});
+
+if($("wzWetter")) $("wzWetter").addEventListener("click", async () => {
+  const ziel = $("wzStat");
+  if(ziel){ ziel.className = "foot"; ziel.innerHTML = "Ich frage nach …"; }
+  const text = await werkzeugWetter(($("wzOrt") || {}).value || S.ort);
+  if(ziel){
+    const gut = !/nicht gefunden|nicht erreichbar|schief/i.test(text);
+    ziel.className = "foot " + (gut ? "ok" : "bad");
+    ziel.innerHTML = String(text).replace(/</g, "&lt;");
+  }
+});
 if($("nameAdd"))      $("nameAdd").addEventListener("click", () => {
   const i = $("nameHand"); if(!i) return;
   const w = i.value.trim();
@@ -3337,6 +3864,7 @@ eqBind("eqhp", "hp"); eqBind("eqb1", "b1"); eqBind("eqb2", "b2"); eqBind("eqb3",
 
 document.querySelectorAll(".eqp").forEach(b => {
   b.addEventListener("click", () => {
+    if(b.dataset.eq === "bewaehrt"){ setupAnwenden("bewaehrt"); return; }   /* gilt für alles, nicht nur den Klang */
     const p = EQ_PRESETS[b.dataset.eq];
     if(!p) return;
     const e = eqState();
@@ -3346,6 +3874,62 @@ document.querySelectorAll(".eqp").forEach(b => {
     toast("Klangbild: " + p.text, 4000);
   });
 });
+const SETUP_PRESETS = {
+  bewaehrt:  {text: "⭐ Bewährt",        eq: "bewaehrt", rawMic: true,  headphones: false, sil: 1200},
+  kopfhoerer:{text: "🎧 Mit Kopfhörer",  eq: "bewaehrt", rawMic: true,  headphones: true,  sil: 1200},
+  standard:  {text: "🏠 Handy-Standard", eq: "neutral",  rawMic: false, headphones: false, sil: 1600}
+};
+function setupAnwenden(key){
+  const p = SETUP_PRESETS[key];
+  if(!p) return;
+  const e = EQ_PRESETS[p.eq] || EQ_PRESETS.neutral;
+  S.eq = {preset: p.eq, hp: e.hp, b1: e.b1, b2: e.b2, b3: e.b3, b4: e.b4};
+  S.rawMic = p.rawMic;
+  S.headphones = p.headphones;
+  S.sil = p.sil;
+  S.reASR = false;
+  S.setupName = key;
+  if($("rawmic")) $("rawmic").checked = p.rawMic;
+  if($("headphones")) $("headphones").checked = p.headphones;
+  if($("sil")) $("sil").value = p.sil;
+  try{ setMicGain(e.gain); }catch(err){}
+  try{ eqToUI(); applyEQ(); }catch(err){}
+  save();
+  try{ mikStand(); }catch(err){}
+  setupMarkieren();
+  toast("Setup geladen: " + p.text, 4000);
+  feed("ok", "Mikrofon-Setup gewechselt: " + p.text);
+}
+function setupMarkieren(){
+  /* Weiß die App noch nicht, welches Setup gilt, wird es aus den Werten abgeleitet. */
+  if(!S.setupName){
+    const e = S.eq || {};
+    if(e.preset === "bewaehrt" && S.rawMic === true && S.headphones !== true) S.setupName = "bewaehrt";
+    else if(e.preset === "neutral" && S.rawMic !== true) S.setupName = "standard";
+  }
+  document.querySelectorAll(".setup1").forEach(b => {
+    const an = b.dataset.setup === S.setupName;
+    b.classList.toggle("on", an);
+    b.textContent = (an ? "✓ " : "") + ((SETUP_PRESETS[b.dataset.setup] || {}).text || "");
+    b.style.borderColor = an ? "rgba(160,140,255,.9)" : "";
+    b.style.background = an ? "rgba(124,92,255,.28)" : "";
+  });
+  const info = $("setupinfo");
+  if(info){
+    const p = SETUP_PRESETS[S.setupName];
+    info.innerHTML = p
+      ? "Gewählt: <b>" + p.text + "</b> – " + (p.rawMic ? "roher Ton" : "Handy-Verarbeitung an")
+        + ", " + (p.headphones ? "mit Kopfhörer" : "ohne Kopfhörer") + ", Pause "
+        + (p.sil / 1000).toFixed(1).replace(".", ",") + " s"
+      : "Noch nichts gewählt. Tippe auf ⭐ Bewährt.";
+  }
+}
+document.querySelectorAll(".setup1").forEach(b =>
+  b.addEventListener("click", () => setupAnwenden(b.dataset.setup)));
+setupMarkieren();
+
+function setupBewaehrtLaden(){ setupAnwenden("bewaehrt"); }
+
 if($("eqreset")) $("eqreset").addEventListener("click", () => {
   S.eq = { preset:"neutral", hp:100, b1:0, b2:0, b3:0, b4:0 };
   setMicGain(1.8); eqToUI(); applyEQ(); toast("Mikrofon auf Neutral zurückgesetzt", 4000);
