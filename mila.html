@@ -253,6 +253,35 @@
     -webkit-backdrop-filter:blur(6px);
     backdrop-filter:saturate(160%) blur(9px)}
   .hchip.retry{background:rgba(120,170,255,.16);color:#cfe0ff;border-color:rgba(120,170,255,.65)}
+  /* --- Sicherungskasten (v9.4) --- */
+  .kopfSich{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;
+    letter-spacing:.12em;text-transform:uppercase;color:#c9c2e6;padding:4px 2px 8px}
+  .kopfSich span{letter-spacing:0;text-transform:none;color:var(--muted)}
+  .sichKasten{border-radius:16px;padding:6px 10px;
+    background:radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,.05), transparent 60%),
+      linear-gradient(160deg,#241f36,#171326 60%,#141020);
+    border:1px solid #3a3352;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .sichReihe{display:grid;grid-template-columns:1fr 40px;gap:10px;align-items:center;
+    padding:10px 2px;border-bottom:1px solid rgba(58,51,82,.6)}
+  .sichReihe:last-child{border-bottom:0}
+  .sichTxt b{display:block;font-size:13.5px}
+  .sichTxt .d{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .sichZeit{display:block;font-size:10.5px;color:#8f88a8;margin-top:3px}
+  .sichSchalter{position:relative;width:34px;height:46px;border-radius:10px;justify-self:center;
+    background:linear-gradient(180deg,#120f1d,#1c1730);border:1px solid #3a3352;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+  .sichKnopf{position:absolute;left:4px;right:4px;height:18px;border-radius:7px;
+    background:linear-gradient(180deg,#4a4368,#2b2542);border:1px solid #554c78;
+    box-shadow:0 2px 4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.18)}
+  .sichSchalter.an .sichKnopf{top:4px}
+  .sichSchalter.aus .sichKnopf{bottom:4px;background:linear-gradient(180deg,#5a3a1e,#3a2612);border-color:#8a6130}
+  .sichLampe{position:absolute;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%}
+  .sichSchalter.an .sichLampe{top:27px;background:#4ade80;box-shadow:0 0 8px #4ade80}
+  .sichSchalter.aus .sichLampe{top:6px;background:#f5b544;box-shadow:0 0 8px #f5b544}
+  .sichWort{grid-column:2;text-align:center;font-size:9.5px;font-weight:800;letter-spacing:.05em;
+    text-transform:uppercase;margin-top:4px}
+  .sichReihe.an .sichWort{color:#4ade80}
+  .sichReihe.aus .sichWort{color:#f5b544}
   .hchip:active{transform:scale(.98)}
 </style>
 </head>
@@ -798,14 +827,38 @@ window.addEventListener("unhandledrejection", function(e){
         </div>
         <div class="foot" id="wzStat"></div>
 
+        <label class="lb" style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="netAn" style="width:auto">
+          <span>Internet erlauben (Wikipedia und Nachrichten)</span>
+        </label>
+        <div class="foot">An = sie darf nachschlagen, wenn es um heute geht oder sie unsicher ist, und sagt die Quelle dazu.
+          Aus = sie antwortet nur aus dem Kopf. Kein Konto, kein Schlüssel, keine Anmeldung nötig.</div>
+        <div class="row">
+          <button id="netTest" class="ghost" style="flex:1">Recherche testen</button>
+        </div>
+        <div class="foot" id="netStat"></div>
+
         <label class="lb">Was sie schon kann</label>
         <div class="foot">
           🌤 <b>Wetter</b> – jetzt und heute, für jeden Ort (kostenlos, ohne Schlüssel)<br>
           🕒 <b>Uhrzeit und Datum</b> – vom Handy, ohne Netz<br>
           ➗ <b>Rechnen</b> – Grundrechenarten mit Klammern<br>
+          🖼 <b>Bild und Video ansehen</b> – aus deinem Drive-Gedächtnis<br>
+          🌐 <b>Internet</b> – Wikipedia und tagesschau.de, mit Quelle (Schalter oben)<br>
           <span style="opacity:.65">📄 Deine Drive-Notizen, Archiv und Aufgaben – das läuft über die Sprachbefehle, nicht über ein Werkzeug.<br>
-          Noch nicht: Bilder ansehen, Bilder erstellen, Internetrecherche.</span>
+          Noch nicht: Bilder erstellen, Notizen gezielt durchsuchen (kommt in v9.5).</span>
         </div>
+      </details>
+
+      <h3 class="sec">Sicherungen</h3>
+      <details class="grp" id="grpsicherungen"><summary>🛡 Sicherungskasten · alles, was dich schützt</summary>
+        <div class="foot">Acht Netze, die im Hintergrund arbeiten. <b>Schalter oben = an</b> (schützt gerade),
+          <b>unten = ausgelöst oder noch nicht gebraucht</b>. <b>Nichts hiervon musst du bedienen</b> –
+          du kannst nur hineinschauen. Unter jeder Sicherung steht, wann sie zuletzt etwas verhindert hat.</div>
+        <div class="kopfSich"><b>Sicherungen</b><span id="sichZahl">…</span></div>
+        <div class="sichKasten" id="sichListe"></div>
+        <div class="foot" style="margin-top:12px">Ein Blick wie in den Kasten im Keller: grün heißt „schützt gerade",
+          orange heißt „bereit" oder „hat eingegriffen".</div>
       </details>
 
       <h3 class="sec">Trainer</h3>
@@ -965,7 +1018,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v9.2";
+const VERSION = "v9.4";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1011,7 +1064,10 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "„bild“ sieh dir ein Bild ODER Video aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild oder "
   + "Video erwähne, oder nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
   + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
-  + "antwortet, sage das ehrlich. Internetrecherche kann die App noch nicht.";
+  + "antwortet, sage das ehrlich. "
+  + "„web_suche“ sucht im Internet (Wikipedia und tagesschau.de): nimm es, wenn es um heute geht oder du unsicher bist. "
+  + "Sage die Quelle dann beiläufig mit – „laut Wikipedia“, „in den Nachrichten heute“ –, nie als Zitatblock. "
+  + "Findest du nichts, sage das; erfinde keine Quelle.";
 
 const TOOL_DECLS = [
   {
@@ -1042,6 +1098,21 @@ const TOOL_DECLS = [
         suchwort: {type: "STRING", description: "Teil des Dateinamens, z. B. Aussehen, Mila, Hund, Urlaub. Leer = neueste Datei."},
         frage: {type: "STRING", description: "Was soll aus dem Bild oder Video beantwortet werden? Leer = einfach beschreiben."}
       }
+    }
+  },
+  {
+    name: "web_suche",
+    description: "Sucht im Internet nach. Zwei Quellen: Wikipedia (Wissen, Personen, Orte, Sachen) und "
+      + "tagesschau.de (was heute in den Nachrichten ist). Nimm das Werkzeug für alles, was mit HEUTE zu tun hat "
+      + "– Nachrichten, Ereignisse, Preise, Termine, Personen, Sachen, bei denen du unsicher bist. "
+      + "Nenne in deiner Antwort die Quelle beim Namen.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        begriff: {type: "STRING", description: "Wonach gesucht wird, z. B. „Neuss“, „Deutschlandticket Preis“, „Bagger“"},
+        wo:      {type: "STRING", description: "wissen (Wikipedia), nachrichten (tagesschau.de) oder beides. Leer = beides."}
+      },
+      required: ["begriff"]
     }
   },
   {
@@ -1076,6 +1147,95 @@ function holeJson(url, ms){
       .then(j => { clearTimeout(t); res(j); })
       .catch(e => { clearTimeout(t); rej(e); });
   });
+}
+
+function holeText(url, ms){
+  return new Promise((res, rej) => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms || 9000);
+    fetch(url, {cache: "no-store",
+      headers: {"Accept": "application/xml,text/xml,text/html;q=0.9,*/*;q=0.8"}, signal: ctl.signal})
+      .then(r => { if(!r.ok) throw new Error("HTTP " + r.status); return r.text(); })
+      .then(x => { clearTimeout(t); res(x); })
+      .catch(e => { clearTimeout(t); rej(e); });
+  });
+}
+
+/* ---------- Internet: eigene Quellen (v9.4) ----------
+   Weg B der Weiche. Zwei kostenlose Quellen, beide ohne Schlüssel und ohne Anmeldung:
+   Wikipedia für Wissen, tagesschau.de für das, was heute passiert ist. */
+function netzSauber(t){
+  return String(t || "")
+    .replace(/<!\[CDATA\[|\]\]>/g, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+async function wikiAntwort(begriff){
+  const q = String(begriff || "").trim();
+  if(!q) return "";
+  const suche = await holeJson("https://de.wikipedia.org/w/api.php?action=query&list=search&srsearch="
+    + encodeURIComponent(q) + "&srlimit=1&format=json&origin=*", 8000);
+  const treffer = suche && suche.query && suche.query.search && suche.query.search[0];
+  if(!treffer) return "";
+  const titel = String(treffer.title || "");
+  if(!titel) return "";
+  let auszug = netzSauber(treffer.snippet || "");
+  let url = "https://de.wikipedia.org/wiki/" + encodeURIComponent(titel.replace(/ /g, "_"));
+  try{
+    const zus = await holeJson("https://de.wikipedia.org/api/rest_v1/page/summary/"
+      + encodeURIComponent(titel.replace(/ /g, "_")), 8000);
+    if(zus && zus.extract) auszug = String(zus.extract);
+    if(zus && zus.content_urls && zus.content_urls.desktop && zus.content_urls.desktop.page)
+      url = zus.content_urls.desktop.page;
+  }catch(e){}
+  return "Wikipedia „" + titel + "“: " + auszug.slice(0, 700) + " (Quelle: " + url + ")";
+}
+function rssStuecke(xml){
+  return String(xml).split(/<item[\s>]/i).slice(1).map(st => ({
+    titel: netzSauber((st.match(/<title>([\s\S]*?)<\/title>/i) || [])[1]),
+    text:  netzSauber((st.match(/<description>([\s\S]*?)<\/description>/i) || [])[1]),
+    zeit:  netzSauber((st.match(/<pubDate>([\s\S]*?)<\/pubDate>/i) || [])[1]),
+    link:  netzSauber((st.match(/<link>([\s\S]*?)<\/link>/i) || [])[1])
+  })).filter(x => x.titel);
+}
+function rssZeilen(liste){
+  return liste.map(t => "• " + t.titel
+    + (t.zeit ? " (" + t.zeit + ")" : "")
+    + (t.text ? " – " + String(t.text).slice(0, 160) : "")
+    + " (Quelle: tagesschau.de" + (t.link ? " · " + t.link : "") + ")").join("\n");
+}
+async function nachrichtenAntwort(begriff){
+  const xml = await holeText("https://www.tagesschau.de/xml/rss2/", 9000);
+  const alle = rssStuecke(xml);
+  if(!alle.length) return "";
+  const woerter = String(begriff || "").toLowerCase().split(/[^a-zäöüß0-9]+/).filter(w => w.length > 2);
+  const treffer = alle.filter(t => !woerter.length || woerter.some(w => (t.titel + " " + t.text).toLowerCase().indexOf(w) !== -1));
+  if(treffer.length) return rssZeilen(treffer.slice(0, 4));
+  /* v9.4: kein direkter Treffer – dann ehrlich die Schlagzeilen von jetzt, statt „nichts gefunden". */
+  if(!woerter.length) return "";
+  return "Kein direkter Treffer zu „" + begriff + "“. Die Schlagzeilen von jetzt:\n" + rssZeilen(alle.slice(0, 3));
+}
+async function werkzeugWebSuche(begriff, wo){
+  if(S.internet === false) return "Das Internet ist in den Einstellungen ausgeschaltet – ich antworte aus dem Kopf.";
+  const art = String(wo || "beides").toLowerCase();
+  const teile = [];
+  let wikiFehler = "", newsFehler = "";
+  if(art === "wissen" || art === "beides"){
+    try{ const w = await wikiAntwort(begriff); if(w) teile.push(w); }
+    catch(e){ wikiFehler = String(e && e.message || e); }
+  }
+  if(art === "nachrichten" || art === "beides"){
+    try{ const n = await nachrichtenAntwort(begriff); if(n) teile.push("Nachrichten (tagesschau.de):\n" + n); }
+    catch(e){ newsFehler = String(e && e.message || e); }
+  }
+  if(!teile.length){
+    if(wikiFehler && newsFehler) return "Ich komme gerade nicht ins Netz (" + wikiFehler + ") – ich kann es nicht nachschlagen.";
+    return "Ich habe zu „" + begriff + "“ im Netz nichts Brauchbares gefunden.";
+  }
+  sicherungMelden("internet", "Recherche über eigene Quellen: " + String(begriff).slice(0, 40));
+  return teile.join("\n\n");
 }
 
 function werkzeugUhrzeit(){
@@ -1207,6 +1367,7 @@ async function werkzeugAusfuehren(tc){
       if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort, args.tag, args.tage);
       else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
       else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
+      else if(name === "web_suche") ergebnis = await werkzeugWebSuche(args.begriff, args.wo);
       else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
       else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
     }catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e.message || e); }
@@ -1458,6 +1619,7 @@ let S = {
   driveClientId:MILA_CLIENT_ID,
   driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
+  internet:true, googleSuche:"unbekannt", sich:{}, echo:true,
   gate:6, vadSens:"niedrig",
   upAuto:true, upSha:"",
   videoMb:14, videoGrossMb:100,      /* 14 MB direkt mitgeschickt, bis 100 MB über Googles Datei-Schnittstelle */
@@ -2083,14 +2245,119 @@ function transcriptUnklar(t){
   return false;
 }
 
+/* ---------- Sicherungen (v9.4) ----------
+   Jede Schutzvorrichtung meldet sich hier, wenn sie eingreift. Der Sicherungskasten
+   in den Einstellungen zeigt sie dann an: oben = an, unten = ausgelöst. */
+const SICHERUNGEN = [
+  {id: "leitung",   name: "Leitungsschutz",   text: "Immer nur eine Verbindung zu Google – die alte wird geschlossen, bevor eine neue entsteht."},
+  {id: "setup",     name: "Setup-Schutz",     text: "Das Setup geht erst raus, wenn die Leitung wirklich offen ist."},
+  {id: "schlaf",    name: "Schlaf-Schutz",    text: "Das Schlafbild kann nie die ganze Seite unsichtbar machen."},
+  {id: "internet",  name: "Internet-Weiche",  text: "Google-Suche zuerst, dann eigene Quellen – und wenn beides nicht geht, ohne Internet."},
+  {id: "echo",      name: "Echo-Schutz",      text: "Dein Mikrofon ist stumm, solange sie spricht."},
+  {id: "heilung",   name: "Selbstheilung",    text: "Passt die gespeicherte Fassung nicht zur laufenden, legt sie beim Start eine frische an."},
+  {id: "lader",     name: "Lader-Prüfung",    text: "Fassungen werden Zahl für Zahl verglichen – v9.10 gilt als neuer als v9.9."},
+  {id: "notaus",    name: "Notausgang",       text: "Wenn gar nichts mehr geht: Standardfassung aus dem Netz laden."}
+];
+function sicherungMelden(id, text){
+  try{
+    if(!S.sich) S.sich = {};
+    S.sich[id] = {zeit: Date.now(), text: String(text || "").slice(0, 120)};
+    save();
+    zeichneSicherungen();
+  }catch(e){}
+}
+function sicherungZustand(id){
+  const e = (S.sich || {})[id];
+  if(id === "internet"){
+    if(S.internet === false) return {an: false, wort: "aus", text: "In den Einstellungen abgeschaltet."};
+    if(S.googleSuche === "nein") return {an: true, wort: "eigene Quellen", text: "Google nimmt seine Live-Suche hier nicht an."};
+    if(S.googleSuche === "ja")   return {an: true, wort: "google", text: "Google sucht selbst."};
+    return {an: true, wort: "probe", text: "Wird beim nächsten Gespräch einmal ausprobiert."};
+  }
+  if(id === "echo") return {an: !!S.echo, wort: S.echo ? "an" : "aus", text: S.echo ? "" : "Echo-Schutz ist abgeschaltet."};
+  if(e) return {an: false, wort: "ausgelöst", text: "", zeit: e.zeit, was: e.text};
+  return {an: true, wort: "an", text: ""};
+}
+function sicherungWann(ts){
+  try{
+    const d = new Date(ts);
+    const p = n => String(n).padStart(2, "0");
+    return "zuletzt: " + p(d.getDate()) + "." + p(d.getMonth() + 1) + ". " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }catch(e){ return ""; }
+}
+function zeichneSicherungen(){
+  const kasten = $("sichListe");
+  if(!kasten) return;
+  let html = "";
+  SICHERUNGEN.forEach((si, i) => {
+    const z = sicherungZustand(si.id);
+    const stufe = z.an ? "an" : "aus";
+    html += '<div class="sichReihe ' + stufe + '">'
+      + '<div class="sichTxt"><b>' + (i + 1) + " · " + si.name + "</b>"
+      + '<span class="d">' + si.text + "</span>"
+      + (z.was ? '<span class="sichZeit">' + sicherungWann(z.zeit) + " · " + String(z.was).replace(/</g, "&lt;") + "</span>"
+               : (z.text ? '<span class="sichZeit">' + z.text + "</span>" : ""))
+      + "</div>"
+      + '<div class="sichSchalter ' + stufe + '"><div class="sichKnopf"></div><div class="sichLampe"></div></div>'
+      + '<div class="sichWort">' + z.wort + "</div>"
+      + "</div>";
+  });
+  kasten.innerHTML = html;
+  const zähler = $("sichZahl");
+  if(zähler){
+    const an = SICHERUNGEN.filter(si => sicherungZustand(si.id).an).length;
+    zähler.textContent = an + " von " + SICHERUNGEN.length + " an";
+  }
+}
+
 /* ---------- Verbindung ---------- */
+/* v9.3 – zwei echte Fehler aus dem Protokoll vom 29.11. (15:01 Uhr):
+   1. Zwei Aufbauten liefen gleichzeitig. Der zweite überschrieb die globale
+      Leitung `ws`; der erste schickte sein Setup dann in die noch NICHT offene
+      neue Leitung → „Failed to execute 'send' ... Still in CONNECTING state".
+   2. Die alte Leitung wurde nie geschlossen. Google sah sie noch offen und
+      antwortete jedem neuen Versuch mit „already connected".
+   Jetzt gilt: es gibt immer nur EINE Leitung, und vor dem Aufbau wird die alte
+   geschlossen und ihr Ende abgewartet. */
+function leitungWeg(w){ if(ws === w) ws = null; }
+function socketSchliessen(w){
+  return new Promise(fertig => {
+    if(!w) return fertig();
+    if(w.readyState === 3) return fertig();
+    let einmal = false;
+    const raus = () => { if(einmal) return; einmal = true; fertig(); };
+    try{ w.addEventListener("close", raus, {once:true}); }catch(e){}
+    try{ if(w.readyState === 1) w.close(1000, "ersetzt"); }catch(e){}
+    setTimeout(raus, 1500);            /* nicht ewig warten – dann eben so */
+  });
+}
+/* v9.3: Aufbauten laufen hintereinander, nie gleichzeitig.
+   Der zweite Aufbau wartet, bis der erste fertig (oder gescheitert) ist.
+   Vorher überholten sie sich – das war die Ursache für „already connected“
+   und für das Setup in eine noch nicht offene Leitung. */
+let aufbauKette = Promise.resolve();
 function connect(frisch){
+  const meinLauf = aufbauKette.then(() => connectInnen(frisch));
+  aufbauKette = meinLauf.catch(() => {});     /* ein Fehler darf die Kette nicht sperren */
+  return meinLauf;
+}
+function connectInnen(frisch){
   return new Promise(async (resolve, reject) => {
   if(!S.key){ openCfg(); reject(new Error("Kein Key")); return; }
   /* Jeder Aufbau bekommt eine Nummer. Timer eines abgebrochenen Versuchs dürfen
      NICHT in die neue Leitung hineinfeuern – genau das hat den Neuaufbau zerlegt. */
   const meineGen = ++aufbauGen;
   clearTimeout(zeitTimer);
+  /* v9.3: die vorige Leitung erst schließen UND ihr Ende abwarten –
+     sonst hält Google sie noch und antwortet mit „already connected“. */
+  const alte = ws;
+  if(alte && alte.readyState !== 3){
+    leitungWeg(alte);
+    feed("", "Alte Leitung wird geschlossen …");
+    sicherungMelden("leitung", "alte Leitung vor dem Aufbau geschlossen");
+    await socketSchliessen(alte);
+    if(meineGen !== aufbauGen){ reject(new Error("Aufbau abgelöst")); return; }
+  }
   if(frisch){ S.resum = ""; save(); }   /* neue Sitzung: altes Handle nicht wiederverwenden */
   setState("connecting"); talkBtn.disabled = true;
   try{
@@ -2109,10 +2376,12 @@ function connect(frisch){
   feed("", "Mikrofon frei · baue Live-Sitzung auf · Modell " + (S.model || DEFAULT_MODEL) + " · " + netInfo());
   const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="
             + encodeURIComponent(S.key.trim());
-  ws = new WebSocket(url);
-  ws.binaryType = "arraybuffer";
+  const meine = new WebSocket(url);      /* v9.3: DIESE Leitung, nicht die globale */
+  ws = meine;
+  meine.binaryType = "arraybuffer";
 
-  ws.onopen = () => {
+  meine.onopen = () => {
+    if(ws !== meine || meineGen !== aufbauGen) return;   /* abgelöster Aufbau – Finger weg */
     feed("ok", "Leitung zu Google steht (Socket offen) – ich schicke das Setup");
     const setup = {
       model: "models/" + S.model.trim(),
@@ -2133,7 +2402,13 @@ function connect(frisch){
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
          Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
-      ...(S.werkzeuge === false ? {} : {tools: [{functionDeclarations: TOOL_DECLS}]}),
+      /* v9.4 – die Weiche: Google darf zuerst selbst suchen. Nimmt Google das nicht an
+         (im kostenlosen Kontingent ist die Live-Suche nicht dabei), merkt sich die App das
+         und nimmt beim nächsten Aufbau die eigenen Quellen (Wikipedia/tagesschau). */
+      ...(S.werkzeuge === false ? {} : {tools:
+          (S.internet !== false && S.googleSuche !== "nein")
+            ? [{functionDeclarations: TOOL_DECLS}, {googleSearch: {}}]
+            : [{functionDeclarations: TOOL_DECLS}]}),
       /* v4.3: Google riet die Sprache (leeres {} = automatisch erkennen) und schrieb
          dein Deutsch als Spanisch, Vietnamesisch oder Koreanisch mit. Mit einem
          BCP-47-Hinweis wird fest auf Deutsch erkannt – Eingang (Mitschrift) wie Ausgang. */
@@ -2169,11 +2444,22 @@ function connect(frisch){
     }else{
       setup.realtimeInputConfig = { automaticActivityDetection: { disabled: true } };
     }
-    try{ ws.send(JSON.stringify({ setup })); feed("", "Setup gesendet (" + JSON.stringify(setup).length + " Zeichen) – warte auf Googles Bestätigung"); }
-    catch(e){ toast("Setup konnte nicht gesendet werden: " + (e.message||e)); }
+    window.__mitGoogleSuche = (S.werkzeuge !== false && S.internet !== false && S.googleSuche !== "nein");
+    const setupText = JSON.stringify({ setup });
+    const senden = () => {
+      if(meine.readyState !== 1){
+        feed("w", "Leitung noch nicht offen – Setup wird nachgereicht, sobald sie steht");
+        try{ meine.addEventListener("open", senden, {once:true}); }catch(e){}
+        return;
+      }
+      try{ meine.send(setupText); feed("", "Setup gesendet (" + setupText.length + " Zeichen) – warte auf Googles Bestätigung"); }
+      catch(e){ feed("e", "Setup konnte nicht gesendet werden: " + (e.message||e)); }
+    };
+    senden();
   };
 
-  ws.onmessage = async ev => {
+  meine.onmessage = async ev => {
+    if(ws !== meine) return;             /* v9.3: Nachricht einer alten Leitung */
     const txt = await wsText(ev.data);
     let msg; try{ msg = JSON.parse(txt); }
     catch(e){
@@ -2194,6 +2480,11 @@ function connect(frisch){
 
     if(msg.setupComplete){
       clearTimeout(zeitTimer);              /* Aufbau fertig – kein Zeitlimit mehr */
+      if(window.__mitGoogleSuche && S.googleSuche !== "ja"){
+        S.googleSuche = "ja"; save();
+        feed("ok", "Weiche: Google sucht selbst (Live-Suche angenommen)");
+        zeichneSicherungen();
+      }
       if(!live){ letzteAntwort = Date.now(); liveWiederDa(); feed("ok", "Live-Sitzung steht – sie hört jetzt zu"); eqDrawStart(); zeigeText(false, true); }
       window.__slowRetry = false;
       live = true; talkBtn.disabled = false; talkBtn.textContent = "Gespräch beenden";
@@ -2227,23 +2518,33 @@ function connect(frisch){
         const stufe = window.__tokStufe || 0;
         window.__tokStufe = stufe + 1; tokenDeckel = leiter[stufe];
         feed("w", "Google mag meine Token-Grenze nicht – ich nehme " + leiter[stufe] + " statt " + maxOutLive());
-        try{ if(ws && ws.readyState === 1) ws.close(1000, "token-retry"); }catch(e){}
-        ws = null; live = false;
+        try{ if(meine.readyState === 1) meine.close(1000, "token-retry"); }catch(e){}
+        leitungWeg(meine); live = false;
         setTimeout(() => { try{ reconnect("Token-Grenze angepasst"); }catch(e){} }, 800);
         return;
       }
       if(/Invalid value|automatic_activity_detection|realtime_input_config/i.test(roh) && !window.__vadRetry){
         window.__vadRetry = true;
         toast("Google mag meine Zuhör-Einstellungen nicht – ich versuche es schlicht nochmal.", 9000);
-        try{ if(ws && ws.readyState === 1) ws.close(1000, "setup-retry"); }catch(e){}
-        ws = null; live = false;
+        try{ if(meine.readyState === 1) meine.close(1000, "setup-retry"); }catch(e){}
+        leitungWeg(meine); live = false;
         setTimeout(() => { try{ reconnect("Setup vereinfacht"); }catch(e){} }, 600);
+        return;
+      }
+      if(window.__mitGoogleSuche && /exceeded your current quota|quota/i.test(roh)){
+        window.__mitGoogleSuche = false;
+        S.googleSuche = "nein"; save();
+        feed("w", "Weiche: Google nimmt seine Live-Suche hier nicht an – ich hole die Quellen selbst");
+        sicherungMelden("internet", "Google-Live-Suche abgelehnt – eigene Quellen an");
+        try{ if(meine.readyState === 1) meine.close(1000, "eigene-quellen"); }catch(e){}
+        leitungWeg(meine); live = false;
+        fehlerFertig(new Error("Google-Suche abgelehnt – eigene Quellen"));
         return;
       }
       if(isQuota(roh)){
         stopping = true;
-        try{ if(ws && ws.readyState === 1) ws.close(1000, "quota"); }catch(e){}
-        ws = null; live = false;
+        try{ if(meine.readyState === 1) meine.close(1000, "quota"); }catch(e){}
+        leitungWeg(meine); live = false;
         try{ stopAudio(); }catch(e){}
         clearTimeout(zeitTimer); reject(new Error(quotaText()));
         return;
@@ -2251,8 +2552,8 @@ function connect(frisch){
       if(/already connected/i.test(roh)){
         feed("w", "Google hält die alte Sitzung noch – ich warte 3 s und baue neu auf");
         toast("Kurz warten – die alte Sitzung wird erst freigegeben.", 7000);
-        try{ if(ws && ws.readyState === 1) ws.close(1000, "doppelt"); }catch(e){}
-        ws = null; live = false;
+        try{ if(meine.readyState === 1) meine.close(1000, "doppelt"); }catch(e){}
+        leitungWeg(meine); live = false;
         setTimeout(() => { try{ reconnect("alte Sitzung freigegeben"); }catch(e){} }, 3000);
         return;
       }
@@ -2348,10 +2649,12 @@ function connect(frisch){
     }
   };
 
-  ws.onerror = () => {
+  meine.onerror = () => {
+    if(ws !== meine) return;
     if(!live){ clearTimeout(zeitTimer); reject(new Error("WebSocket-Fehler (Key, Modellname oder Live nicht freigeschaltet)")); }
   };
-  ws.onclose = e => {
+  meine.onclose = e => {
+    if(ws !== meine) return;             /* v9.3: Ende einer alten Leitung – nicht meine Sache */
     const code = e.code || 0, reason = e.reason ? (" · " + e.reason) : "";
     const had = live;
     live = false;
@@ -2359,6 +2662,18 @@ function connect(frisch){
        Kommt 1008 „already connected“, ist das KEIN Key-Fehler, sondern nur zu
        früh. Also warten und selbst neu aufbauen, statt auf Push-to-Talk
        zurückzufallen (das hat dich mitten im Gespräch rausgeworfen). */
+    /* v9.4 – die Weiche: „exceeded your current quota" heißt hier NICHT, dass das Kontingent
+       leer ist (die Sitzung ohne Suche lief ja eben), sondern dass die Google-Live-Suche in
+       diesem Kontingent nicht enthalten ist. Also: merken, ohne Suche neu aufbauen. */
+    if(window.__mitGoogleSuche && /exceeded your current quota|quota/i.test(e.reason || "")){
+      window.__mitGoogleSuche = false;
+      S.googleSuche = "nein"; save();
+      feed("w", "Weiche: Google nimmt seine Live-Suche hier nicht an – ich hole die Quellen selbst");
+      sicherungMelden("internet", "Google-Live-Suche abgelehnt – eigene Quellen an");
+      zeichneSicherungen();
+      fehlerFertig(new Error("Google-Suche abgelehnt – eigene Quellen"));
+      return;
+    }
     if(/already connected/i.test(e.reason || "")){
       if(!had){
         /* Wir waren noch beim Aufbau: den Versuch sauber beenden – der Aufrufer
@@ -2369,8 +2684,8 @@ function connect(frisch){
       }
       feed("w", "Google hält die alte Sitzung noch – ich warte 4 s und baue neu auf");
       toast("Kurz warten – die alte Sitzung wird erst freigegeben.", 6000);
-      try{ if(ws && ws.readyState === 1) ws.close(1000, "doppelt"); }catch(err){}
-      ws = null;
+      try{ if(meine.readyState === 1) meine.close(1000, "doppelt"); }catch(err){}
+      leitungWeg(meine);
       setTimeout(() => { if(activeMode === "live" && !stopping) reconnect("alte Sitzung freigegeben"); }, 4000);
       return;
     }
@@ -2392,7 +2707,8 @@ function connect(frisch){
   const zeitLimit = (versuch) => { zeitTimer = setTimeout(() => {
     if(meineGen !== aufbauGen) return;      /* alter Versuch – verwerfen */
     if(live) return;
-    const offen = !!(ws && ws.readyState === 1);
+    if(ws !== meine) return;               /* v9.3: alter Aufbau */
+    const offen = (meine.readyState === 1);
     if(versuch === 1 && offen){
       /* Kein Fehler, nur Funkstille: zweiter, ganz schlichtes Setup nachschieben. */
       window.__slowRetry = true;
@@ -2406,7 +2722,7 @@ function connect(frisch){
         },
         systemInstruction: { parts: [{ text: KURZ() }] }
       };
-      try{ ws.send(JSON.stringify({ setup: schlicht })); }
+      try{ if(meine.readyState === 1) meine.send(JSON.stringify({ setup: schlicht })); }
       catch(e){ feed("e", "Schlichtes Setup liess sich nicht senden: " + (e.message||e)); }
       zeitLimit(2);
       return;
@@ -3481,6 +3797,48 @@ if($("upAkt")) $("upAkt").textContent = VERSION;
 if($("wzAn")){
   $("wzAn").checked = S.werkzeuge !== false;
   $("wzAn").addEventListener("change", () => { S.werkzeuge = $("wzAn").checked; save(); });
+  /* v9.4: Internet-Schalter */
+  if($("netAn")){
+    $("netAn").checked = S.internet !== false;
+    $("netAn").addEventListener("change", () => {
+      S.internet = $("netAn").checked; save();
+      netzStand(); zeichneSicherungen();
+      feed("", S.internet ? "Internet erlaubt – sie darf nachschlagen und sagt die Quelle"
+                          : "Internet aus – sie antwortet nur aus dem Kopf");
+    });
+  }
+  if($("netTest")){
+    $("netTest").addEventListener("click", async () => {
+      const ziel = $("netStat");
+      if(ziel) ziel.textContent = "Ich frage Wikipedia und tagesschau.de …";
+      try{
+        const antwort = await werkzeugWebSuche("Neuss", "beides");
+        if(ziel) ziel.textContent = "Antwort der Quellen: " + String(antwort).slice(0, 300);
+        feed("ok", "Recherche-Test: " + String(antwort).slice(0, 160));
+      }catch(e){
+        if(ziel) ziel.textContent = "Der Test ging schief: " + (e.message || e);
+      }
+    });
+  }
+  netzStand();
+  zeichneSicherungen();
+}
+function netzStand(){
+  const ziel = $("netStat");
+  if(!ziel) return;
+  if(S.internet === false){ ziel.innerHTML = "Internet ist <b>aus</b> – sie antwortet aus dem Kopf."; return; }
+  if(S.googleSuche === "nein"){
+    ziel.innerHTML = "Weiche: <b>eigene Quellen</b> (Wikipedia und tagesschau.de). "
+      + "Google hat seine eigene Live-Suche für dieses Kontingent abgelehnt – beim nächsten Gespräch wird sie nicht mehr versucht.";
+    return;
+  }
+  if(S.googleSuche === "ja"){
+    ziel.innerHTML = "Weiche: <b>Google sucht selbst</b> (Live-Suche angenommen). "
+      + "Die eigenen Quellen bleiben als Rückfall bereit.";
+    return;
+  }
+  ziel.innerHTML = "Weiche: <b>noch nicht entschieden</b> – beim nächsten Gespräch probiert sie einmal "
+    + "Googles eigene Suche; nimmt Google sie nicht an, geht es automatisch mit eigenen Quellen weiter.";
 }
 if($("wzOrt")){
   $("wzOrt").value = S.ort || "Neuss";
@@ -3950,6 +4308,7 @@ function schlafUi(){
       document.body.classList.remove("mila-schlaf");
       document.body.classList.remove("schlaf");
       try{ feed("e", "Schutz: das Schlafbild wurde nicht gesetzt (body unsichtbar) – Kreis bleibt"); }catch(_){}
+      sicherungMelden("schlaf", "hätte die Seite unsichtbar gemacht");
     }
   }catch(e){}
   try{
@@ -5431,8 +5790,10 @@ async function startConversation(){
     }catch(e){
       err = e;
       const m = String((e && e.message) || "");
-      const weich = /kein Handshake|already connected|WebSocket|Netz|1006|1008/i.test(m);
-      const hart  = /Kontingent|quota|abgelehnt|nicht freigeschaltet|API key|permission/i.test(m);
+      if(/Aufbau abgelöst/i.test(m)){ return; }   /* v9.3: ein neuerer Aufbau hat übernommen */
+      const weicheSuche = /eigene Quellen/i.test(m);   /* v9.4: Google mag die Live-Suche nicht → gleich nochmal, ohne sie */
+      const weich = weicheSuche || /kein Handshake|already connected|WebSocket|Netz|1006|1008/i.test(m);
+      const hart  = !weicheSuche && /Kontingent|quota|abgelehnt|nicht freigeschaltet|API key|permission/i.test(m);
       if(versuch < 3 && weich && !hart){
         feed("w", "Aufbau " + versuch + " ging nicht (" + m.slice(0, 60) + ") – neuer Versuch in " + (versuch * 3) + " s");
         try{ if(ws) ws.close(1000, "retry"); }catch(_){}
