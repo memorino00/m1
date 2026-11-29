@@ -904,6 +904,7 @@ window.addEventListener("unhandledrejection", function(e){
         <div class="foot" id="upStat"></div>
         <div class="row">
           <button id="upJetzt" class="ghost" style="flex:1">Jetzt leise nachsehen</button>
+          <button id="upNeustart" class="ghost" style="flex:1">Jetzt neu starten</button>
         </div>
         <label class="lb" style="display:flex;align-items:center;gap:8px">
           <input type="checkbox" id="upAuto" style="width:auto">
@@ -950,7 +951,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.8";
+const VERSION = "v8.9";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1499,7 +1500,12 @@ function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,
   if(["gemini","handy"].indexOf(S.voiceRoute) < 0) S.voiceRoute = "gemini";
   if(!S.pVoice) S.pVoice = "kerstin";
   if(!S.pRate)  S.pRate  = 1.0; }
-function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+function save(){
+  try{
+    if(Array.isArray(S.log) && S.log.length > 200) S.log = S.log.slice(-200);   /* Speicher voll? nicht bei uns */
+    localStorage.setItem(LS, JSON.stringify(S));
+  }catch(e){}
+}
 
 const $ = id => document.getElementById(id);
 const logEl=$("log"), stateEl=$("state"), modeEl=$("mode"), talkBtn=$("talk"), toastEl=$("toast");
@@ -3164,6 +3170,28 @@ function upDb(){
     rq.onerror = () => rej(rq.error);
   });
 }
+/* Der Lader startet die Fassung aus dem Speicher. Ist die dort kaputt (abgebrochene
+   Ablage), kommt ein weißer Bildschirm dabei heraus. Darum prüfen wir beim Start, ob
+   die abgelegte Fassung überhaupt eine ist – und legen notfalls die laufende ab. */
+async function upSelbstHeilen(){
+  try{
+    const db = await upDb();
+    const alt = await new Promise((res) => {
+      const tx = db.transaction("fassungen", "readonly");
+      const rq = tx.objectStore("fassungen").get("aktuell");
+      rq.onsuccess = () => res(rq.result || "");
+      rq.onerror = () => res("");
+    });
+    if(!alt) return null;
+    const p = upPruefen(alt);
+    const kurz = String(alt).length < String(document.documentElement.outerHTML).length * 0.6;
+    if(p.ok && !kurz) return null;
+    const ganz = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    await upMerken(ganz);
+    feed("w", "Die gespeicherte Fassung war unvollständig – ich habe sie durch die laufende ersetzt");
+    return ganz;
+  }catch(e){ return null; }
+}
 async function upMerken(html){
   const db = await upDb();
   await new Promise((res, rej) => {
@@ -3355,17 +3383,36 @@ async function upAutoPruefen(sofort){
     if(!verNeuer(p.v, VERSION)){ S.upSha = sha; save(); return null; }
     S.upSha = sha; save();
     await upMerken(html);
-    upAutoNotiz("Neue Fassung " + p.v + " geholt – die Seite startet neu");
-    if(!sofort && !(typeof liveSession !== "undefined" && liveSession)){
-      let mal = 0;
-      try{ mal = Number(sessionStorage.getItem("milaUpNeu") || 0); }catch(e){}
-      if(mal < 2){
-        try{ sessionStorage.setItem("milaUpNeu", String(mal + 1)); }catch(e){}
-        setTimeout(() => { try{ location.reload(); }catch(e){} }, 600);
+    /* KEIN eigener Neustart mehr: ein Reload mitten im Start hat die Seite schon
+       einmal leer gelassen („weißer Bildschirm“). Stattdessen: liegen die Daten,
+       ist sie beim NÄCHSTEN Öffnen automatisch aktuell – der Lader nimmt die
+       neuere von Speicher und Server. Wer sofort will, tippt den Hinweis an. */
+    upAutoNotiz("Neue Fassung " + p.v + " liegt bereit – beim nächsten Öffnen läuft sie");
+    try{
+      if(!sofort){
+        upChipZeigen(p.v);
+        if($("upStat")) upStat("<b>" + p.v + " ist bereit.</b> Sie läuft beim nächsten Öffnen – "
+          + "oder jetzt: Knopf <b>„Jetzt neu starten“</b>.", "ok");
       }
-    }
+    }catch(e){}
     return p.v;
   }catch(e){ return null; }                                 /* Netz weg? Dann still bleiben. */
+}
+function upChipZeigen(v){
+  try{
+    let c = $("upBereit");
+    if(!c){
+      c = document.createElement("button");
+      c.id = "upBereit";
+      c.className = "hchip";
+      c.style.display = "none";
+      const kopf = document.querySelector("header") || document.body;
+      kopf.parentNode ? kopf.parentNode.insertBefore(c, kopf.nextSibling) : document.body.appendChild(c);
+    }
+    c.innerHTML = "⬆️ " + v + " liegt bereit · <u>antippen = jetzt neu starten</u>";
+    c.style.display = "block";
+    if(!c.__da) { c.__da = 1; c.addEventListener("click", () => { try{ location.reload(); }catch(e){} }); }
+  }catch(e){}
 }
 function upAutoStand(){
   const e = $("upAutoStand");
@@ -3382,6 +3429,7 @@ if($("upAuto")){
     if(S.upAuto) upAutoPruefen(true);
   });
 }
+if($("upNeustart")) $("upNeustart").addEventListener("click", () => { try{ location.reload(); }catch(e){} });
 if($("upJetzt")) $("upJetzt").addEventListener("click", async () => {
   upStat("Ich sehe leise nach …");
   const v = await upAutoPruefen(true);
@@ -6111,6 +6159,7 @@ try{
   }
 }catch(e){}
 try{ if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus"; schlafUi(); erinnerungStand(); }catch(e){}
+setTimeout(() => { try{ upSelbstHeilen(); }catch(e){} }, 900);
 try{
   if(S.zuletzt && $("letzteText") && $("letzteZeile")){
     $("letzteText").textContent = S.zuletzt; $("letzteZeile").classList.add("an");
