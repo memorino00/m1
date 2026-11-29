@@ -49,30 +49,31 @@
     box-shadow:0 0 80px rgba(232,121,201,.55);animation:speak .9s infinite}
   @keyframes breathe{50%{transform:scale(1.09)}}
   @keyframes speak{50%{transform:scale(1.07)}}
-  /* Schlafmodus: kein Kreis, nur ein ruhiges zzZ */
-  .schlaf{display:none;position:relative;width:210px;height:210px;place-items:center}
-  body.schlaf .halo{display:none}
-  body.schlaf .level{display:none}
-  body.schlaf .schlaf{display:grid}
-  body.schlaf .stage{background:radial-gradient(circle at 50% 42%,rgba(60,44,110,.55),transparent 62%)}
-  .zzz{position:relative;width:150px;height:120px}
-  .zzz span{position:absolute;left:8px;bottom:0;font-weight:800;color:#b9a8ff;opacity:0;
-    text-shadow:0 0 22px rgba(139,108,246,.75);animation:zflug 5.4s ease-in-out infinite}
-  .zzz span:nth-child(1){font-size:24px;animation-delay:.2s}
-  .zzz span:nth-child(2){font-size:34px;animation-delay:2s}
-  .zzz span:nth-child(3){font-size:46px;animation-delay:3.8s}
-  @keyframes zflug{
+  /* Schlafmodus: kein Kreis, nur ein ruhiges zzZ.
+     WICHTIG: Die Namen sind absichtlich eigen (mila…) – „.schlaf" traf früher auch
+     das <body class="… schlaf"> und machte damit die GANZE Seite unsichtbar. */
+  .milaSchlaf{display:none;position:relative;width:210px;height:210px;place-items:center}
+  body.mila-schlaf .halo{display:none}
+  body.mila-schlaf .level{display:none}
+  body.mila-schlaf .milaSchlaf{display:grid}
+  body.mila-schlaf .stage{background:radial-gradient(circle at 50% 42%,rgba(60,44,110,.55),transparent 62%)}
+  .milaZzz{position:relative;width:150px;height:120px}
+  .milaZzz span{position:absolute;left:8px;bottom:0;font-weight:800;color:#b9a8ff;opacity:0;
+    text-shadow:0 0 22px rgba(139,108,246,.75);animation:milaZflug 5.4s ease-in-out infinite}
+  .milaZzz span:nth-child(1){font-size:24px;animation-delay:.2s}
+  .milaZzz span:nth-child(2){font-size:34px;animation-delay:2s}
+  .milaZzz span:nth-child(3){font-size:46px;animation-delay:3.8s}
+  @keyframes milaZflug{
     0%{transform:translate(0,10px) scale(.7) rotate(-6deg);opacity:0}
     18%{opacity:.95}
     60%{opacity:.6}
     100%{transform:translate(62px,-96px) scale(1.2) rotate(8deg);opacity:0}
   }
-  body.schlaf .schlafWort{margin-top:6px;font-size:15px;font-weight:650;color:#cbbdff;letter-spacing:.3px;
-    animation:atmen 4.4s ease-in-out infinite}
-  .schlafWort,.schlafSub{text-align:center;display:none}
-  body.schlaf .schlafWort,body.schlaf .schlafSub{display:block}
-  body.schlaf .schlafSub{margin-top:4px;font-size:12px;color:var(--muted);opacity:.8}
-  @keyframes atmen{50%{opacity:.55}}
+  .milaSchlafWort,.milaSchlafSub{text-align:center;display:none}
+  body.mila-schlaf .milaSchlafWort{display:block;margin-top:6px;font-size:15px;font-weight:650;color:#cbbdff;
+    letter-spacing:.3px;animation:milaAtmen 4.4s ease-in-out infinite}
+  body.mila-schlaf .milaSchlafSub{display:block;margin-top:4px;font-size:12px;color:var(--muted);opacity:.8}
+  @keyframes milaAtmen{50%{opacity:.55}}
   .stateText{margin-top:18px;font-size:13.5px;color:var(--muted);text-align:center;min-height:20px}
   .level{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:10px}
   .level i{width:4px;background:var(--acc);border-radius:2px;height:6px;transition:height .08s linear}
@@ -277,10 +278,10 @@
       <div class="face">M</div>
     </div>
     <div class="stateText" id="state">Tippe auf „Gespräch starten"</div>
-    <div class="schlaf" id="schlafBild" aria-hidden="true">
-      <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
-      <div class="schlafWort">Mila schläft</div>
-      <div class="schlafSub">wecken mit „Mila, aufstehen“</div>
+    <div class="milaSchlaf" id="schlafBild" aria-hidden="true">
+      <div class="milaZzz"><span>z</span><span>z</span><span>Z</span></div>
+      <div class="milaSchlafWort">Mila schläft</div>
+      <div class="milaSchlafSub">wecken mit „Mila, aufstehen“</div>
     </div>
     <div class="level" id="level" style="justify-content:center"></div>
     <div class="linfo" id="linfo"></div>
@@ -951,7 +952,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.9";
+const VERSION = "v9.1";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -3182,13 +3183,19 @@ async function upSelbstHeilen(){
       rq.onsuccess = () => res(rq.result || "");
       rq.onerror = () => res("");
     });
-    if(!alt) return null;
-    const p = upPruefen(alt);
-    const kurz = String(alt).length < String(document.documentElement.outerHTML).length * 0.6;
-    if(p.ok && !kurz) return null;
     const ganz = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    if(!alt){
+      await upMerken(ganz);
+      return ganz;
+    }
+    const p = upPruefen(alt);
+    const vAlt = upVersionAus(alt);
+    const zuKurz = String(alt).length < String(ganz).length * 0.95;
+    const andereVersion = vAlt && vAlt !== VERSION;
+    if(p.ok && !zuKurz && !andereVersion) return null;
     await upMerken(ganz);
-    feed("w", "Die gespeicherte Fassung war unvollständig – ich habe sie durch die laufende ersetzt");
+    feed("w", "Die gespeicherte Fassung passte nicht zur laufenden (" + (vAlt || "ohne Version")
+      + ") – ich habe sie ersetzt. Nächster Start nimmt die richtige.");
     return ganz;
   }catch(e){ return null; }
 }
@@ -3919,7 +3926,15 @@ function schlafUi(){
     if(l) l.style.display = S.schlaf ? "none" : "";
     if(b) b.style.display = S.schlaf ? "grid" : "none";
   }catch(e){}
-  try{ if(document.body && document.body.classList) document.body.classList.toggle("schlaf", !!S.schlaf); }catch(e){}
+  try{
+    if(document.body && document.body.classList) document.body.classList.toggle("mila-schlaf", !!S.schlaf);
+    /* Sicherung: das <body> darf NIE unsichtbar werden – sonst ist die Seite weiß. */
+    if(S.schlaf && document.body && getComputedStyle(document.body).display === "none"){
+      document.body.classList.remove("mila-schlaf");
+      document.body.classList.remove("schlaf");
+      try{ feed("e", "Schutz: das Schlafbild wurde nicht gesetzt (body unsichtbar) – Kreis bleibt"); }catch(_){}
+    }
+  }catch(e){}
   try{
     const st = $("state");
     if(st){
