@@ -542,6 +542,20 @@ window.addEventListener("unhandledrejection", function(e){
       <option value="push">Push-to-Talk – nur reden, wenn du das Mikro hältst</option>
     </select>
 
+    <label class="lb">Wann fängt sie an zu hören?</label>
+    <select id="vadsens">
+      <option value="niedrig">Erst bei deutlicher Sprache – keine Schein-Antworten auf Geräusche</option>
+      <option value="hoch">Schon bei leiser Sprache – empfindlicher, aber anfälliger für Störgeräusche</option>
+    </select>
+    <div class="foot">Wenn sie ohne dein Zutun antwortet, ist das hier die erste Schraube: <b>niedrig</b> lassen.
+      Sie gilt ab dem nächsten Gespräch.</div>
+
+    <label class="lb">Störgeräusch-Sperre: <span id="gatev">6</span> <span class="foot" style="font-weight:400">(0 = aus)</span></label>
+    <input type="range" id="gate" min="0" max="10" step="1" value="6">
+    <div class="foot">Alles unterhalb dieser Schwelle wird als <b>Stille</b> gesendet – Raumgeräusch, Rascheln,
+      Atemzüge erreichen Google dann nicht mehr. Zu hoch gestellt schneidet sie leise Wörter ab. Erst hier probieren,
+      dann die Empfindlichkeit ändern.</div>
+
     <label class="lb">Pause, bis sie antwortet: <span id="silv">1,2</span> s</label>
     <input type="range" id="sil" min="600" max="4000" step="100" value="1200">
     <div class="foot">Kurz = zackig, aber sie fällt dir ins Wort. Lang = sie lässt dich denken, wirkt aber träger.
@@ -688,6 +702,10 @@ window.addEventListener("unhandledrejection", function(e){
           <input id="biSuch" placeholder="z. B. Aussehen" style="flex:1" autocomplete="off">
           <button id="biListe" class="ghost">Suchen</button>
         </div>
+        <div class="foot" id="biZugang"></div>
+        <div class="row">
+          <button id="biLogin" class="ghost" style="flex:1">Bei Google anmelden</button>
+        </div>
         <div class="foot" id="biStat"></div>
         <div id="biBild" style="margin:8px 0"></div>
         <div class="foot">Das Bild wird <b>nicht</b> hochgeladen – es geht nur zur Beschreibung an Google und
@@ -825,6 +843,7 @@ window.addEventListener("unhandledrejection", function(e){
         </div>
         <div class="row">
           <button id="upTest" class="ghost" style="flex:1">Selbsttest der Wege</button>
+          <button id="upLogin" class="ghost" style="flex:1">Bei Google anmelden</button>
         </div>
         <div class="foot" id="upStat"></div>
         <label class="lb">Wo nachgesehen wird (Zeiger-Datei)</label>
@@ -866,7 +885,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.2";
+const VERSION = "v8.3";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1284,7 +1303,8 @@ let S = {
   voiceRoute:"gemini", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
   driveClientId:MILA_CLIENT_ID,
   driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
-  werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt"
+  werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
+  gate:6, vadSens:"niedrig"
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -1518,6 +1538,8 @@ function onMicChunk(f32){
     ton = new Float32Array(f32.length);
     for(let i=0;i<f32.length;i++) ton[i] = Math.tanh(f32[i] * gain);
   }
+  /* Störgeräusch-Sperre: unter der Schwelle geht Stille an Google. */
+  if(gateZu(f32)) ton = new Float32Array(ton.length);
   uhPush(ton);
   const pcm = floatToPcm16(ton);
   try{
@@ -1527,7 +1549,22 @@ function onMicChunk(f32){
     sentChunks++; sentBytes += pcm.length; letzterTon = Date.now();
   }catch(e){ /* Socket im Umbau – Chunk verwerfen, nicht die App */ }
 }
-let micBars = [], eqNodes = null, lastPeak = 0, lastPlayAt = 0;
+let micBars = [], eqNodes = null, lastPeak = 0, lastPlayAt = 0, gateOffenBis = 0;
+/* Störgeräusch-Sperre: Wert 0 = aus, 1–10 = Schwelle (0,002 bis 0,020).
+   Darunter geht Stille an Google statt Raumgeräusch – sonst hört sie ein
+   Rascheln und antwortet darauf (die „Fantom-Antworten"). */
+function gateSchwelle(){ return Math.max(0, Math.min(10, Number(S.gate) || 0)) * 0.002; }
+/* Soll dieser Block als Stille rausgehen? Haltezeit 500 ms, damit Wortenden
+   nicht abgeschnitten werden. */
+function gateZu(f32){
+  const schwelle = gateSchwelle();
+  if(schwelle <= 0) return false;
+  let sum = 0, n = 0;
+  for(let i = 0; i < f32.length; i += 4){ sum += f32[i] * f32[i]; n++; }
+  const rms = Math.sqrt(sum / Math.max(1, n));
+  if(rms >= schwelle) gateOffenBis = Date.now() + 500;
+  return Date.now() > gateOffenBis;
+}
 let letzterTon = 0, letzteAntwort = 0, aufbauGen = 0, zeitTimer = null;
 
 /* Redet sie GERADE aus dem Lautsprecher? Nicht „kam gerade ein Paket an“,
@@ -1732,6 +1769,13 @@ async function startAudio(){
   micBars = [];
   $("level").innerHTML = "";
   for(let i=0;i<9;i++){ const el=document.createElement("i"); $("level").appendChild(el); micBars.push(el); }
+
+  /* Nach einem Abbruch kann der Kontext geschlossen sein – dann neu aufbauen,
+     statt in „Cannot read properties of null" zu laufen. */
+  if(!capCtx || capCtx.state === "closed"){
+    capCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(capCtx.state === "suspended") await capCtx.resume();
+  }
 
   capNode = null; aWorklet = null;
   try{
@@ -1944,7 +1988,9 @@ function connect(frisch){
              Genau daran scheiterte jeder Sitzungsaufbau ("Invalid value ...
              start_of_speech_sensitivity") und die Seite fiel immer auf
              Push-to-Talk zurück. */
-          startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
+          /* Standard „niedrig": sie fängt erst bei deutlicher Sprache an. Sonst lösen
+             Raumgeräusche und Atemzüge Schein-Antworten aus („Fantom-Antworten"). */
+          startOfSpeechSensitivity: (S.vadSens === "hoch" ? "START_SENSITIVITY_HIGH" : "START_SENSITIVITY_LOW"),
           endOfSpeechSensitivity: "END_SENSITIVITY_LOW"
         },
         /* Deine Rede darf sie unterbrechen – ihre nicht. */
@@ -2306,7 +2352,7 @@ async function reconnect(why){
   if(reconnecting) return;
   reconnecting = true;
   toast("Verbindung wird neu aufgebaut" + (why ? " (" + why + ")" : "") + " …", 5000);
-  let letzterFehler = null;
+  let letzterFehler = null, mikroFehler = false;
   /* Google gibt eine abgerissene Sitzung NICHT sofort frei. Mit 1,2 s Abstand
      prallt jeder Versuch mit „already connected“ ab – genau das ist dir passiert.
      Jetzt: echte Wartezeiten 2, 6, 12, 20, 30, 45 s (zusammen gut zwei Minuten).
@@ -2347,13 +2393,34 @@ async function reconnect(why){
     }catch(e){
       letzterFehler = e;
       const m = String((e && e.message) || "");
+      /* Mikrofon blockiert: kein weiterer Versuch – das löst kein Warten. */
+      if(/Mikrofon|NotAllowedError|Permission denied/i.test(m)){
+        mikroFehler = true;
+        break;
+      }
       if(/Kontingent|quota|abgelehnt|permission|API key|nicht freigeschaltet/i.test(m)) break;
       /* „already connected“ heißt nur: Google hält noch – weiter warten. */
     }
   }
   reconnecting = false;
   const txt = String((letzterFehler && letzterFehler.message) || letzterFehler || "");
-  feed("e", "Neuaufbau nach " + wartezeiten.length + " Versuchen nicht möglich: " + txt);
+  feed("e", "Neuaufbau nicht möglich: " + txt);
+  if(mikroFehler){
+    /* Ohne Mikrofon braucht es keinen Neuaufbau – es braucht eine Freigabe. */
+    const b = $("banner");
+    if(b){
+      b.style.display = "block";
+      b.innerHTML = "<b>Chrome blockiert das Mikrofon.</b> Oben auf das <b>Schloss-Symbol</b> tippen ▸ "
+        + "<i>Berechtigungen</i> ▸ <i>Mikrofon</i> ▸ <b>Zulassen</b>, dann die Seite neu laden. "
+        + "<button id=\"bannerReload\" style=\"margin-top:8px\">Seite neu laden</button>";
+      const r = $("bannerReload");
+      if(r) r.onclick = () => location.reload();
+    }
+    toast("Mikrofon blockiert – im Schloss-Symbol erlauben, dann neu laden", 12000);
+    reconnecting = false;
+    liveFehlschlag("Mikrofon blockiert – bitte in Chrome erlauben");
+    return;
+  }
   /* Nicht in den Chat-Modus werfen: Live bleibt stehen, es gibt einen Knopf zum Weiterversuchen. */
   setModePill(null);
   liveFehlschlag(txt);
@@ -2941,6 +3008,8 @@ async function upHolen(){
   upFund = null;
   if($("upTake")) $("upTake").disabled = true;
   upStat("Ich frage nach …");
+  /* Ein Klick ist eine erlaubte Geste – hier darf die Anmeldung aufgehen. */
+  if(!upDriveBereit()){ try{ await driveSicherstellen(); }catch(e){} }
 
   /* 1. Zeiger lesen – beide Wege, der zweite als Rückfall */
   let zeiger = "";
@@ -3039,6 +3108,11 @@ async function upUebernehmen(){
 }
 if($("upCheck"))  $("upCheck").addEventListener("click", () => upHolen());
 if($("upTest"))   $("upTest").addEventListener("click", () => upSelbsttest());
+if($("upLogin"))  $("upLogin").addEventListener("click", async () => {
+  upStat("Ich öffne die Google-Anmeldung …");
+  try{ await driveConnect(); }catch(e){}
+  upStat("Anmeldung geöffnet – nach dem Zulassen nochmal auf „Nachsehen“ tippen.");
+});
 if($("upTake"))   $("upTake").addEventListener("click", () => upUebernehmen());
 if($("upReload")) $("upReload").addEventListener("click", () => location.reload());
 if($("upQuelle")){
@@ -3093,6 +3167,26 @@ async function biSuchenUndZeigen(){
   }
 }
 if($("biListe")) $("biListe").addEventListener("click", () => biSuchenUndZeigen());
+if($("biLogin")) $("biLogin").addEventListener("click", async () => {
+  biStatSetzen("Ich öffne die Google-Anmeldung …");
+  try{ await driveConnect(); }catch(e){}
+  biStatSetzen("Anmeldung geöffnet – nach dem Zulassen auf „Suchen“ tippen.", "ok");
+});
+
+/* ---------- Empfindlichkeit und Störgeräusch-Sperre ---------- */
+if($("gate")){
+  $("gate").value = Math.max(0, Math.min(10, Number(S.gate) || 0));
+  $("gate").addEventListener("input", e => {
+    S.gate = Number(e.target.value);
+    if($("gatev")) $("gatev").textContent = S.gate;
+    save();
+  });
+  if($("gatev")) $("gatev").textContent = $("gate").value;
+}
+if($("vadsens")){
+  $("vadsens").value = S.vadSens === "hoch" ? "hoch" : "niedrig";
+  $("vadsens").addEventListener("change", e => { S.vadSens = e.target.value; save(); });
+}
 
 /* ---------- Mikrofon: wie sie dich gerade hört ---------- */
 function mikStand(){
@@ -3106,7 +3200,8 @@ function mikStand(){
   e.innerHTML = (bewaehrt ? "⭐ <b>Bewährtes Setup ist aktiv.</b><br>" : "")
     + "So hört sie dich gerade: <b>" + (roh ? "roher Ton" : "Handy-Verarbeitung an") + "</b> · "
     + (kh ? "mit Kopfhörer-Häkchen" : "ohne Kopfhörer") + " · Pause " + p + " s · Klangbild "
-    + ((EQ_PRESETS[preset] || {}).text || "eigenes") + "<br>"
+    + ((EQ_PRESETS[preset] || {}).text || "eigenes")
+    + " · Sperre " + (Number(S.gate) || 0) + "/10 · Empfindlichkeit " + (S.vadSens === "hoch" ? "hoch" : "niedrig") + "<br>"
     + (roh
         ? (kh ? "Kopfhörer-Häkchen ist an – dann ist der Echo-Schutz aus. Nur setzen, wenn du wirklich Kopfhörer trägst."
               : "So ist es gedacht: roher Ton, und der Echo-Schutz greift, solange sie spricht.")
