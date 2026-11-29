@@ -625,7 +625,9 @@ window.addEventListener("unhandledrejection", function(e){
     <div class="foot">Im Schlafmodus hört sie weiter mit, antwortet aber auf <b>nichts</b> – sie merkt sich höchstens,
       dass geredet wurde. Erst „<b>Mila, aufstehen</b>" (auch „aufwachen", „guten Morgen") weckt sie.
       Schlafen legen kannst du sie mit „<b>Mila, gute Nacht</b>" oder „<b>Mila, schlafen</b>".
-      Gedacht für lange Tage: sie läuft mit, verbraucht aber keine Antworten.</div>
+      Gedacht für lange Tage: sie läuft mit, verbraucht aber keine Antworten.
+      <br><b>Zurückholen geht immer:</b> „Mila, aufstehen" sagen, den Chip oben antippen, das zzZ-Bild antippen
+      oder einfach „Gespräch starten" drücken.</div>
     <div class="row" style="margin-top:8px">
       <button id="schlafAn" class="ghost" style="flex:1">😴 Schlafen legen</button>
       <button id="schlafAus" class="ghost" style="flex:1">☀️ Aufwecken</button>
@@ -948,7 +950,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.7";
+const VERSION = "v8.8";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -3015,6 +3017,7 @@ if($("schlafmode")) $("schlafmode").addEventListener("change", e => schlafmodus(
 if($("schlafAn"))  $("schlafAn").addEventListener("click", () => { schlafmodus(true); closeCfg(); });
 if($("schlafAus")) $("schlafAus").addEventListener("click", () => { schlafmodus(false); closeCfg(); });
 if($("schlafChip")) $("schlafChip").addEventListener("click", () => schlafmodus(false));
+if($("schlafBild")) $("schlafBild").addEventListener("click", () => { if(S.schlaf) schlafmodus(false); });
 if($("wakeChip")) $("wakeChip").addEventListener("click", () => namensmodus(false));
 if($("wakeOff"))  $("wakeOff").addEventListener("click", () => { namensmodus(false); closeCfg(); });
 
@@ -3840,8 +3843,11 @@ function nenntAufstehen(tr){
   return /\b(auf ?stehen|aufgestanden|aufwachen|aufgewacht|wach ?auf|weck ?(mich|auf)|guten morgen|steh ?auf|da bist du ja)\b/.test(t);
 }
 function schlafmodus(an){
-  S.schlaf = !!an; save();
-  if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus";
+  try{
+    S.schlaf = !!an;
+    save();
+  }catch(e){}
+  try{ if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus"; }catch(e){}
   schlafUi();
   if(S.schlaf){
     feed("", "Schlafmodus AN – sie ist still, bis du „Mila, aufstehen“ sagst");
@@ -3853,19 +3859,30 @@ function schlafmodus(an){
   }
 }
 function schlafUi(){
-  const c = $("schlafChip");
-  if(c) c.style.display = S.schlaf ? "block" : "none";
-  /* Bühne: Kreis weg, zzZ an */
-  try{ document.body.classList.toggle("schlaf", !!S.schlaf); }catch(e){}
+  /* Alles Einzelne absichern: ein Fehler hier darf nie das ganze Bild kosten. */
+  try{
+    const c = $("schlafChip");
+    if(c) c.style.display = S.schlaf ? "block" : "none";
+  }catch(e){}
+  /* Bühne: Kreis weg, zzZ an – über direkte Stile, damit nichts von CSS abhängt */
+  try{
+    const h = $("halo"), l = $("level"), b = $("schlafBild");
+    if(h) h.style.display = S.schlaf ? "none" : "";
+    if(l) l.style.display = S.schlaf ? "none" : "";
+    if(b) b.style.display = S.schlaf ? "grid" : "none";
+  }catch(e){}
+  try{ if(document.body && document.body.classList) document.body.classList.toggle("schlaf", !!S.schlaf); }catch(e){}
   try{
     const st = $("state");
-    if(st) st.textContent = S.schlaf
-      ? "Mila schläft · wecken mit „Mila, aufstehen“"
-      : ({idle:'Tippe auf „Gespräch starten“', connecting:"verbinde …", listening:"hört zu – red einfach",
-          thinking:"denkt …", speaking:"spricht – red ruhig dazwischen", muted:"Mikro stumm – sie hört dich nicht",
-          error:"Verbindung weg"}[(typeof state !== "undefined" ? state : "idle")] || "bereit");
-    const b = $("schlafBild");
-    if(b) b.setAttribute("aria-hidden", S.schlaf ? "false" : "true");
+    if(st){
+      let text = "bereit";
+      try{ text = ({idle:'Tippe auf „Gespräch starten“', connecting:"verbinde …", listening:"hört zu – red einfach",
+        thinking:"denkt …", speaking:"spricht – red ruhig dazwischen", muted:"Mikro stumm – sie hört dich nicht",
+        error:"Verbindung weg"})[state] || "bereit"; }catch(e){ text = "bereit"; }
+      st.textContent = S.schlaf ? "Mila schläft · wecken mit „Mila, aufstehen“" : text;
+    }
+    const bb = $("schlafBild");
+    if(bb) bb.setAttribute("aria-hidden", S.schlaf ? "false" : "true");
   }catch(e){}
 }
 function schlafNotiz(tr){
@@ -4219,12 +4236,13 @@ const SPRACHBEFEHLE = [
                                                         tun: () => zeigeAnsicht("text"),              sagt: "Verlauf geöffnet" },
   { re: /\b(animation|kreis|zur(ü|ue)ck)\b/,          tun: () => zeigeAnsicht("buehne"),            sagt: "Animation" },
   { re: /\b(gespr(ä|ae)ch\s*beenden|beenden|aufh(ö|oe)ren|stopp)\b/, tun: () => stopConversation(),  sagt: "Gespräch beendet" },
-  /* Schlafmodus: nur klare Zurufe, damit „ich gehe jetzt schlafen“ sie nicht stumm macht */
-  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:(?:jetzt\s+|bitte\s+)?schlaf(?:en|enszeit)?\s*$|gute\s*nacht\b|schlaf\s*modus\b)/,
+  /* Schlafmodus: nur klare Zurufe, damit „ich gehe jetzt schlafen“ sie nicht stumm macht.
+     Satzzeichen am Ende (Google schreibt sie mit) dürfen nicht stören. */
+  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:jetzt\s+|bitte\s+)?(?:gute\s*nacht|schlaf(?:en|enszeit)?|schlaf\s*jetzt)[.!?,;:\s]*$/,
                                                         tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
-  { re: /^(?:gute\s*nacht|gut\s*nacht)\b/,            tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
+  { re: /^(?:gute\s*nacht|gut\s*nacht)[.!?,;:]*\s*$/,  tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
   { re: /\b(schlaf\s*modus|schlafmodus)\b/,           tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
-  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:auf\s*stehen|aufstehen|aufwachen|wach\s*auf|weck\s*mich)\b/,
+  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:auf\s*stehen|aufstehen|aufwachen|wach\s*auf|weck\s*mich)[.!?,;:]*\s*$/,
                                                         tun: () => schlafmodus(false),                sagt: "Aufgewacht" },
   { re: /\b(aufstehen|aufwachen)\b/,                   tun: () => schlafmodus(false),                sagt: "Aufgewacht" },
   /* „aus“ zuerst prüfen, sonst gewinnt das allgemeine „namensmodus“ */
@@ -5292,6 +5310,10 @@ function startTextMode(reason){
 
 /* ---- Steuerung ---- */
 async function startConversation(){
+  if(S.schlaf){                              /* wer ein Gespräch beginnt, will sie wecken */
+    schlafmodus(false);
+    feed("ok", "Gespräch gestartet – Schlafmodus beendet");
+  }
   if(!S.key){
     toast("Es fehlt der API-Key. ⚙ oben rechts → Key einfügen (wird sofort übernommen), dann nochmal starten.", 10000);
     openCfg(); return;
@@ -6068,7 +6090,26 @@ $("fbInput").addEventListener("keydown", e => { if(e.key === "Enter") fbSend(); 
   });
   sel.value = S.pVoice || "kerstin";
 })();
+/* Absturzmelder: wenn etwas schiefgeht, steht es nach dem Neuladen im Protokoll.
+   (Ein weißes Bild heißt fast immer: das Skript ist ausgestiegen, bevor es
+   zeichnen konnte – dann hilft nur diese Notiz.) */
+try{
+  window.addEventListener("error", (e) => {
+    try{ localStorage.setItem("milaFehler", String((e && (e.message || e.error)) || "unbekannt")
+      + " · " + String((e && e.filename) || "").split("/").pop() + ":" + String((e && e.lineno) || "")); }catch(_){}
+  });
+  window.addEventListener("unhandledrejection", (e) => {
+    try{ localStorage.setItem("milaFehler", "Zusage: " + String((e && e.reason && (e.reason.message || e.reason)) || "unbekannt")); }catch(_){}
+  });
+}catch(e){}
 load(); fillCfg(); updateVoiceUI(); setState("idle"); diagnose();
+try{
+  const letzter = localStorage.getItem("milaFehler");
+  if(letzter){
+    feed("e", "Letzter Absturz (" + VERSION + "): " + letzter);
+    localStorage.removeItem("milaFehler");
+  }
+}catch(e){}
 try{ if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus"; schlafUi(); erinnerungStand(); }catch(e){}
 try{
   if(S.zuletzt && $("letzteText") && $("letzteZeile")){
