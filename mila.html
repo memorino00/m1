@@ -866,7 +866,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.1";
+const VERSION = "v8.2";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -905,7 +905,8 @@ const BEFEHL_RULE = "\n\nBEFEHLE DER APP: Die App hat eigene Sprachbefehle und f
 
 /* ---------- Werkzeuge: sie darf selbst nachschauen ---------- */
 const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu raten: "
-  + "„wetter“ für Wetter und Vorhersage (Ort notfalls aus dem Gespräch), "
+  + "„wetter“ für Wetter und Vorhersage (Ort notfalls aus dem Gespräch; fragt der Nutzer nach morgen, "
+  + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit – bis zu acht Tage), "
   + "„uhrzeit“ für Datum und Uhrzeit, „rechnen“ für jede Rechnung. "
   + "Sage kurz „einen Moment“, rufe das Werkzeug auf und antworte dann mit dem Ergebnis. "
   + "„bild“ sieh dir ein Bild aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild erwähne oder "
@@ -916,11 +917,14 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
 const TOOL_DECLS = [
   {
     name: "wetter",
-    description: "Aktuelles Wetter und Vorhersage für einen Ort. Ohne Ortsangabe gilt der eingestellte Heimatort.",
+    description: "Wetter jetzt und als Vorhersage bis zu acht Tage voraus. Fragt der Nutzer nach morgen, "
+      + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit.",
     parameters: {
       type: "OBJECT",
       properties: {
-        ort: {type: "STRING", description: "Stadt oder Ort, z. B. Neuss oder Düsseldorf. Leer lassen für den Heimatort."}
+        ort:  {type: "STRING", description: "Stadt oder Ort, z. B. Neuss oder Düsseldorf. Leer lassen für den Heimatort."},
+        tag:  {type: "STRING", description: "Ein bestimmter Tag: morgen, übermorgen, Montag … Sonntag. Leer lassen für heute."},
+        tage: {type: "INTEGER", description: "Wie viele Tage Vorhersage (1 bis 8). Für „nächste Woche“ 7 oder 8."}
       }
     }
   },
@@ -995,8 +999,27 @@ function werkzeugRechnen(aufgabe){
   }catch(e){ return "Das konnte ich nicht rechnen."; }
 }
 
-async function werkzeugWetter(ort){
+const WETTER_TAGE = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+function wetterTagName(iso){
+  const d = new Date(iso + "T12:00:00");
+  return WETTER_TAGE[d.getDay()] || iso;
+}
+function wetterTagIndex(wunsch, tage){
+  const w = String(wunsch || "").toLowerCase().replace(/[^a-zäöüß]/g, "");
+  if(!w) return -1;
+  if(/^morgen/.test(w) && !/übermorgen/.test(w)) return 1;
+  if(/übermorgen/.test(w)) return 2;
+  const gesucht = WETTER_TAGE.findIndex(nm => nm.toLowerCase().indexOf(w.slice(0, 4)) === 0);
+  if(gesucht === -1) return -1;
+  for(let i = 0; i < tage.length; i++){
+    if(new Date(tage[i].datum + "T12:00:00").getDay() === gesucht) return i;
+  }
+  return -1;
+}
+
+async function werkzeugWetter(ort, tag, anzahlTage){
   let name = String(ort || S.ort || "Neuss").replace(/[<>]/g, "").trim() || "Neuss";
+  const wieviel = Math.min(8, Math.max(1, Number(anzahlTage) || (tag ? 8 : 2)));
   const ziel = name;
   let lat = null, lon = null;
   const paar = name.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
@@ -1017,8 +1040,8 @@ async function werkzeugWetter(ort){
   try{
     w = await holeJson("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
       + "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m"
-      + "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
-      + "&forecast_days=2&timezone=Europe%2FBerlin", 9000);
+      + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+      + "&forecast_days=" + wieviel + "&timezone=Europe%2FBerlin", 9000);
   }catch(e){
     /* Rückfallweg: wttr.in liefert auch ohne Schlüssel */
     try{
@@ -1038,11 +1061,40 @@ async function werkzeugWetter(ort){
   const min = d.temperature_2m_min && d.temperature_2m_min[0] != null ? Math.round(Number(d.temperature_2m_min[0])) : null;
   const regen = d.precipitation_probability_max && d.precipitation_probability_max[0] != null
     ? Math.round(Number(d.precipitation_probability_max[0])) : null;
+  /* Alle Tage als kleine Tabelle – Grundlage für „morgen" und „nächste Woche" */
+  const tage = [];
+  const tageDaten = Array.isArray(d.time) ? d.time : [];
+  for(let i = 0; i < tageDaten.length; i++){
+    tage.push({
+      datum: tageDaten[i],
+      max: d.temperature_2m_max && d.temperature_2m_max[i] != null ? Math.round(Number(d.temperature_2m_max[i])) : null,
+      min: d.temperature_2m_min && d.temperature_2m_min[i] != null ? Math.round(Number(d.temperature_2m_min[i])) : null,
+      regen: d.precipitation_probability_max && d.precipitation_probability_max[i] != null
+        ? Math.round(Number(d.precipitation_probability_max[i])) : null,
+      code: d.weather_code && d.weather_code[i] != null ? d.weather_code[i] : null
+    });
+  }
+  const zeile = (t) => wetterTagName(t.datum) + " (" + t.datum.split("-").reverse().join(".") + "): "
+    + (t.min !== null && t.max !== null ? t.min + " bis " + t.max + " Grad" : "keine Werte")
+    + (t.code !== null ? ", " + wetterWort(t.code) : "")
+    + (t.regen !== null ? ", Regen " + t.regen + " Prozent" : "");
+
+  /* Fragt jemand nach einem bestimmten Tag? */
+  const wunschIndex = wetterTagIndex(tag, tage);
+  if(wunschIndex >= 0 && tage[wunschIndex]){
+    return "In " + name + " am " + zeile(tage[wunschIndex]) + ".";
+  }
+
   let text = "In " + name + " sind es " + temp + " Grad (gefühlt " + gefuehlt + "), "
     + wetterWort(c.weather_code) + ", Wind " + Math.round(Number(c.wind_speed_10m)) + " km/h.";
   if(max !== null && min !== null) text += " Heute " + min + " bis " + max + " Grad";
   if(regen !== null) text += ", Regenwahrscheinlichkeit " + regen + " Prozent";
   if(max !== null) text += ".";
+  /* Ab drei Tagen: die Vorhersage als Liste, damit „nächste Woche" beantwortbar ist */
+  if(wieviel > 2 && tage.length > 1){
+    const rest = tage.slice(1, wieviel);
+    if(rest.length) text += " Vorhersage: " + rest.map(zeile).join("; ") + ".";
+  }
   return text;
 }
 
@@ -1052,7 +1104,7 @@ async function werkzeugAusfuehren(tc){
     const name = aufruf.name, args = aufruf.args || {};
     let ergebnis = "";
     try{
-      if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort);
+      if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort, args.tag, args.tage);
       else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
       else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
       else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
@@ -1150,7 +1202,13 @@ async function bildAnsehen(id, mime, frage){
 }
 async function werkzeugBild(suchwort, frage){
   if(S.bilder === false) return "Bilder ansehen ist in den Einstellungen ausgeschaltet.";
-  if(!upDriveBereit()) return "Ich komme gerade nicht an Drive – bitte einmal unter 🧠 Google Drive anmelden.";
+  if(!upDriveBereit()){
+    await driveSicherstellen();                    /* still versuchen, ohne dass du etwas tun musst */
+  }
+  if(!upDriveBereit()){
+    return "Ich komme gerade nicht an Drive – bitte einmal in den Einstellungen unter 🧠 Google Drive auf "
+      + "„Anmelden“ tippen. Dann kann ich Bilder aus dem Gedächtnis ansehen.";
+  }
   if(!S.key) return "Ohne Gemini-Schlüssel kann ich Bilder nicht deuten.";
   let dateien = [];
   try{ dateien = await bilderSuchen(suchwort); }
@@ -3005,6 +3063,7 @@ if($("biAn")){
 }
 function biStatSetzen(h, c){ const e = $("biStat"); if(e){ e.className = "foot " + (c || ""); e.innerHTML = h; } }
 async function biSuchenUndZeigen(){
+  if(!upDriveBereit()) await driveSicherstellen();
   if(!upDriveBereit()){ biStatSetzen("<b>Erst unter 🧠 Google Drive anmelden.</b> Ohne Anmeldung komme ich nicht an die Bilder.", "bad"); return; }
   biStatSetzen("Ich schaue in Drive nach …");
   if($("biBild")) $("biBild").innerHTML = "";
@@ -4941,6 +5000,42 @@ async function driveConnect(){
     feed("e", "Drive-Anmeldung: " + (e.message || e));
   }
 }
+/* Werkzeuge, die Drive brauchen, stoßen die Anmeldung selbst an –
+   still, wenn Google sie schon kennt; sonst kommt der Anmeldedialog einmal. */
+let driveVersucht = false;
+async function driveSicherstellen(){
+  if(upDriveBereit()) return true;
+  try{ if(driveTokenZurueck() && upDriveBereit()) return true; }catch(e){}
+  if(driveVersucht) return upDriveBereit();
+  driveVersucht = true;
+  try{
+    await loadGis();
+    const cid = (S.driveClientId || MILA_CLIENT_ID).trim();
+    const ok = await new Promise((res) => {
+      let fertig = false, uhr = null;
+      const ende = (v) => { if(fertig) return; fertig = true; if(uhr) clearTimeout(uhr); res(v); };
+      uhr = setTimeout(() => ende(false), 20000);
+      try{
+        const tc = google.accounts.oauth2.initTokenClient({
+          client_id: cid, scope: DRIVE_SCOPE,
+          callback: (resp) => {
+            if(resp && resp.access_token){
+              driveToken = resp.access_token;
+              driveTokenUntil = Date.now() + ((resp.expires_in || 3600) * 1000);
+              driveTokenMerken();
+              try{ drvStat("Verbunden – gilt bis " + new Date(driveTokenUntil).toLocaleTimeString("de-DE", {hour12:false}), "ok"); }catch(e){}
+              feed("ok", "Drive: Anmeldung erneuert");
+              ende(true);
+            }else ende(false);
+          }
+        });
+        tc.requestAccessToken({prompt: ""});
+      }catch(e){ ende(false); }
+    });
+    return ok;
+  }catch(e){ return false; }
+}
+
 async function driveApi(path, params){
   if(!driveToken || Date.now() > driveTokenUntil - 60000) throw new Error("Nicht (mehr) verbunden – bitte neu anmelden");
   const url = "https://www.googleapis.com/drive/v3/" + path + (params ? "?" + new URLSearchParams(params) : "");
