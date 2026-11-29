@@ -697,7 +697,7 @@ window.addEventListener("unhandledrejection", function(e){
           <span>Bilder ansehen erlauben</span>
         </label>
 
-        <label class="lb">Finden über den Dateinamen (leer = neuestes Bild)</label>
+        <label class="lb">Finden über den Dateinamen (leer = neueste Datei) – Bilder und Videos</label>
         <div class="row">
           <input id="biSuch" placeholder="z. B. Aussehen" style="flex:1" autocomplete="off">
           <button id="biListe" class="ghost">Suchen</button>
@@ -834,8 +834,9 @@ window.addEventListener("unhandledrejection", function(e){
       <h3 class="sec">Wartung</h3>
       <details class="grp" id="grpupdate"><summary>🔄 Update · neue Fassung holen</summary>
         <div class="foot">Hier läuft gerade <b id="upAkt">–</b>. Tippe auf <b>Nachsehen</b>:
-          Mila fragt den Zeiger in Drive, welche Fassung dort liegt. Ist sie neuer, mit
-          <b>Übernehmen</b> in den Speicher legen – dann <b>Seite neu laden</b>.</div>
+          Mila schaut <b>zuerst bei GitHub</b> nach (dafür braucht sie keine Anmeldung) und
+          danach in Drive. Ist die Fassung dort neuer, mit <b>Übernehmen</b> in den Speicher
+          legen – dann <b>Seite neu laden</b>.</div>
         <div class="row">
           <button id="upCheck" style="flex:1">Nachsehen</button>
           <button id="upTake" class="ghost" style="flex:1" disabled>Übernehmen</button>
@@ -846,11 +847,20 @@ window.addEventListener("unhandledrejection", function(e){
           <button id="upLogin" class="ghost" style="flex:1">Bei Google anmelden</button>
         </div>
         <div class="foot" id="upStat"></div>
-        <label class="lb">Wo nachgesehen wird (Zeiger-Datei)</label>
+        <div class="row">
+          <button id="upJetzt" class="ghost" style="flex:1">Jetzt leise nachsehen</button>
+        </div>
+        <label class="lb" style="display:flex;align-items:center;gap:8px">
+          <input type="checkbox" id="upAuto" style="width:auto">
+          <span>Beim Öffnen selbst nachsehen und sich selbst aktualisieren</span>
+        </label>
+        <div class="foot" id="upAutoStand"></div>
+        <label class="lb">Zusätzlich hier nachsehen (Drive-Zeiger – nur als Rückfall nötig)</label>
         <input id="upQuelle" spellcheck="false" autocomplete="off">
         <div class="foot">„Übernehmen" legt die neue Fassung in den Speicher des Handys; von dort startet sie beim
-          nächsten Laden – der Lader nimmt immer die neuere von Speicher und Server. Der Weg über GitHub
-          funktioniert unabhängig davon weiter.</div>
+          nächsten Laden – der Lader nimmt immer die neuere von Speicher und Server. Klappt das Nachsehen
+          gar nicht: <code>https://memorino00.github.io/m1/</code> einfach neu laden – Pages hat die
+          Fassung nach dem GitHub-Lauf schon.</div>
       </details>
 </div><!-- /allgTab -->
 
@@ -885,7 +895,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.3";
+const VERSION = "v8.5";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -928,8 +938,8 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit – bis zu acht Tage), "
   + "„uhrzeit“ für Datum und Uhrzeit, „rechnen“ für jede Rechnung. "
   + "Sage kurz „einen Moment“, rufe das Werkzeug auf und antworte dann mit dem Ergebnis. "
-  + "„bild“ sieh dir ein Bild aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild erwähne oder "
-  + "nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
+  + "„bild“ sieh dir ein Bild ODER Video aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild oder "
+  + "Video erwähne, oder nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
   + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
   + "antwortet, sage das ehrlich. Internetrecherche kann die App noch nicht.";
 
@@ -954,12 +964,13 @@ const TOOL_DECLS = [
   },
   {
     name: "bild",
-    description: "Sieht ein Bild aus dem Drive-Gedächtnis an: beschreibt es und beantwortet eine Frage dazu.",
+    description: "Sieht ein Bild oder ein Video (bis 18 MB) aus dem Drive-Gedächtnis an: beschreibt es und "
+      + "beantwortet eine Frage dazu.",
     parameters: {
       type: "OBJECT",
       properties: {
-        suchwort: {type: "STRING", description: "Teil des Dateinamens, z. B. Aussehen, Mila, Hund. Leer = neuestes Bild."},
-        frage: {type: "STRING", description: "Was soll aus dem Bild beantwortet werden? Leer = einfach beschreiben."}
+        suchwort: {type: "STRING", description: "Teil des Dateinamens, z. B. Aussehen, Mila, Hund, Urlaub. Leer = neueste Datei."},
+        frage: {type: "STRING", description: "Was soll aus dem Bild oder Video beantwortet werden? Leer = einfach beschreiben."}
       }
     }
   },
@@ -1139,9 +1150,10 @@ async function werkzeugAusfuehren(tc){
 }
 
 /* ---------- Bilder aus dem Gedächtnis ansehen ---------- */
-async function bilderSuchen(such){
+async function bilderSuchen(such, nur){
   if(!upDriveBereit()) throw new Error("Nicht bei Drive angemeldet");
-  let q = "mimeType contains 'image/' and trashed=false";
+  let q = (nur === "video" ? "mimeType contains 'video/'" : nur === "bild" ? "mimeType contains 'image/'"
+        : "(mimeType contains 'image/' or mimeType contains 'video/')") + " and trashed=false";
   const w = String(such || "").trim();
   if(w) q += " and name contains '" + w.replace(/'/g, "") + "'";
   const r = await driveApi("files", {
@@ -1214,10 +1226,49 @@ async function bildDeuten(bild, frage){
     throw e;
   }
 }
+function dateiHtml(r){
+  if(r && r.url) return '<video src="' + r.url + '" controls playsinline style="max-width:100%;border-radius:12px"></video>';
+  return '<img src="' + ((r && r.dataUrl) || "") + '" alt="" style="max-width:100%;border-radius:12px">';
+}
 async function bildAnsehen(id, mime, frage){
   const bild = await bildHolen(id, mime);
   const text = await bildDeuten(bild, frage);
   return {text: text, dataUrl: bild.dataUrl, mime: bild.mime};
+}
+/* ---------- Videos: dasselbe Werkzeug, anderer Weg ----------
+   Gemini nimmt Videos bis etwa 20 MB im selben Paket wie Bilder (inlineData).
+   Größere schneiden wir nicht, sondern sagen ehrlich Bescheid – sonst lädt das
+   Handy minutenlang und die Anfrage scheitert am Ende trotzdem. */
+function istVideo(mime){ return /^video\//i.test(String(mime || "")); }
+async function videoHolen(id, mime){
+  const r = await driveApi("files/" + id, {alt: "media", supportsAllDrives: "true"});
+  const buf = new Uint8Array(await r.arrayBuffer());
+  const grenze = Math.max(1, Number(S.videoMb) || 18) * 1024 * 1024;
+  if(buf.length > grenze) throw new Error("Das Video ist " + Math.round(buf.length / 1048576) + " MB groß – "
+    + "ich kann bis " + Math.round(grenze / 1048576) + " MB ansehen. Sag mir einen kürzeren Ausschnitt oder ein kleineres Video.");
+  const typ = /^video\//i.test(String(mime || "")) ? mime : "video/mp4";
+  let url = "";
+  try{ url = URL.createObjectURL(new Blob([buf], {type: typ})); }catch(e){ url = ""; }
+  return {mime: typ, b64: b64encode(buf), url: url, mb: Math.round(buf.length / 104857.6) / 10};
+}
+async function videoDeuten(video, frage){
+  const f = String(frage || "").trim()
+    || "Beschreibe knapp, was in diesem Video zu sehen und zu hören ist: was passiert, wer ist zu sehen, wie ist die Stimmung.";
+  return await bildDeuten(video, f);
+}
+async function videoAnsehen(id, mime, frage){
+  const vid = await videoHolen(id, mime);
+  let text = "";
+  try{ text = await videoDeuten(vid, frage); }
+  catch(e){
+    /* Google mag manchmal nur video/mp4 – dann ein zweiter Versuch */
+    if(!/video\/mp4/.test(vid.mime)){ text = await videoDeuten(Object.assign({}, vid, {mime: "video/mp4"}), frage); }
+    else throw e;
+  }
+  return {text: text, url: vid.url, mime: vid.mime, mb: vid.mb};
+}
+async function dateiAnsehen(id, mime, frage){
+  return istVideo(mime) ? await videoAnsehen(id, mime, frage) : await bildAnsehen(id, mime, frage);
 }
 async function werkzeugBild(suchwort, frage){
   if(S.bilder === false) return "Bilder ansehen ist in den Einstellungen ausgeschaltet.";
@@ -1234,13 +1285,14 @@ async function werkzeugBild(suchwort, frage){
   catch(e){ return "Die Bildersuche ging schief: " + (e.message || e); }
   if(!dateien.length) return "Im Gedächtnis finde ich kein Bild" + (String(suchwort || "").trim() ? " mit „" + suchwort + "“" : "") + ".";
   const d = dateien[0];
+  const istVid = istVideo(d.mimeType);
   try{
-    const r = await bildAnsehen(d.id, d.mimeType, frage);
-    if($("biBild")) $("biBild").innerHTML = "<img src=\"" + r.dataUrl + "\" alt=\"\" style=\"max-width:100%;border-radius:12px\">";
+    const r = await dateiAnsehen(d.id, d.mimeType, frage);
+    if($("biBild")) $("biBild").innerHTML = dateiHtml(r);
     if(!frage && $("biStat")){ /* nichts überschreiben */ }
-    return "Bild „" + d.name + "“: " + r.text;
+    return (istVid ? "Video „" : "Bild „") + d.name + "“: " + r.text;
   }catch(e){
-    return "Das Bild „" + d.name + "“ konnte ich nicht deuten: " + (e.message || e);
+    return (istVid ? "Das Video „" : "Das Bild „") + d.name + "“ konnte ich nicht ansehen: " + (e.message || e);
   }
 }
 
@@ -1304,7 +1356,8 @@ let S = {
   driveClientId:MILA_CLIENT_ID,
   driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
-  gate:6, vadSens:"niedrig"
+  gate:6, vadSens:"niedrig",
+  upAuto:true, upSha:"", videoMb:18
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -2933,6 +2986,42 @@ setTimeout(() => { try{ trInit(); }catch(e){ console.warn("Trainer:", e); } }, 0
 
 /* ---------- Update: neue Fassung aus Drive holen ---------- */
 const UP_ZEIGER = "https://drive.usercontent.google.com/download?id=1sOmzjRXoovX13bHaH09lnU0imEVHt057&export=download";
+/* GitHub ist der verlässlichste Weg zum Nachsehen: kein Zeiger, kein Token,
+   kein Pop-up. Alle drei Adressen erlauben CORS, sind also aus der Seite lesbar. */
+const UP_GH_REPO = "memorino00/m1";
+const UP_GH_WEGE = [
+  {name: "GitHub-Schnittstelle", art: "api", url: "https://api.github.com/repos/" + UP_GH_REPO + "/contents/mila.html?ref=main"},
+  {name: "GitHub direkt",        art: "roh", url: "https://raw.githubusercontent.com/" + UP_GH_REPO + "/main/mila.html"},
+  {name: "jsDelivr",             art: "roh", url: "https://cdn.jsdelivr.net/gh/" + UP_GH_REPO + "@main/mila.html"}
+];
+function upVersionAus(html){
+  return (String(html || "").match(/const\s+VERSION\s*=\s*"([^"]+)"/) || [])[1] || "";
+}
+function upB64Text(b64){
+  const roh = atob(String(b64 || "").replace(/\s+/g, ""));
+  const bytes = new Uint8Array(roh.length);
+  for(let i = 0; i < roh.length; i++) bytes[i] = roh.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function upPruefen(html){
+  const text = String(html || "");
+  const v = upVersionAus(text);
+  if(!v) return {ok: false, v: "", grund: "keine Versionsangabe"};
+  if(!/<\/html>/i.test(text)) return {ok: false, v: v, grund: "kein Seitenende"};
+  if(text.length < 50000) return {ok: false, v: v, grund: "zu kurz (" + Math.round(text.length / 1024) + " KB)"};
+  return {ok: true, v: v, grund: ""};
+}
+async function upGhEinzel(weg){
+  const adresse = weg.art === "roh" ? weg.url + "?t=" + Date.now() : weg.url;
+  const r = await fetch(adresse, {cache: "no-store"});
+  if(!r.ok) throw new Error("HTTP " + r.status);
+  if(weg.art === "api"){
+    const j = await r.json();
+    if(!j || !j.content) throw new Error("kein Inhalt");
+    return upB64Text(j.content);
+  }
+  return await r.text();
+}
 let upFund = null;
 function verNeuer(a, b){                 /* ist a neuer als b? – Zahl für Zahl, also v7.10 > v7.9 */
   const z = v => (String(v || "").match(/\d+/g) || []).map(Number);
@@ -3004,93 +3093,106 @@ async function upNeuesteId(){
 async function upHolen(){
   const feld = $("upQuelle");
   const quelle = (feld && feld.value.trim()) || UP_ZEIGER;
-  const spuren = [];
+  const spuren = [], fehler = [];
+  let bester = null;
   upFund = null;
   if($("upTake")) $("upTake").disabled = true;
-  upStat("Ich frage nach …");
-  /* Ein Klick ist eine erlaubte Geste – hier darf die Anmeldung aufgehen. */
-  if(!upDriveBereit()){ try{ await driveSicherstellen(); }catch(e){} }
 
-  /* 1. Zeiger lesen – beide Wege, der zweite als Rückfall */
-  let zeiger = "";
-  try{
-    zeiger = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(quelle);
-    spuren.push("Zeiger über " + (upDriveBereit() ? "Drive-API" : "offenen Link"));
-  }catch(e1){
-    spuren.push("Zeiger 1: " + (e1.message || e1));
+  const merke = (html, weg) => {
+    const p = upPruefen(html);
+    if(!p.ok){ fehler.push(weg + ": " + p.grund); return; }
+    spuren.push(weg + ": " + p.v);
+    if(!bester || verNeuer(p.v, bester.v)) bester = {html: String(html), v: p.v, weg: weg};
+  };
+
+  /* A. GitHub zuerst – dafür braucht es weder Zeiger noch Anmeldung. */
+  upStat("Ich frage GitHub …");
+  for(const weg of UP_GH_WEGE){
+    try{ merke(await upGhEinzel(weg), weg.name); }
+    catch(e){ fehler.push(weg.name + ": " + (e.message || e)); }
+  }
+
+  /* B. Drive – Zeiger, dann die neueste Datei. Ein Tipp ist eine erlaubte Geste,
+        hier darf die Anmeldung also aufgehen. Gefragt wird, wenn GitHub nichts
+        Neueres hat (GitHub-Lauf steht noch aus) – oder wenn die Anmeldung ohnehin
+        schon steht: dann gilt, was von beiden neuer ist. */
+  if(!bester || !verNeuer(bester.v, VERSION) || upDriveBereit()){
+    upStat("Ich frage Drive …");
+    if(!upDriveBereit()){ try{ await driveSicherstellen(); }catch(e){} }
+    let zeiger = "";
     try{
-      zeiger = upDriveBereit() ? await upOffenText(quelle) : await upApiText(UP_ZEIGER_ID);
-      spuren.push("Zeiger über den zweiten Weg");
-    }catch(e2){
-      spuren.push("Zeiger 2: " + (e2.message || e2));
+      zeiger = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(quelle);
+      spuren.push("Zeiger über " + (upDriveBereit() ? "Drive-API" : "offenen Link"));
+    }catch(e1){
+      fehler.push("Zeiger 1: " + (e1.message || e1));
+      try{
+        zeiger = upDriveBereit() ? await upOffenText(quelle) : await upApiText(UP_ZEIGER_ID);
+        spuren.push("Zeiger über den zweiten Weg");
+      }catch(e2){ fehler.push("Zeiger 2: " + (e2.message || e2)); }
     }
+
+    let id = upIdAus(zeiger);
+    let ziel = (String(zeiger).match(/https:\/\/[^\s"'<>]+/) || [])[0] || "";
+    if(!id && !ziel){
+      try{ id = await upNeuesteId(); spuren.push("Zeiger unlesbar, nehme die neueste Datei im Drive"); }
+      catch(e3){ fehler.push("Drive-Suche: " + (e3.message || e3)); }
+    }
+    if(!ziel && id) ziel = "https://drive.usercontent.google.com/download?id=" + id + "&export=download";
+
+    let html = "";
+    if(id){
+      try{ html = await upApiText(id); spuren.push("Datei über Drive-API"); }
+      catch(e){ fehler.push("API: " + (e.message || e)); }
+    }
+    if(!html && ziel){
+      try{ html = await upOffenText(ziel); spuren.push("Datei über offenen Link"); }
+      catch(e){ fehler.push("Direkt: " + (e.message || e)); }
+    }
+    if(!html && !id){
+      try{ html = await upApiText(await upNeuesteId()); spuren.push("Datei über Drive-Suche"); }
+      catch(e){ fehler.push("Suche: " + (e.message || e)); }
+    }
+    if(html) merke(html, "Drive");
   }
 
-  /* 2. Welche Kennung ist gemeint? */
-  let id = upIdAus(zeiger);
-  let ziel = (String(zeiger).match(/https:\/\/[^\s"'<>]+/) || [])[0] || "";
-  if(!id && !ziel){
-    try{ id = await upNeuesteId(); spuren.push("Zeiger unlesbar, nehme die neueste Datei im Drive"); }
-    catch(e3){ spuren.push("Drive-Suche: " + (e3.message || e3)); }
-  }
-  if(!ziel && id) ziel = "https://drive.usercontent.google.com/download?id=" + id + "&export=download";
-
-  if(!id && !ziel){
-    upStat("<b>Ich komme nicht an die neue Fassung.</b><br>"
-      + "Versucht: " + spuren.join(" · ")
-      + "<br>Hilfe: einmal unter 🧠 <b>Google Drive</b> anmelden – mit Anmeldung nimmt die App den sicheren Weg über die "
-      + "Drive-Schnittstelle. Oder die Fassung über GitHub holen (Actions ▸ Run workflow).", "bad");
+  if(!bester){
+    upStat("<b>Ich komme nicht an die neue Fassung.</b> Es kam keine App-Datei zurück."
+      + "<br>Was geklappt hat: " + (spuren.length ? spuren.join(" · ") : "nichts")
+      + "<br>Was nicht ging: " + (fehler.length ? fehler.join(" · ") : "nichts")
+      + "<br>Hilfe: einmal unter 🧠 <b>Google Drive</b> anmelden und hier erneut tippen – oder die Fassung "
+      + "über GitHub holen (Actions ▸ Run workflow) und die Seite neu laden.", "bad");
     return null;
   }
 
-  /* 3. Die App-Datei selbst holen */
-  let html = "", fehler = [];
-  if(id){
-    try{ html = await upApiText(id); spuren.push("Datei über Drive-API"); }
-    catch(e){ fehler.push("API: " + (e.message || e)); }
-  }
-  if(!html && ziel){
-    try{ html = await upOffenText(ziel); spuren.push("Datei über offenen Link"); }
-    catch(e){ fehler.push("Direkt: " + (e.message || e)); }
-  }
-  if(!html && !id){
-    try{
-      id = await upNeuesteId();
-      html = await upApiText(id);
-      spuren.push("Datei über Drive-Suche");
-    }catch(e){ fehler.push("Suche: " + (e.message || e)); }
-  }
-  if(!html){
-    upStat("<b>Datei nicht ladbar.</b><br>Versucht: " + spuren.concat(fehler).join(" · ")
-      + "<br>Hilfe: einmal unter 🧠 Google Drive anmelden, dann hier erneut.", "bad");
-    return null;
-  }
-
-  /* 4. Prüfen, ob es wirklich die App ist */
-  const v = (String(html).match(/const\s+VERSION\s*=\s*"([^"]+)"/) || [])[1] || "";
-  if(!v || !/<\/html>/i.test(html) || html.length < 50000){
-    upStat("<b>Das ist keine App-Datei</b> – " + Math.round(html.length / 1024) + " KB, Version: "
-      + (v || "keine gefunden") + ".<br>Versuchte Wege: " + spuren.join(" · "), "bad");
-    return null;
-  }
-  upFund = {html: html, v: v, kb: Math.round(html.length / 1024)};
-  const neuer = verNeuer(v, VERSION);
-  upStat("Im Netz: <b>" + v + "</b> · " + upFund.kb + " KB<br>Hier läuft: <b>" + VERSION + "</b><br>"
+  upFund = {html: bester.html, v: bester.v, kb: Math.round(bester.html.length / 1024)};
+  const neuer = verNeuer(bester.v, VERSION);
+  upStat("Im Netz: <b>" + bester.v + "</b> · " + upFund.kb + " KB (über " + bester.weg + ")<br>"
+    + "Hier läuft: <b>" + VERSION + "</b><br>"
     + (neuer ? "<b>Neuere Fassung gefunden</b> – auf „Übernehmen“ tippen."
-             : (v === VERSION ? "Das ist dieselbe Fassung – nichts zu tun."
-                              : "Die im Netz ist älter – nichts zu tun."))
-    + "<br><span style='opacity:.6'>Weg: " + spuren.join(" · ") + "</span>",
+             : (bester.v === VERSION ? "Das ist dieselbe Fassung – nichts zu tun."
+                                     : "Die im Netz ist älter – nichts zu tun."))
+    + "<br><span style='opacity:.6'>Weg: " + spuren.join(" · ") + "</span>"
+    + (fehler.length ? "<br><span style='opacity:.6'>Daneben ging: " + fehler.join(" · ") + "</span>" : ""),
     neuer ? "ok" : "");
   if($("upTake")) $("upTake").disabled = !neuer;
   return upFund;
 }
 async function upSelbsttest(){
   const zeilen = [];
-  zeilen.push("Anmeldung bei Drive: " + (upDriveBereit() ? "<b>ja</b>" : "<b>nein</b> (nur offener Link möglich)"));
-  try{ const t = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(UP_ZEIGER); zeilen.push("Zeiger lesen: <b>geht</b> – " + t.trim().slice(0, 70)); }
-  catch(e){ zeilen.push("Zeiger lesen: <b>scheitert</b> – " + (e.message || e)); }
-  try{ const id = await upNeuesteId(); zeilen.push("Neueste Datei im Drive: <b>" + id + "</b>"); }
-  catch(e){ zeilen.push("Neueste Datei im Drive: " + (e.message || e)); }
+  upStat("Ich prüfe alle Wege …");
+  zeilen.push("<b>Ohne Anmeldung (GitHub):</b>");
+  for(const weg of UP_GH_WEGE){
+    try{
+      const t = await upGhEinzel(weg);
+      const p = upPruefen(t);
+      zeilen.push("· " + weg.name + ": <b>" + (p.ok ? "geht – " + p.v : "scheitert – " + p.grund) + "</b>");
+    }catch(e){ zeilen.push("· " + weg.name + ": scheitert – " + (e.message || e)); }
+  }
+  zeilen.push("<b>Mit Anmeldung (Drive):</b> Anmeldung " + (upDriveBereit() ? "<b>ja</b>" : "<b>nein</b>"));
+  try{ const t = upDriveBereit() ? await upApiText(UP_ZEIGER_ID) : await upOffenText(UP_ZEIGER); zeilen.push("· Zeiger lesen: <b>geht</b> – " + t.trim().slice(0, 70)); }
+  catch(e){ zeilen.push("· Zeiger lesen: scheitert – " + (e.message || e)); }
+  try{ const id = await upNeuesteId(); zeilen.push("· Neueste Datei im Drive: <b>" + id + "</b>"); }
+  catch(e){ zeilen.push("· Neueste Datei im Drive: " + (e.message || e)); }
   upStat(zeilen.join("<br>"));
 }
 
@@ -3106,6 +3208,65 @@ async function upUebernehmen(){
   }
   if($("upReload")) $("upReload").style.display = "";
 }
+/* ---------- Beim Öffnen selbst nachsehen ----------
+   Leise, ohne Anmeldung, ohne Pop-up: GitHub nach dem neuesten Stand von mila.html
+   fragen (kleine Antwort: nur der Commit), bei Unterschied die Datei holen und in den
+   Speicher legen. Ist sie neuer, startet die Seite EINMAL neu – aber nur in den ersten
+   Sekunden und niemals, wenn schon ein Gespräch läuft. */
+const UP_GH_COMMITS = "https://api.github.com/repos/" + UP_GH_REPO + "/commits?path=mila.html&per_page=1";
+function upAutoNotiz(t){ try{ feed("w", t); }catch(e){} }
+async function upAutoPruefen(sofort){
+  if(S.upAuto === false) return null;
+  if(!sofort) await new Promise(r => setTimeout(r, 1500));
+  if(navigator.onLine === false) return null;
+  try{
+    const r = await fetch(UP_GH_COMMITS + "&t=" + Date.now(), {cache: "no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    const sha = (Array.isArray(j) && j[0] && j[0].sha) || "";
+    if(!sha) return null;
+    if(sha === S.upSha) return null;                       /* unverändert – nichts tun */
+    const html = await upGhEinzel(UP_GH_WEGE[1]);          /* rohe Datei */
+    const p = upPruefen(html);
+    if(!p.ok){ S.upSha = sha; save(); return null; }
+    if(!verNeuer(p.v, VERSION)){ S.upSha = sha; save(); return null; }
+    S.upSha = sha; save();
+    await upMerken(html);
+    upAutoNotiz("Neue Fassung " + p.v + " geholt – die Seite startet neu");
+    if(!sofort && !(typeof liveSession !== "undefined" && liveSession)){
+      let mal = 0;
+      try{ mal = Number(sessionStorage.getItem("milaUpNeu") || 0); }catch(e){}
+      if(mal < 2){
+        try{ sessionStorage.setItem("milaUpNeu", String(mal + 1)); }catch(e){}
+        setTimeout(() => { try{ location.reload(); }catch(e){} }, 600);
+      }
+    }
+    return p.v;
+  }catch(e){ return null; }                                 /* Netz weg? Dann still bleiben. */
+}
+function upAutoStand(){
+  const e = $("upAutoStand");
+  if(!e) return;
+  e.innerHTML = S.upSha
+    ? "Zuletzt geprüft: Stand <code>" + String(S.upSha).slice(0, 7) + "</code>"
+    : "Noch nicht geprüft.";
+}
+if($("upAuto")){
+  $("upAuto").checked = S.upAuto !== false;
+  $("upAutoStand");
+  $("upAuto").addEventListener("change", () => {
+    S.upAuto = $("upAuto").checked; save(); upAutoStand();
+    if(S.upAuto) upAutoPruefen(true);
+  });
+}
+if($("upJetzt")) $("upJetzt").addEventListener("click", async () => {
+  upStat("Ich sehe leise nach …");
+  const v = await upAutoPruefen(true);
+  upStat(v ? "Es gibt <b>" + v + "</b> – über „Nachsehen“ holen und übernehmen."
+           : "Nichts Neues gefunden (oder gerade kein Netz).", v ? "ok" : "");
+  upAutoStand();
+});
+
 if($("upCheck"))  $("upCheck").addEventListener("click", () => upHolen());
 if($("upTest"))   $("upTest").addEventListener("click", () => upSelbsttest());
 if($("upLogin"))  $("upLogin").addEventListener("click", async () => {
@@ -3144,8 +3305,8 @@ async function biSuchenUndZeigen(){
   let dateien = [];
   try{ dateien = await bilderSuchen(($("biSuch") || {}).value || ""); }
   catch(e){ biStatSetzen("<b>Suche ging schief:</b> " + (e.message || e), "bad"); return; }
-  if(!dateien.length){ biStatSetzen("Kein Bild gefunden" + (($("biSuch") || {}).value ? " mit „" + $("biSuch").value + "“" : "") + ".", "warn"); return; }
-  biStatSetzen("Gefunden: <b>" + dateien.length + "</b> Bild(er). Antippen zum Ansehen.");
+  if(!dateien.length){ biStatSetzen("Kein Bild und kein Video gefunden" + (($("biSuch") || {}).value ? " mit „" + $("biSuch").value + "“" : "") + ".", "warn"); return; }
+  biStatSetzen("Gefunden: <b>" + dateien.length + "</b> Datei(en) – Bilder und Videos. Antippen zum Ansehen.");
   const box = $("biStat");
   if(box){
     box.innerHTML = dateien.map((f, i) =>
@@ -3157,8 +3318,8 @@ async function biSuchenUndZeigen(){
       if(!f) return;
       biStatSetzen("Ich sehe mir „" + String(f.name).replace(/</g, "&lt;") + "“ an …");
       try{
-        const r = await bildAnsehen(f.id, f.mimeType, ($("biFrage") || {}).value || "");
-        if($("biBild")) $("biBild").innerHTML = "<img src=\"" + r.dataUrl + "\" alt=\"\" style=\"max-width:100%;border-radius:12px\">";
+        const r = await dateiAnsehen(f.id, f.mimeType, ($("biFrage") || {}).value || "");
+        if($("biBild")) $("biBild").innerHTML = dateiHtml(r);
         biStatSetzen("<b>" + String(f.name).replace(/</g, "&lt;") + ":</b><br>" + String(r.text).replace(/</g, "&lt;"), "ok");
       }catch(e){
         biStatSetzen("<b>Ging nicht:</b> " + (e.message || e), "bad");
@@ -5676,6 +5837,9 @@ $("mdef").textContent = DEFAULT_MODEL;
 if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
   $("hint").textContent = "Dieser Browser gibt kein Mikrofon frei – bitte Chrome/Edge, über https oder localhost";
 }
+/* Beim Öffnen leise nachsehen, ob es eine neuere Fassung gibt (v8.5) */
+upAutoStand();
+setTimeout(() => { try{ upAutoPruefen(); }catch(e){} }, 1200);
 </script>
 </body>
 </html>
