@@ -49,6 +49,30 @@
     box-shadow:0 0 80px rgba(232,121,201,.55);animation:speak .9s infinite}
   @keyframes breathe{50%{transform:scale(1.09)}}
   @keyframes speak{50%{transform:scale(1.07)}}
+  /* Schlafmodus: kein Kreis, nur ein ruhiges zzZ */
+  .schlaf{display:none;position:relative;width:210px;height:210px;place-items:center}
+  body.schlaf .halo{display:none}
+  body.schlaf .level{display:none}
+  body.schlaf .schlaf{display:grid}
+  body.schlaf .stage{background:radial-gradient(circle at 50% 42%,rgba(60,44,110,.55),transparent 62%)}
+  .zzz{position:relative;width:150px;height:120px}
+  .zzz span{position:absolute;left:8px;bottom:0;font-weight:800;color:#b9a8ff;opacity:0;
+    text-shadow:0 0 22px rgba(139,108,246,.75);animation:zflug 5.4s ease-in-out infinite}
+  .zzz span:nth-child(1){font-size:24px;animation-delay:.2s}
+  .zzz span:nth-child(2){font-size:34px;animation-delay:2s}
+  .zzz span:nth-child(3){font-size:46px;animation-delay:3.8s}
+  @keyframes zflug{
+    0%{transform:translate(0,10px) scale(.7) rotate(-6deg);opacity:0}
+    18%{opacity:.95}
+    60%{opacity:.6}
+    100%{transform:translate(62px,-96px) scale(1.2) rotate(8deg);opacity:0}
+  }
+  body.schlaf .schlafWort{margin-top:6px;font-size:15px;font-weight:650;color:#cbbdff;letter-spacing:.3px;
+    animation:atmen 4.4s ease-in-out infinite}
+  .schlafWort,.schlafSub{text-align:center;display:none}
+  body.schlaf .schlafWort,body.schlaf .schlafSub{display:block}
+  body.schlaf .schlafSub{margin-top:4px;font-size:12px;color:var(--muted);opacity:.8}
+  @keyframes atmen{50%{opacity:.55}}
   .stateText{margin-top:18px;font-size:13.5px;color:var(--muted);text-align:center;min-height:20px}
   .level{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:10px}
   .level i{width:4px;background:var(--acc);border-radius:2px;height:6px;transition:height .08s linear}
@@ -233,6 +257,7 @@
 </header>
 
 <button id="retryBar" class="hchip retry" style="display:none">Verbindung weg – <u>hier antippen zum Neuverbinden</u></button>
+<button id="schlafChip" class="hchip" style="display:none" title="Schlafmodus ausschalten">😴 Schlafmodus AN – sie hört erst bei „Mila, aufstehen" wieder zu · <u>antippen = aufwachen</u></button>
 <button id="wakeChip" class="hchip" title="Namensmodus ausschalten">🔔 Namensmodus AN – sie hört nur auf „Mila" · <u>antippen = aus</u></button>
 <div id="diag"><span><b>Selbsttest:</b></span> <span id="dScript">Skript …</span> <span id="dCtx">Kontext …</span> <span id="dMic">Mikro …</span> <span id="dKey">Key …</span> <span id="dProto">Protokoll …</span></div>
 <div class="microw">
@@ -252,6 +277,11 @@
       <div class="face">M</div>
     </div>
     <div class="stateText" id="state">Tippe auf „Gespräch starten"</div>
+    <div class="schlaf" id="schlafBild" aria-hidden="true">
+      <div class="zzz"><span>z</span><span>z</span><span>Z</span></div>
+      <div class="schlafWort">Mila schläft</div>
+      <div class="schlafSub">wecken mit „Mila, aufstehen“</div>
+    </div>
     <div class="level" id="level" style="justify-content:center"></div>
     <div class="linfo" id="linfo"></div>
     <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
@@ -587,6 +617,20 @@ window.addEventListener("unhandledrejection", function(e){
       <button id="wakeOff" class="ghost" style="flex:1">🔕 Namensmodus sofort aus</button>
     </div>
 
+    <label class="lb" style="margin-top:14px">Schlafmodus: sie schläft, bis du sie weckst</label>
+    <select id="schlafmode">
+      <option value="aus" selected>Aus – sie antwortet wie sonst</option>
+      <option value="an">An – sie ist still, bis du „Mila, aufstehen" sagst</option>
+    </select>
+    <div class="foot">Im Schlafmodus hört sie weiter mit, antwortet aber auf <b>nichts</b> – sie merkt sich höchstens,
+      dass geredet wurde. Erst „<b>Mila, aufstehen</b>" (auch „aufwachen", „guten Morgen") weckt sie.
+      Schlafen legen kannst du sie mit „<b>Mila, gute Nacht</b>" oder „<b>Mila, schlafen</b>".
+      Gedacht für lange Tage: sie läuft mit, verbraucht aber keine Antworten.</div>
+    <div class="row" style="margin-top:8px">
+      <button id="schlafAn" class="ghost" style="flex:1">😴 Schlafen legen</button>
+      <button id="schlafAus" class="ghost" style="flex:1">☀️ Aufwecken</button>
+    </div>
+
     <div class="lb" style="margin-top:14px">Namen üben · deine Aussprache anlernen</div>
     <div class="foot">Google schreibt deinen Zuruf oft anders, als du ihn sagst („Mail“, „Mahl“, „Müller“).
       Sprich „Mila“ hier einmal ein – ich lasse mir von Google sagen, was daraus wird, und merke mir genau diese
@@ -670,6 +714,13 @@ window.addEventListener("unhandledrejection", function(e){
         <button id="wzarchiv" style="flex:1">Gespräch archivieren (20_Chats)</button>
       </div>
       <label class="lb"><input type="checkbox" id="archivauto" style="width:auto;margin-right:6px">Beim Beenden automatisch archivieren</label>
+      <label class="lb" style="margin-top:10px"><input type="checkbox" id="erinnAn" style="width:auto;margin-right:6px">Beim Start an das letzte Gespräch erinnern</label>
+      <div class="foot">Beim Gesprächsstart holt sie den letzten Eintrag aus <code>20_Chats</code> und knüpft daran an –
+        auch an ein „bis später" vom Abend. Sie erfindet nichts, sie liest nur, was dort steht.</div>
+      <div class="row">
+        <button id="erinnJetzt" class="ghost" style="flex:1">Erinnerung jetzt holen</button>
+      </div>
+      <div class="foot" id="erinnStand"></div>
       <label class="lb">Aufgabe ablegen</label>
       <div class="row">
         <input type="text" id="wzaufgabe" placeholder="Was ist zu tun?" style="flex:1">
@@ -813,6 +864,8 @@ window.addEventListener("unhandledrejection", function(e){
         <tr><td style="padding:5px 0;color:#a99bff">„stumm" · „Mikro aus"</td><td>Mikrofon umschalten</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„lauter" · „leiser"</td><td>Lautstärke</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, Namensmodus" · „Mila, Namensmodus an"</td><td>nur auf Zuruf antworten</td></tr>
+        <tr><td style="padding:5px 0;color:#a99bff">„Mila, gute Nacht" · „Mila, schlafen"</td><td>Schlafmodus an – sie ist ganz still</td></tr>
+        <tr><td style="padding:5px 0;color:#a99bff">„Mila, aufstehen" · „guten Morgen"</td><td>Schlafmodus aus – sie ist wieder da</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, schalte den Namensmodus aus"</td><td>Namensmodus aus (auch: „deaktiviere", „abschalten", „Namensmodus aus")</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„normales Gespräch"</td><td>Namensmodus aus</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, schreib das ins Gedächtnis"</td><td>legt es in Drive ab (Text davor oder danach zählt)</td></tr>
@@ -895,7 +948,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v8.5";
+const VERSION = "v8.7";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1204,12 +1257,12 @@ async function bildDeuten(bild, frage){
   const f = String(frage || "").trim() || "Beschreibe knapp, was auf dem Bild zu sehen ist.";
   const anfrage = async (modell) => {
     const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell + ":generateContent?key=" + encodeURIComponent(S.key);
+    const teil = bild.fileUri
+      ? {fileData: {mimeType: bild.mime, fileUri: bild.fileUri}}
+      : {inlineData: {mimeType: bild.mime, data: bild.b64}};
     const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({
-        contents: [{role: "user", parts: [
-          {inlineData: {mimeType: bild.mime, data: bild.b64}},
-          {text: f}
-        ]}],
+        contents: [{role: "user", parts: [ teil, {text: f} ]}],
         generationConfig: {temperature: 0.2, maxOutputTokens: 400}
       })});
     const j = await res.json();
@@ -1240,16 +1293,45 @@ async function bildAnsehen(id, mime, frage){
    Größere schneiden wir nicht, sondern sagen ehrlich Bescheid – sonst lädt das
    Handy minutenlang und die Anfrage scheitert am Ende trotzdem. */
 function istVideo(mime){ return /^video\//i.test(String(mime || "")); }
+/* Google nimmt im normalen Aufruf höchstens 20 MB mit – darin steckt der Inhalt
+   aber als Text (Base64), also rund ein Drittel mehr. Deshalb 14 MB „direkt".
+   Größere Videos gehen über die Datei-Schnittstelle (bis 2 GB, bei uns 100 MB):
+   einmal hochladen, dann nur noch die Adresse mitschicken. */
+async function geminiHochladen(buf, mime, name){
+  const r = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=media&key="
+    + encodeURIComponent(S.key), {
+    method: "POST",
+    headers: {"Content-Type": mime, "X-Goog-Upload-Protocol": "raw"},
+    body: buf
+  });
+  let j = {};
+  try{ j = await r.json(); }catch(e){}
+  if(!r.ok || j.error) throw new Error((j.error && j.error.message) || ("Hochladen HTTP " + r.status));
+  const f = j.file || {};
+  if(!f.uri) throw new Error("Google hat keine Datei-Adresse zurückgegeben");
+  return {fileUri: f.uri, dateiName: f.name || ""};
+}
+async function geminiDateiLoeschen(name){
+  if(!name) return;
+  try{ await fetch("https://generativelanguage.googleapis.com/v1beta/" + name + "?key=" + encodeURIComponent(S.key), {method: "DELETE"}); }catch(e){}
+}
 async function videoHolen(id, mime){
   const r = await driveApi("files/" + id, {alt: "media", supportsAllDrives: "true"});
   const buf = new Uint8Array(await r.arrayBuffer());
-  const grenze = Math.max(1, Number(S.videoMb) || 18) * 1024 * 1024;
-  if(buf.length > grenze) throw new Error("Das Video ist " + Math.round(buf.length / 1048576) + " MB groß – "
-    + "ich kann bis " + Math.round(grenze / 1048576) + " MB ansehen. Sag mir einen kürzeren Ausschnitt oder ein kleineres Video.");
+  const klein = Math.max(1, Number(S.videoMb) || 14) * 1024 * 1024;
+  const gross = Math.max(1, Number(S.videoGrossMb) || 100) * 1024 * 1024;
+  const mb = Math.round(buf.length / 104857.6) / 10;
+  if(buf.length > gross) throw new Error("Das Video ist " + mb + " MB groß – ich kann bis "
+    + Math.round(gross / 1048576) + " MB ansehen. Sag mir einen kürzeren Ausschnitt oder ein kleineres Video.");
   const typ = /^video\//i.test(String(mime || "")) ? mime : "video/mp4";
   let url = "";
   try{ url = URL.createObjectURL(new Blob([buf], {type: typ})); }catch(e){ url = ""; }
-  return {mime: typ, b64: b64encode(buf), url: url, mb: Math.round(buf.length / 104857.6) / 10};
+  if(buf.length > klein){
+    /* groß: erst zu Google hochladen, dann nur die Adresse schicken */
+    const hoch = await geminiHochladen(buf, typ, "mila-video-" + id);
+    return {mime: typ, fileUri: hoch.fileUri, dateiName: hoch.dateiName, url: url, mb: mb, weg: "Datei-Schnittstelle"};
+  }
+  return {mime: typ, b64: b64encode(buf), url: url, mb: mb, weg: "direkt"};
 }
 async function videoDeuten(video, frage){
   const f = String(frage || "").trim()
@@ -1265,7 +1347,10 @@ async function videoAnsehen(id, mime, frage){
     if(!/video\/mp4/.test(vid.mime)){ text = await videoDeuten(Object.assign({}, vid, {mime: "video/mp4"}), frage); }
     else throw e;
   }
-  return {text: text, url: vid.url, mime: vid.mime, mb: vid.mb};
+ finally{
+    if(vid.dateiName) geminiDateiLoeschen(vid.dateiName);   /* bei Google nicht liegen lassen */
+  }
+  return {text: text, url: vid.url, mime: vid.mime, mb: vid.mb, weg: vid.weg};
 }
 async function dateiAnsehen(id, mime, frage){
   return istVideo(mime) ? await videoAnsehen(id, mime, frage) : await bildAnsehen(id, mime, frage);
@@ -1357,7 +1442,9 @@ let S = {
   driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
   gate:6, vadSens:"niedrig",
-  upAuto:true, upSha:"", videoMb:18
+  upAuto:true, upSha:"",
+  videoMb:14, videoGrossMb:100,      /* 14 MB direkt mitgeschickt, bis 100 MB über Googles Datei-Schnittstelle */
+  schlaf:false, zuletzt:"", erinnerung:"", erinnerungAn:true
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -1455,7 +1542,7 @@ function setState(s){
     muted:"Mikro stumm – sie hört dich nicht",
     error:"Verbindung weg"
   };
-  stateEl.textContent = map[s] || s;
+  stateEl.textContent = S.schlaf ? "Mila schläft · wecken mit „Mila, aufstehen“" : (map[s] || s);
 }
 /* =====================================================================
    Ansichten: Bühne (nur die Animation) und Text.
@@ -1504,7 +1591,10 @@ function bubble(text, who){
     const lz = $("letzteZeile"), lt = $("letzteText");
     if(lz && lt){
       const txt = String(text || "").replace(/^🎤 …$/, "(unkenntlich)").slice(0, 160);
-      if(txt && txt !== "(unkenntlich)"){ lt.textContent = txt; lz.classList.add("an"); }
+      if(txt && txt !== "(unkenntlich)"){
+        lt.textContent = txt; lz.classList.add("an");
+        if(S.zuletzt !== txt){ S.zuletzt = txt; save(); }
+      }
     }
   }
   /* Im Text-Modus immer beim Aktuellen bleiben */
@@ -2013,7 +2103,7 @@ function connect(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + S.briefing + DRIVE_PART() + RUHE_RULE + laengeRegel()
+      systemInstruction: { parts: [{ text: LANG_RULE + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + RUHE_RULE + laengeRegel()
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
          Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
@@ -2160,6 +2250,20 @@ function connect(frisch){
       /* 2) Namensmodus: nur antworten, wenn „Mila“ gefallen ist.
          Nach einem Befehl nicht mehr prüfen – sonst steht im Protokoll
          „Namensmodus an“ und gleich darauf „kein Mila gehört“. */
+      /* 2a) Schlafmodus: strenger als der Namensmodus – nur Aufwachen zählt. */
+      if(!warBefehl && S.schlaf){
+        const wach = nenntAufstehen(tr);
+        rundeErlaubt = wach;
+        if(wach){
+          schlafmodus(false);
+        }else{
+          try{ stopPlayback(); }catch(e){}
+          try{ lastHer = null; }catch(e){}
+          window.__letzteMitschrift = String(tr || "");
+          schlafNotiz(tr);
+        }
+      }
+      /* 2b) Namensmodus: nur antworten, wenn „Mila“ gefallen ist. */
       if(!warBefehl && S.wake){
         const gerufen = nenntNamen(tr);
         rundeErlaubt = gerufen;
@@ -2180,12 +2284,12 @@ function connect(frisch){
         else lastMe = bubble(tr, "me");
         /* Im Namensmodus, aber nicht gerufen: dein Satz bleibt stehen (sonst denkst du,
            das Mikrofon ist tot) – aber markiert, damit keine Antwort erwartet wird. */
-        if(S.wake && !rundeErlaubt) taubBubble = lastMe;
+        if(stillSein()) taubBubble = lastMe;
         uhPlan(lastMe);
       }
     }
     if(sc.outputTranscription && sc.outputTranscription.text && !textLive()){
-      if(!(S.wake && !rundeErlaubt)){      /* Namensmodus & nicht gerufen: nichts mitschreiben */
+      if(!stillSein()){      /* Namens-/Schlafmodus & nicht gerufen: nichts mitschreiben */
         if(lastHer) lastHer.textContent += sc.outputTranscription.text;
         else lastHer = bubble(sc.outputTranscription.text, "her");
       }
@@ -2193,11 +2297,11 @@ function connect(frisch){
     if(sc.modelTurn && sc.modelTurn.parts){
       for(const p of sc.modelTurn.parts){
         if(p.inlineData && p.inlineData.data){
-          if(S.wake && !rundeErlaubt) continue;        /* Namensmodus: still bleiben */
+          if(stillSein()) continue;        /* Namens-/Schlafmodus: still bleiben */
           playPcm(p.inlineData.data);
         }
         if(p.text){
-          if(!(S.wake && !rundeErlaubt)){    /* Namensmodus & nicht gerufen: nichts schreiben */
+          if(!stillSein()){    /* Namens-/Schlafmodus & nicht gerufen: nichts schreiben */
             if(lastHer) lastHer.textContent += p.text; else lastHer = bubble(p.text,"her");
             if(textLive()) feedLiveText(p.text);   /* Handystimme uebernimmt das Vorlesen */
           }
@@ -2895,6 +2999,22 @@ if($("laenge")) $("laenge").addEventListener("change", e => {
 });
 
 /* Namensmodus sofort aus – der Schalter oben im Kopf und der Knopf in den Einstellungen */
+if($("erinnAn")){
+  $("erinnAn").checked = S.erinnerungAn !== false;
+  $("erinnAn").addEventListener("change", () => { S.erinnerungAn = $("erinnAn").checked; save(); erinnerungStand(); });
+}
+if($("erinnJetzt")) $("erinnJetzt").addEventListener("click", async () => {
+  if(!upDriveBereit()){ await driveSicherstellen(); }
+  if(!upDriveBereit()){ $("erinnStand").textContent = "Dafür muss ich bei Drive angemeldet sein."; return; }
+  $("erinnStand").textContent = "Ich hole die letzte Erinnerung …";
+  const t = await erinnerungHolen();
+  erinnerungStand();
+  if(!t) $("erinnStand").textContent = "In 20_Chats liegt noch kein Gespräch.";
+});
+if($("schlafmode")) $("schlafmode").addEventListener("change", e => schlafmodus(e.target.value === "an"));
+if($("schlafAn"))  $("schlafAn").addEventListener("click", () => { schlafmodus(true); closeCfg(); });
+if($("schlafAus")) $("schlafAus").addEventListener("click", () => { schlafmodus(false); closeCfg(); });
+if($("schlafChip")) $("schlafChip").addEventListener("click", () => schlafmodus(false));
 if($("wakeChip")) $("wakeChip").addEventListener("click", () => namensmodus(false));
 if($("wakeOff"))  $("wakeOff").addEventListener("click", () => { namensmodus(false); closeCfg(); });
 
@@ -3708,6 +3828,59 @@ document.addEventListener("click", ev => {
    ===================================================================== */
 let rundeErlaubt = true;
 let taubBubble = null;     /* dein Satz, auf den sie bewusst NICHT geantwortet hat */
+/* =====================================================================
+   Schlafmodus: sie läuft mit, sagt aber nichts, bis sie geweckt wird.
+   Gleiche Bremse wie im Namensmodus (Antwort dieser Runde wird verworfen),
+   nur strenger: es gibt kein „zufällig richtig geraten".
+   ===================================================================== */
+let schlafNotizZeit = 0, schlafNotizZahl = 0;
+function nenntAufstehen(tr){
+  const t = String(tr || "").toLowerCase().replace(/\s+/g, " ").trim();
+  if(!t) return false;
+  return /\b(auf ?stehen|aufgestanden|aufwachen|aufgewacht|wach ?auf|weck ?(mich|auf)|guten morgen|steh ?auf|da bist du ja)\b/.test(t);
+}
+function schlafmodus(an){
+  S.schlaf = !!an; save();
+  if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus";
+  schlafUi();
+  if(S.schlaf){
+    feed("", "Schlafmodus AN – sie ist still, bis du „Mila, aufstehen“ sagst");
+    toast("Schlafmodus an: erst „Mila, aufstehen“ weckt sie", 5000);
+  }else{
+    rundeErlaubt = true;
+    feed("", "Schlafmodus aus – guten Morgen");
+    toast("Aufgewacht", 4000);
+  }
+}
+function schlafUi(){
+  const c = $("schlafChip");
+  if(c) c.style.display = S.schlaf ? "block" : "none";
+  /* Bühne: Kreis weg, zzZ an */
+  try{ document.body.classList.toggle("schlaf", !!S.schlaf); }catch(e){}
+  try{
+    const st = $("state");
+    if(st) st.textContent = S.schlaf
+      ? "Mila schläft · wecken mit „Mila, aufstehen“"
+      : ({idle:'Tippe auf „Gespräch starten“', connecting:"verbinde …", listening:"hört zu – red einfach",
+          thinking:"denkt …", speaking:"spricht – red ruhig dazwischen", muted:"Mikro stumm – sie hört dich nicht",
+          error:"Verbindung weg"}[(typeof state !== "undefined" ? state : "idle")] || "bereit");
+    const b = $("schlafBild");
+    if(b) b.setAttribute("aria-hidden", S.schlaf ? "false" : "true");
+  }catch(e){}
+}
+function schlafNotiz(tr){
+  const jetzt = Date.now();
+  schlafNotizZahl++;
+  if(jetzt - schlafNotizZeit < 20000) return;                 /* nicht jede Zeile ins Protokoll */
+  schlafNotizZeit = jetzt;
+  feed("", "Schlafmodus: still – " + schlafNotizZahl + " Satz/Sätze gehört (zuletzt: „"
+    + String(tr || "").slice(0, 50) + "“) · wecken mit „Mila, aufstehen“");
+  schlafNotizZahl = 0;
+}
+/* Gilt eine Bremse in dieser Runde? (Namensmodus oder Schlafmodus) */
+function stillSein(){
+  return (S.wake || S.schlaf) && !rundeErlaubt;
+}
 function namensmodus(an){
   S.wake = !!an; save();
   if($("wakemode")) $("wakemode").value = S.wake ? "an" : "aus";
@@ -4046,6 +4219,14 @@ const SPRACHBEFEHLE = [
                                                         tun: () => zeigeAnsicht("text"),              sagt: "Verlauf geöffnet" },
   { re: /\b(animation|kreis|zur(ü|ue)ck)\b/,          tun: () => zeigeAnsicht("buehne"),            sagt: "Animation" },
   { re: /\b(gespr(ä|ae)ch\s*beenden|beenden|aufh(ö|oe)ren|stopp)\b/, tun: () => stopConversation(),  sagt: "Gespräch beendet" },
+  /* Schlafmodus: nur klare Zurufe, damit „ich gehe jetzt schlafen“ sie nicht stumm macht */
+  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:(?:jetzt\s+|bitte\s+)?schlaf(?:en|enszeit)?\s*$|gute\s*nacht\b|schlaf\s*modus\b)/,
+                                                        tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
+  { re: /^(?:gute\s*nacht|gut\s*nacht)\b/,            tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
+  { re: /\b(schlaf\s*modus|schlafmodus)\b/,           tun: () => schlafmodus(true),                 sagt: "Schlafmodus an – ganz still" },
+  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:auf\s*stehen|aufstehen|aufwachen|wach\s*auf|weck\s*mich)\b/,
+                                                        tun: () => schlafmodus(false),                sagt: "Aufgewacht" },
+  { re: /\b(aufstehen|aufwachen)\b/,                   tun: () => schlafmodus(false),                sagt: "Aufgewacht" },
   /* „aus“ zuerst prüfen, sonst gewinnt das allgemeine „namensmodus“ */
   { re: /(?:aus|deaktivier\w*|abschalt\w*|ausschalt\w*|ausmachen|abstellen|weg\s*damit|beenden).{0,30}?(namensmodus|namens\s*modus|auf\s*zuruf)/,
                                                         tun: () => namensmodus(false),                sagt: "Namensmodus aus" },
@@ -4408,12 +4589,72 @@ const TEXT_MODEL = "gemini-3.5-flash-lite";
    fällt der Code selbst auf TEXT_MODEL zurück. */
 const ASR_MODEL = "gemini-3.5-transcribe";
 /* Kurz antworten = weniger Tokens = Kontingent haelt laenger. Und klingt im Gespraech besser. */
+/* ---------- Wo wir aufgehört haben ----------
+   Die letzte Mitschrift (bzw. die letzte Archiv-Zusammenfassung aus Drive) kommt als
+   kurzer Auszug in den Systemtext. Damit kann sie anknüpfen: „wie hast du geschlafen?“ */
+function ERINNERUNG_PART(){
+  if(S.erinnerungAn === false) return "";
+  const e = String(S.erinnerung || "").trim();
+  const z = String(S.zuletzt || "").trim();
+  if(!e && !z) return "";
+  let t = "\n\nWAS ZULETZT WAR (aus deinem Gedächtnis – das ist wirklich passiert, erfinde nichts dazu):";
+  if(z) t += "\nMeine letzten Worte an dich: „" + z.slice(0, 200) + "“";
+  if(e) t += "\nAuszug aus unserem letzten Gespräch:\n" + e.slice(0, 1500);
+  t += "\nKnüpfe von selbst daran an – nicht mit „wie wir besprochen haben“, sondern wie jemand, "
+     + "der sich erinnert. War es ein Abschied am Abend oder liegt es länger zurück, darfst du fragen, "
+     + "wie ich geschlafen habe oder wie es mir ergangen ist: kurz, beiläufig, nicht als Formel. "
+     + "Frage ich, wie du geschlafen hast, antworte aus diesem Stand – du hattest keine Nacht, "
+     + "aber du weißt, wo wir stehen; erfinde keine Ereignisse.";
+  return t;
+}
+function erinnerungKuerzen(text){
+  let t = String(text || "").replace(/\r/g, "");
+  t = t.replace(/^---[\s\S]*?---\s*/, "");                 /* Frontmatter weg */
+  t = t.replace(/^#+\s*/gm, "");
+  const zeilen = t.split("\n").map(x => x.trim()).filter(Boolean);
+  let aus = "";
+  for(const z of zeilen){
+    if(aus.length + z.length > 1200) break;
+    aus += (aus ? "\n" : "") + z;
+  }
+  return aus.trim();
+}
+async function erinnerungHolen(){
+  if(S.erinnerungAn === false) return "";
+  if(!upDriveBereit()) return "";
+  try{
+    const r = await driveApi("files", {
+      q: "name contains '_mila_' and trashed=false",
+      orderBy: "modifiedTime desc", pageSize: "1",
+      fields: "files(id,name,modifiedTime)"
+    });
+    const j = await r.json();
+    const f = (j.files || [])[0];
+    if(!f) return "";
+    const rr = await driveApi("files/" + encodeURIComponent(f.id), {alt: "media", supportsAllDrives: "true"});
+    const txt = await rr.text();
+    const kurz = erinnerungKuerzen(txt);
+    if(kurz){
+      S.erinnerung = kurz; save();
+      feed("ok", "Erinnerung geladen: " + String(f.name || "").slice(0, 60));
+    }
+    return kurz;
+  }catch(e){ return ""; }
+}
+function erinnerungStand(){
+  const e = $("erinnStand");
+  if(!e) return;
+  const hat = String(S.erinnerung || "").trim();
+  e.innerHTML = hat
+    ? "Gemerkt: <i>" + hat.slice(0, 120).replace(/</g, "&lt;") + "…</i>"
+    : "Noch nichts gemerkt – es gilt, was das Gedächtnis in Drive hergibt.";
+}
 function DRIVE_PART(){
   if(!S.driveUse || !S.driveWissen) return "";
   return "\n\nDas ist der letzte Stand aus dem Second Brain des Nutzers (Auszug, aus Google Drive):\n"
        + String(S.driveWissen).slice(0, 6000);
 }
-const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + DRIVE_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
+const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
   + "\n\nKeine Aufzaehlungen mit Sternchen, keine Emojis, keine Wiederholung meiner Frage. "
   + "Wie im echten Gespraech gesprochen.";
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -5062,6 +5303,9 @@ async function startConversation(){
     return;
   }
   setState("connecting");
+
+  /* Wo waren wir? (nur wenn Drive ohnehin angemeldet ist – kein Pop-up) */
+  try{ await erinnerungHolen(); }catch(e){}
 
   /* Bei jedem Seitenaufruf einmal beim Key nachfragen, welche Modelle er darf.
      Gemerkte Namen koennen veraltet sein – dann laeuft sonst nichts. */
@@ -5825,6 +6069,12 @@ $("fbInput").addEventListener("keydown", e => { if(e.key === "Enter") fbSend(); 
   sel.value = S.pVoice || "kerstin";
 })();
 load(); fillCfg(); updateVoiceUI(); setState("idle"); diagnose();
+try{ if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus"; schlafUi(); erinnerungStand(); }catch(e){}
+try{
+  if(S.zuletzt && $("letzteText") && $("letzteZeile")){
+    $("letzteText").textContent = S.zuletzt; $("letzteZeile").classList.add("an");
+  }
+}catch(e){}
 try{
   $("ver").textContent = VERSION;
   $("fassung").innerHTML = "Das hier ist <b>" + VERSION + "</b>. Steht oben neben „Mila · Realtime“ eine "
