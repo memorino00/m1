@@ -130,8 +130,8 @@ function versionOf(html){
   const m = String(html || "").match(/const\s+VERSION\s*=\s*"([^"]+)"/);
   return m ? m[1] : "";
 }
-function newer(a, b){            /* ist a neuer als b? (v3.6 < v3.10) */
-  const z = s => String(s || "").replace(/[^\d]/g, "").split("").map(Number);
+function newer(a, b){            /* ist a neuer als b? Zahl für Zahl, also v7.10 > v7.9 */
+  const z = s => (String(s || "").match(/\d+/g) || []).map(Number);
   const x = z(a), y = z(b);
   for(let i = 0; i < Math.max(x.length, y.length); i++){
     const p = x[i] || 0, q = y[i] || 0;
@@ -232,5 +232,5 @@ if(/wartung/i.test(q)){
 }
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a60214cd2c13161b',t:'MTc5NTYyNDY4MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a60214cd2c13161b',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
