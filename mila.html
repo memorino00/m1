@@ -56,6 +56,7 @@
   body.mila-schlaf .halo{display:none}
   body.mila-schlaf .level{display:none}
   body.mila-schlaf .milaSchlaf{display:grid}
+  body.mila-schlaf .stateText{display:none}
   body.mila-schlaf .stage{background:radial-gradient(circle at 50% 42%,rgba(60,44,110,.55),transparent 62%)}
   .milaZzz{position:relative;width:150px;height:120px}
   .milaZzz span{position:absolute;left:8px;bottom:0;font-weight:800;color:#b9a8ff;opacity:0;
@@ -150,9 +151,13 @@
   .hr{height:1px;background:var(--line);margin:16px 0}
   #modelinfo{display:none;max-height:170px;overflow:auto;background:#12101a;border:1px solid var(--line);
     border-radius:10px;padding:10px;font-size:11.5px;color:var(--muted);white-space:pre-wrap;margin-top:10px}
-  #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);max-width:92%;
+  /* v9.2: Meldungen sitzen im unteren Stapel – dadurch überdecken sie keinen Chip mehr */
+  #toast{order:-1;width:100%;box-sizing:border-box;
     background:#3a1f28;border:1px solid var(--err);color:#ffd9de;padding:10px 14px;border-radius:10px;
-    display:none;z-index:25;font-size:13.5px}
+    display:none;font-size:13.5px;pointer-events:none;text-align:center;
+    box-shadow:0 10px 28px rgba(0,0,0,.5)}
+  /* v9.2: solange eine Meldung steht, versteckt sie den Wisch-Hinweis – statt ihn zu überdecken */
+  body.mila-toast-an .wischhinweis{visibility:hidden}
 
   /* --- Diagnose & Banner (v1.1) --- */
   #diag{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:7px 16px;font-size:11.5px;
@@ -235,14 +240,19 @@
 .microw{display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;flex-wrap:wrap}
 .micout{flex:1;min-width:200px;font-size:12.5px;line-height:1.5;opacity:.85}
 .micout code{font-size:11.5px}
-  .hchip{position:fixed;left:14px;right:14px;bottom:104px;z-index:38;display:none;
+  /* v9.2: unterer Stapel – Chips und Meldungen untereinander, nie übereinander */
+  #untenStapel{position:fixed;left:14px;right:14px;bottom:104px;z-index:38;
+    display:flex;flex-direction:column;align-items:stretch;gap:8px;pointer-events:none}
+  #untenStapel > *{pointer-events:auto}
+  html.ansicht-text #untenStapel{bottom:156px}
+  .hchip{display:none;
     padding:11px 14px;border-radius:14px;font-size:13.5px;font-weight:750;text-align:center;
     background:rgba(255,184,77,.15);color:#ffd79a;border:1px solid rgba(255,184,77,.6);
-    backdrop-filter:blur(6px)}
-  html.ansicht-text .hchip{bottom:156px}
-  html.ansicht-proto .hchip{bottom:104px}
+    backdrop-filter:blur(6px);
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:saturate(160%) blur(9px)}
   .hchip.retry{background:rgba(120,170,255,.16);color:#cfe0ff;border-color:rgba(120,170,255,.65)}
-  html.ansicht-text #retryBar{bottom:208px}
   .hchip:active{transform:scale(.98)}
 </style>
 </head>
@@ -257,9 +267,13 @@
   <button id="cfgBtn" title="Einstellungen">⚙</button>
 </header>
 
+<!-- v9.2: Chips und Meldungen teilen sich einen Stapel – sie können einander nicht mehr überdecken -->
+<div id="untenStapel">
 <button id="retryBar" class="hchip retry" style="display:none">Verbindung weg – <u>hier antippen zum Neuverbinden</u></button>
-<button id="schlafChip" class="hchip" style="display:none" title="Schlafmodus ausschalten">😴 Schlafmodus AN – sie hört erst bei „Mila, aufstehen" wieder zu · <u>antippen = aufwachen</u></button>
+<button id="schlafChip" class="hchip" style="display:none" title="Schlafmodus ausschalten – wecken mit „Mila, aufstehen“">😴 Schlafmodus AN · <u>antippen = aufwachen</u></button>
 <button id="wakeChip" class="hchip" title="Namensmodus ausschalten">🔔 Namensmodus AN – sie hört nur auf „Mila" · <u>antippen = aus</u></button>
+<div id="toast"></div>
+</div>
 <div id="diag"><span><b>Selbsttest:</b></span> <span id="dScript">Skript …</span> <span id="dCtx">Kontext …</span> <span id="dMic">Mikro …</span> <span id="dKey">Key …</span> <span id="dProto">Protokoll …</span></div>
 <div class="microw">
   <button id="micCheck" class="ghost">🎙 Mikro prüfen</button>
@@ -314,7 +328,6 @@
   <button id="chatSend">Senden</button>
 </div>
 
-<div id="toast"></div>
 
 <div class="startwrap">
   <div class="startbar">
@@ -952,7 +965,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v9.1";
+const VERSION = "v9.2";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1535,7 +1548,11 @@ let state = "idle";
 
 function toast(m, ms=8000){ try{ feed("w", m); }catch(e){}
   toastEl.textContent=m; toastEl.style.display="block";
-  clearTimeout(toast._t); toast._t=setTimeout(()=>toastEl.style.display="none",ms); }
+  /* v9.2: die Meldung darf den Wisch-Hinweis nicht verdecken – er tritt so lange zurück */
+  try{ document.body.classList.add("mila-toast-an"); }catch(e){}
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>{ toastEl.style.display="none";
+    try{ document.body.classList.remove("mila-toast-an"); }catch(e){} },ms); }
 function setState(s){
   state = s;
   /* Nur den Zustand am <body> setzen. Die Ansicht (Bühne/Text) liegt am
@@ -1551,7 +1568,7 @@ function setState(s){
     muted:"Mikro stumm – sie hört dich nicht",
     error:"Verbindung weg"
   };
-  stateEl.textContent = S.schlaf ? "Mila schläft · wecken mit „Mila, aufstehen“" : (map[s] || s);
+  stateEl.textContent = S.schlaf ? "" : (map[s] || s);   /* v9.2: im Schlaf spricht das Schlafbild */
 }
 /* =====================================================================
    Ansichten: Bühne (nur die Animation) und Text.
@@ -3906,7 +3923,7 @@ function schlafmodus(an){
   schlafUi();
   if(S.schlaf){
     feed("", "Schlafmodus AN – sie ist still, bis du „Mila, aufstehen“ sagst");
-    toast("Schlafmodus an: erst „Mila, aufstehen“ weckt sie", 5000);
+    toast("Schlafmodus an", 4000);   /* v9.2: ausführlich steht es im Schlafbild und im Chip */
   }else{
     rundeErlaubt = true;
     feed("", "Schlafmodus aus – guten Morgen");
@@ -3942,7 +3959,7 @@ function schlafUi(){
       try{ text = ({idle:'Tippe auf „Gespräch starten“', connecting:"verbinde …", listening:"hört zu – red einfach",
         thinking:"denkt …", speaking:"spricht – red ruhig dazwischen", muted:"Mikro stumm – sie hört dich nicht",
         error:"Verbindung weg"})[state] || "bereit"; }catch(e){ text = "bereit"; }
-      st.textContent = S.schlaf ? "Mila schläft · wecken mit „Mila, aufstehen“" : text;
+      st.textContent = S.schlaf ? "" : text;   /* v9.2: der große Schlafblock sagt das ausführlich */
     }
     const bb = $("schlafBild");
     if(bb) bb.setAttribute("aria-hidden", S.schlaf ? "false" : "true");
