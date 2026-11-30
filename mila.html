@@ -110,6 +110,12 @@
   html.ansicht-text .microw{display:none!important}
   html.ansicht-buehne #log{display:none}
   .wischhinweis{margin-top:14px;font-size:12px;color:var(--muted);text-align:center;letter-spacing:.3px}
+  /* v9.6: Knopf für Route/Karte – erscheint, wenn sie einen Weg herausgesucht hat */
+  .wegZeile{margin:12px auto 0;max-width:900px;text-align:center}
+  .wegZeile a{display:inline-block;padding:12px 18px;border-radius:14px;text-decoration:none;
+    background:rgba(123,92,255,.18);border:1px solid rgba(123,92,255,.55);color:#e9e2ff;
+    font-size:14.5px;font-weight:700}
+  .wegZeile a:active{transform:scale(.98)}
   .letzte{margin:10px auto 0;max-width:900px;font-size:13.5px;color:#dcdcf0;text-align:center;
     background:rgba(123,92,255,.10);border:1px solid rgba(123,92,255,.22);border-radius:12px;
     padding:8px 12px;min-height:0;display:none}
@@ -329,6 +335,7 @@
     <div class="level" id="level" style="justify-content:center"></div>
     <div class="linfo" id="linfo"></div>
     <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
+    <div class="wegZeile" id="wegZeile" style="display:none"></div>
     <div class="wischhinweis" id="wishHint">nach links wischen → Text · nochmal → Protokoll</div>
   </div>
 </div>
@@ -844,7 +851,8 @@ window.addEventListener("unhandledrejection", function(e){
           🕒 <b>Uhrzeit und Datum</b> – vom Handy, ohne Netz<br>
           ➗ <b>Rechnen</b> – Grundrechenarten mit Klammern<br>
           🖼 <b>Bild und Video ansehen</b> – aus deinem Drive-Gedächtnis<br>
-          🌐 <b>Internet</b> – Wikipedia und tagesschau.de, mit Quelle (Schalter oben)<br>
+          🌐 <b>Internet</b> – das ganze Netz über DuckDuckGo, dazu Wikipedia und tagesschau.de, immer mit Quelle (Schalter oben)<br>
+          📖 <b>Seite lesen</b> – nennt du eine Adresse, liest sie dort nach<br>
           <span style="opacity:.65">📄 Deine Drive-Notizen, Archiv und Aufgaben – das läuft über die Sprachbefehle, nicht über ein Werkzeug.<br>
           Noch nicht: Bilder erstellen, Notizen gezielt durchsuchen (kommt in v9.5).</span>
         </div>
@@ -1018,7 +1026,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v9.4";
+const VERSION = "v9.9";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1065,8 +1073,26 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "Video erwähne, oder nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
   + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
   + "antwortet, sage das ehrlich. "
-  + "„web_suche“ sucht im Internet (Wikipedia und tagesschau.de): nimm es, wenn es um heute geht oder du unsicher bist. "
-  + "Sage die Quelle dann beiläufig mit – „laut Wikipedia“, „in den Nachrichten heute“ –, nie als Zitatblock. "
+  + "„web_suche“ sucht im ganzen Netz (DuckDuckGo) und dazu Wikipedia und tagesschau.de: nimm es, wenn es um "
+  + "heute geht, wenn es um Meinungen oder Vergleiche geht, oder wenn du unsicher bist. "
+  + "Stütze dich nie auf eine einzige Quelle, wenn es strittig ist – nimm zwei und sage es, wenn sie sich widersprechen. "
+  + "„seite_lesen“ liest eine bestimmte Seite vor, wenn ich eine Adresse nenne. "
+  + "„umgebung“ sagt, was in der Nähe ist, und wie lange es auf hat (OpenStreetMap) – nutze es für "
+  + "„wo ist hier …“, „was ist in der Nähe“, „wie lange hat … auf“. "
+  + "„schnee“ sagt, ob und wie viel Schnee liegt, auch für gestern. "
+  + "„route“ legt mir einen Routen-Knopf auf den Bildschirm – nutze es bei „bring mich dahin“. "
+  + "Fehlen bei „umgebung“ die Öffnungszeiten (das passiert, wenn die Kartenserver überlastet sind), "
+  + "dann suche mit „web_suche“ nach „Name Öffnungszeiten“ und sage dazu, dass die Angabe von einer fremden Seite stammt. "
+  + "„notizen_suchen“ durchsucht das Gedächtnis TIEF: alle gemerkten Notizen, die Gedächtnisdatei "
+  + "und die Gesprächs-Archive in Drive, und gibt dir die Fundstellen im Wortlaut mit Datum. Nutze es, "
+  + "sobald es um Früheres geht („was hatten wir besprochen“, „wie hieß der Ordner“, „was mag ich“) – "
+  + "und sage nie, du hättest kein Gedächtnis, ohne vorher gesucht zu haben. "
+  + "„notiz_speichern“ schreibt etwas dauerhaft hinein (Drive, Mila-Gedaechtnis.md) – nutze es bei "
+  + "„merk dir das“ und bei allem, was später wichtig wird. Sage danach kurz, dass du es gemerkt hast. "
+  + "Nach Benzinpreisen fragst du mit „web_suche“ („Tankstelle <Ort> Preise heute“) und nennst den Stand der Angabe. "
+  + "Wenn ich nach Preisen, Öffnungszeiten oder Fahrplänen frage und ein Werkzeug es nicht liefert, "
+  + "dann such im Netz und sage, dass die Angabe von einer fremden Seite stammt. "
+  + "Sage die Quelle beiläufig mit – „laut Wikipedia“, „auf heise.de steht“, „in den Nachrichten heute“ –, nie als Zitatblock. "
   + "Findest du nichts, sage das; erfinde keine Quelle.";
 
 const TOOL_DECLS = [
@@ -1102,17 +1128,99 @@ const TOOL_DECLS = [
   },
   {
     name: "web_suche",
-    description: "Sucht im Internet nach. Zwei Quellen: Wikipedia (Wissen, Personen, Orte, Sachen) und "
-      + "tagesschau.de (was heute in den Nachrichten ist). Nimm das Werkzeug für alles, was mit HEUTE zu tun hat "
-      + "– Nachrichten, Ereignisse, Preise, Termine, Personen, Sachen, bei denen du unsicher bist. "
-      + "Nenne in deiner Antwort die Quelle beim Namen.",
+    description: "Sucht im ganzen Internet: DuckDuckGo (das offene Netz, viele Seiten), dazu Wikipedia "
+      + "(Wissen, Personen, Orte) und tagesschau.de (was heute in den Nachrichten ist). Nimm das Werkzeug "
+      + "für alles, was mit HEUTE zu tun hat und für alles, bei dem du unsicher bist – Nachrichten, Preise, "
+      + "Termine, Firmen, Personen, Meinungen, Vergleiche. Nenne in deiner Antwort die Quelle beim Namen "
+      + "und stütze dich nicht auf eine einzige Quelle.",
     parameters: {
       type: "OBJECT",
       properties: {
         begriff: {type: "STRING", description: "Wonach gesucht wird, z. B. „Neuss“, „Deutschlandticket Preis“, „Bagger“"},
-        wo:      {type: "STRING", description: "wissen (Wikipedia), nachrichten (tagesschau.de) oder beides. Leer = beides."}
+        wo:      {type: "STRING", description: "web (ganzes Netz), wissen (Wikipedia), nachrichten (tagesschau.de) oder beides. Leer = beides."}
       },
       required: ["begriff"]
+    }
+  },
+  {
+    name: "umgebung",
+    description: "Sucht Orte in der Nähe über OpenStreetMap: Trinkwasserstelle, Supermarkt, Tankstelle, Apotheke, "
+      + "Bäckerei, Toilette, Spielplatz, Ladestation, Bahnhof, Geldautomat, Arzt, Baumarkt, Parkplatz, Post – "
+      + "oder ein Geschäft beim Namen (z. B. Netto). Gibt Entfernung und Öffnungszeiten mit. "
+      + "Nimm das für „wo ist hier …“, „wie lange hat … auf“, „was ist in der Nähe“.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        was:    {type: "STRING", description: "Was gesucht wird, z. B. Trinkwasser, Supermarkt, Tankstelle, Netto"},
+        ort:    {type: "STRING", description: "Ort oder „lat,lon“. Leer = mein Ort aus den Einstellungen."},
+        radius: {type: "INTEGER", description: "Umkreis in Metern (300 bis 15000). Leer = 3000."}
+      },
+      required: ["was"]
+    }
+  },
+  {
+    name: "schnee",
+    description: "Sagt, ob Schnee liegt: aktuelle Schneehöhe, Neuschnee heute, Neuschnee gestern und die "
+      + "Vorhersage für morgen. Nimm das für „liegt Schnee in …“, „hat es gestern geschneit“.",
+    parameters: {
+      type: "OBJECT",
+      properties: {ort: {type: "STRING", description: "Ort, z. B. Winterberg. Leer = mein Ort."}},
+      required: ["ort"]
+    }
+  },
+  {
+    name: "route",
+    description: "Legt einen Routen-Knopf auf den Bildschirm (Google Maps) und nennt die Luftlinie. "
+      + "Nimm das, wenn ich irgendwohin will – „bring mich dahin“, „zeig mir die Route“.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        ziel: {type: "STRING", description: "Wohin – Ort, Adresse oder Name, z. B. Winterberg oder Netto Neuss"},
+        von:  {type: "STRING", description: "Startpunkt. Leer = von hier."}
+      },
+      required: ["ziel"]
+    }
+  },
+  {
+    name: "seite_lesen",
+    description: "Liest eine bestimmte Internetseite vor (z. B. wenn der Nutzer eine Adresse nennt oder du "
+      + "eine Fundstelle genauer prüfen willst). Gibt den Text der Seite zurück, mit Quelle.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        url:   {type: "STRING", description: "Die Adresse, z. B. https://www.tagesschau.de oder heise.de"},
+        frage: {type: "STRING", description: "Wonach auf der Seite gesucht wird. Leer = der Anfang der Seite."}
+      },
+      required: ["url"]
+    }
+  },
+  {
+    name: "notizen_suchen",
+    description: "Sucht TIEF im Second Brain und in allen gemerkten Notizen des Nutzers: durchsucht "
+      + "die Notizen, die Gedächtnisdatei und die Gesprächs-Archive in Drive und gibt die Fundstellen "
+      + "im Wortlaut zurück (mit Datei und Datum). Nimm das, wenn es um etwas geht, das ihr schon "
+      + "besprochen habt, um frühere Entscheidungen, Namen, Termine oder darum, was der Nutzer mag.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        begriff: {type: "STRING", description: "Die Stichworte, z. B. „SecondBrain Ordner“ oder „Auto Werkstatt“"},
+        tiefe:   {type: "STRING", description: "flach (nur Notizen und Gedächtnisdatei) oder tief (ganzer Second-Brain-Ordner). Leer = tief."}
+      },
+      required: ["begriff"]
+    }
+  },
+  {
+    name: "notiz_speichern",
+    description: "Schreibt etwas dauerhaft ins Gedächtnis (in Drive, Datei Mila-Gedaechtnis.md) – "
+      + "Fakten über den Nutzer, Absprachen, was ihm wichtig ist. Nimm das, wenn er sagt „merk dir das“ "
+      + "oder wenn er etwas erzählt, das später wichtig sein kann.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        text:  {type: "STRING", description: "Was gemerkt werden soll – kurz und klar, in einem Satz."},
+        thema: {type: "STRING", description: "Ein Stichwort zum Wiederfinden, z. B. „Arbeit“, „Gesundheit“, „Auto“."}
+      },
+      required: ["text"]
     }
   },
   {
@@ -1181,6 +1289,10 @@ async function wikiAntwort(begriff){
   if(!treffer) return "";
   const titel = String(treffer.title || "");
   if(!titel) return "";
+  /* v9.5: Wikipedia liefert gern irgendeinen Treffer. Nur nehmen, wenn er zum Suchwort passt. */
+  const woerter = q.toLowerCase().split(/[^a-zäöüß0-9]+/).filter(w => w.length > 3);
+  const heu = (titel + " " + netzSauber(treffer.snippet || "")).toLowerCase();
+  if(woerter.length && !woerter.some(w => heu.indexOf(w) !== -1)) return "";
   let auszug = netzSauber(treffer.snippet || "");
   let url = "https://de.wikipedia.org/wiki/" + encodeURIComponent(titel.replace(/ /g, "_"));
   try{
@@ -1217,11 +1329,520 @@ async function nachrichtenAntwort(begriff){
   if(!woerter.length) return "";
   return "Kein direkter Treffer zu „" + begriff + "“. Die Schlagzeilen von jetzt:\n" + rssZeilen(alle.slice(0, 3));
 }
+/* v9.5 – das ganze Netz.
+   Kostenlose Suchmaschinen (Google, Bing, DuckDuckGo, Brave, Ecosia, Startpage) lassen
+   keinen direkten Zugriff aus der App zu – der Browser blockt das (CORS). Geprüft am
+   29.11.: alle 14 Versuche scheiterten direkt, ebenso 12 öffentliche SearXNG-Instanzen.
+   Was geht: derselbe Weg über den kostenlosen Textdienst r.jina.ai – der holt die Seite
+   serverseitig und gibt sie als Text zurück. Damit ist DuckDuckGo erreichbar (geprüft:
+   echte deutsche Treffer) und jede andere Seite auch. */
+const netzCache = {};
+function cacheHolen(schluessel, ms){
+  const c = netzCache[schluessel];
+  if(c && (Date.now() - c.zeit) < (ms || 300000)) return c.wert;
+  return null;
+}
+function cacheLegen(schluessel, wert){ netzCache[schluessel] = {zeit: Date.now(), wert}; }
+function seiteDomain(url){
+  try{ return String(url).replace(/^https?:\/\//, "").split("/")[0].replace(/^www\./, ""); }
+  catch(e){ return ""; }
+}
+async function jinaLesen(url, ms){
+  const ziel = "https://r.jina.ai/" + url;
+  const gecacht = cacheHolen(ziel, 300000);
+  if(gecacht) return gecacht;
+  const text = await holeText(ziel, ms || 20000);
+  cacheLegen(ziel, text);
+  return text;
+}
+function ddgAusText(md){
+  const raus = [];
+  const quelle = String(md || "");
+  /* Zwei Formen von DuckDuckGo: „lite" schreibt „1. [Titel](Adresse) Text",
+     „html" schreibt „## [Titel](Adresse)" und darunter den Text. Beides wird gelesen. */
+  const reHtml = /^##\s+\[([^\]]{3,200})\]\((https?:\/\/[^\s)]+)\)/gm;
+  let h;
+  while((h = reHtml.exec(quelle)) && raus.length < 6){
+    let url = h[2];
+    const uh = url.match(/[?&]uddg=([^&]+)/);
+    if(uh){ try{ url = decodeURIComponent(uh[1]); }catch(e){} }
+    const titel = String(h[1]).replace(/\*+/g, "").trim();
+    const rest = quelle.slice(h.index + h[0].length, h.index + h[0].length + 700);
+    const schnipsel = rest.match(/\n\n\[([^\]]{20,500})\]\(/) || rest.match(/^([^\n\[#]{20,400})$/m);
+    const text = (schnipsel ? schnipsel[1] : "")
+      .replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+    if(!titel || /duckduckgo\.com|jina\.ai/.test(url)) continue;
+    if(raus.some(x => x.url === url)) continue;
+    raus.push({titel, url, text});
+  }
+  if(raus.length) return raus;
+  const re = /\d+\.\s*\[([^\]]{3,200})\]\((https?:\/\/[^\s)]+)\)\s*([^\n]{0,300})/g;
+  let m;
+  while((m = re.exec(quelle)) && raus.length < 6){
+    let url = m[2];
+    const u = url.match(/[?&]uddg=([^&]+)/);
+    if(u){ try{ url = decodeURIComponent(u[1]); }catch(e){} }
+    const titel = String(m[1]).replace(/\*+/g, "").trim();
+    const text = String(m[3] || "")
+      .replace(/\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\*+/g, "")
+      .replace(/\s+/g, " ").trim();
+    if(!titel || /duckduckgo\.com|jina\.ai/.test(url)) continue;
+    if(raus.some(x => x.url === url)) continue;
+    raus.push({titel, url, text});
+  }
+  return raus;
+}
+async function webAntwort(begriff){
+  const q = String(begriff || "").trim();
+  if(!q) return "";
+  /* v9.6: r.jina.ai sperrt „lite.duckduckgo.com" zeitweise (403 AbuseAlleviation).
+     Deshalb zuerst die html-Variante, dann lite als zweiter Versuch. */
+  let treffer = [], letzterFehler = null, hatGeantwortet = false;
+  for(const weg of ["https://html.duckduckgo.com/html/?q=", "https://lite.duckduckgo.com/lite/?q="]){
+    try{
+      const md = await jinaLesen(weg + encodeURIComponent(q), 20000);
+      hatGeantwortet = true;
+      treffer = ddgAusText(md);
+      if(treffer.length) break;
+    }catch(e){ letzterFehler = e; }
+  }
+  if(!treffer.length){
+    if(!hatGeantwortet && letzterFehler) throw letzterFehler;   /* Netz wirklich weg – ehrlich melden */
+    return "";                                                  /* geantwortet, aber nichts gefunden */
+  }
+  return "Im Netz gefunden (DuckDuckGo):\n" + treffer.map(t =>
+    "• " + t.titel + (t.text ? " – " + t.text.slice(0, 180) : "")
+    + " (Quelle: " + seiteDomain(t.url) + " · " + t.url + ")").join("\n");
+}
+/* Ein Knopf auf dem Bildschirm (Route, Karte) – feed() maskiert HTML, daher ein eigenes Feld. */
+function milaLink(url, text){
+  try{
+    const z = $("wegZeile");
+    if(!z) return;
+    const sicher = String(url || "").replace(/"/g, "%22").replace(/</g, "%3C");
+    z.innerHTML = '<a href="' + sicher + '" target="_blank" rel="noopener">' + String(text || "Öffnen").replace(/</g, "&lt;") + "</a>";
+    z.style.display = "block";
+    clearTimeout(milaLink._t);
+    milaLink._t = setTimeout(() => { try{ z.style.display = "none"; }catch(e){} }, 60000);
+  }catch(e){}
+}
+
+/* ---------- Umgebung, Schnee, Route (v9.6) ----------
+   Alles ohne Schlüssel und ohne Konto:
+   · Koordinaten: Open-Meteo-Geocoding
+   · Orte in der Nähe + Öffnungszeiten: OpenStreetMap über Overpass (drei Server als Rückfall)
+   · Schnee: Open-Meteo (live + Archiv für gestern)
+   · Route: ein Link zu Google Maps bzw. OpenStreetMap – die Karte öffnet das Handy selbst. */
+const UMGEBUNG_ARTEN = {
+  trinkwasser: {q: 'node["amenity"="drinking_water"]', tag: "amenity:drinking_water", wort: "Trinkwasserstelle"},
+  supermarkt:  {q: 'node["shop"="supermarket"]',       tag: "shop:supermarket", wort: "Supermarkt"},
+  tankstelle:  {q: 'node["amenity"="fuel"]',           tag: "amenity:fuel", wort: "Tankstelle"},
+  apotheke:    {q: 'node["amenity"="pharmacy"]',       tag: "amenity:pharmacy", wort: "Apotheke"},
+  baeckerei:   {q: 'node["shop"="bakery"]',            tag: "shop:bakery", wort: "Bäckerei"},
+  toilette:    {q: 'node["amenity"="toilets"]',        tag: "amenity:toilets", wort: "Toilette"},
+  spielplatz:  {q: 'node["leisure"="playground"]',     tag: "leisure:playground", wort: "Spielplatz"},
+  ladestation: {q: 'node["amenity"="charging_station"]', tag: "amenity:charging_station", wort: "Ladestation"},
+  bahnhof:     {q: 'node["railway"="station"]',        tag: "railway:station", wort: "Bahnhof"},
+  geldautomat: {q: 'node["amenity"="atm"]',            tag: "amenity:atm", wort: "Geldautomat"},
+  arzt:        {q: 'node["amenity"="doctors"]',        tag: "amenity:doctors", wort: "Arztpraxis"},
+  baumarkt:    {q: 'node["shop"="doityourself"]',      tag: "shop:doityourself", wort: "Baumarkt"},
+  parkplatz:   {q: 'node["amenity"="parking"]',        tag: "amenity:parking", wort: "Parkplatz"},
+  post:        {q: 'node["amenity"="post_office"]',    tag: "amenity:post_office", wort: "Post" }
+};
+const UMGEBUNG_ALIAS = {
+  wasser: "trinkwasser", brunnen: "trinkwasser", "trinkwasserstelle": "trinkwasser",
+  lebensmittel: "supermarkt", einkaufen: "supermarkt", laden: "supermarkt", discounter: "supermarkt",
+  tanken: "tankstelle", benzin: "tankstelle", diesel: "tankstelle", sprit: "tankstelle",
+  brot: "baeckerei", semmel: "baeckerei", wc: "toilette", klo: "toilette",
+  strom: "ladestation", laden_ladesaeule: "ladestation", ladesaeule: "ladestation",
+  zug: "bahnhof", bank: "geldautomat", doktor: "arzt", prakxis: "arzt",
+  obi: "baumarkt", hornbach: "baumarkt", parken: "parkplatz", packet: "post"
+};
+function umgebungsArt(was){
+  const w = String(was || "").toLowerCase().trim();
+  if(UMGEBUNG_ARTEN[w]) return {art: w, ...UMGEBUNG_ARTEN[w]};
+  if(UMGEBUNG_ALIAS[w] && UMGEBUNG_ARTEN[UMGEBUNG_ALIAS[w]]) return {art: UMGEBUNG_ALIAS[w], ...UMGEBUNG_ARTEN[UMGEBUNG_ALIAS[w]]};
+  for(const art of Object.keys(UMGEBUNG_ARTEN)){
+    if(w.indexOf(art) !== -1) return {art, ...UMGEBUNG_ARTEN[art]};
+  }
+  return null;
+}
+async function ortKoordinaten(ort){
+  const name = String(ort || S.ort || "Neuss").replace(/[<>]/g, "").trim() || "Neuss";
+  const paar = name.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+  if(paar) return {lat: Number(paar[1]), lon: Number(paar[2]), name: "deine Position"};
+  /* v9.6: Nominatim zuerst – es findet den richtigen Ort (Winterberg im Sauerland, nicht das Dorf).
+     v9.9: Klappt die ganze Adresse nicht („MediaMarkt, Konrad-Adenauer-Ring 95, Neuss"), wird
+     schrittweise verkürzt: ohne Hausnummer, ohne Straße, dann nur das erste Wort. */
+  const versuche = [name];
+  const ohneHausnr = name.replace(/\s+\d+[a-zA-Z]?\b/g, "").replace(/\s*,\s*,/g, ",").trim();
+  if(ohneHausnr && ohneHausnr !== name) versuche.push(ohneHausnr);
+  const vorKomma = name.split(",")[0].trim();
+  if(vorKomma && versuche.indexOf(vorKomma) === -1) versuche.push(vorKomma);
+  const erstesWort = vorKomma.split(/\s+/).slice(0, 2).join(" ").trim();
+  if(erstesWort && versuche.indexOf(erstesWort) === -1) versuche.push(erstesWort);
+  for(const frage of versuche){
+    try{
+      const n = await holeJson("https://nominatim.openstreetmap.org/search?format=json&limit=4&accept-language=de&q="
+        + encodeURIComponent(frage), 12000);
+      const t = (n || [])[0];
+      if(t && t.lat && t.lon){
+        /* Hausnummern allein sind kein guter Zusatz („MediaMarkt (95)") – Straße nehmen. */
+        const teile = String(t.display_name || "").split(",").map(x => x.trim())
+          .filter(x => x && !/^\d+[a-zA-Z]?$/.test(x));
+        return {lat: Number(t.lat), lon: Number(t.lon),
+                name: (teile[0] || frage) + (teile[1] ? " (" + teile[1] + ")" : "")};
+      }
+    }catch(e){}
+  }
+  /* v9.6: „Winterberg“ gibt es auch in der Schweiz. Ohne Landeshinweis zuerst nach
+     Deutschland schauen – dort wohnt der Nutzer. */
+  const g = await holeJson("https://geocoding-api.open-meteo.com/v1/search?count=6&language=de&format=json&name="
+    + encodeURIComponent(name), 9000);
+  const liste = (g && g.results) || [];
+  if(!liste.length) return null;
+  const gleich = liste.filter(x => String(x.name || "").toLowerCase() === name.toLowerCase());
+  const deutsch = gleich.filter(x => x.country_code === "DE");
+  const pool = deutsch.length ? deutsch : (gleich.length ? gleich : liste.filter(x => x.country_code === "DE"));
+  const kandidaten = pool.length ? pool : liste;
+  /* v9.6: bei mehreren gleichnamigen Orten gewinnt der größte (Winterberg im Sauerland, nicht das Dorf). */
+  const wahl = kandidaten.slice().sort((a, b) => (Number(b.population) || 0) - (Number(a.population) || 0))[0];
+  const t = wahl;
+  return {lat: Number(t.latitude), lon: Number(t.longitude),
+          name: t.name + (t.admin1 ? " (" + t.admin1 + ")" : "") + (t.country_code && t.country_code !== "DE" ? ", " + t.country_code : "")};
+}
+function strasseSchoen(t){
+  /* Nominatim schreibt „4, Hermannsplatz" – hier wird „Hermannsplatz 4" daraus. */
+  const teile = String(t || "").split(",").map(x => x.trim()).filter(Boolean);
+  if(teile.length >= 2 && /^\d+[a-zA-Z]?$/.test(teile[0])) return teile[1] + " " + teile[0];
+  return teile.join(", ");
+}
+function luftlinie(lat1, lon1, lat2, lon2){
+  const b = Math.PI / 180, R = 6371000;
+  const dLat = (lat2 - lat1) * b, dLon = (lon2 - lon1) * b;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * b) * Math.cos(lat2 * b) * Math.sin(dLon / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(a)));
+}
+/* v9.6: Zweiter, schneller Kartendienst (Photon von Komoot) – gleiche Datenbasis
+   OpenStreetMap, aber ohne Öffnungszeiten. Wird gefragt, wenn Overpass überlastet ist. */
+async function photonFrage(wort, tag, lat, lon){
+  const url = "https://photon.komoot.io/api/?limit=40&lat=" + encodeURIComponent(lat)
+    + "&lon=" + encodeURIComponent(lon)
+    + "&q=" + encodeURIComponent(wort || "Ort")
+    + (tag ? "&osm_tag=" + encodeURIComponent(tag) : "");
+  const j = await holeJson(url, 12000);
+  const treffer = [];
+  for(const f of (j && j.features) || []){
+    const c = f.geometry && f.geometry.coordinates;
+    if(!c || c.length < 2) continue;
+    const pr = f.properties || {};
+    treffer.push({
+      name: pr.name || pr.street || "ohne Namen",
+      lat: Number(c[1]), lon: Number(c[0]),
+      strasse: [pr.street, pr.housenumber].filter(Boolean).join(" "),
+      ort: pr.city || pr.district || "",
+      osm: pr.osm_key && pr.osm_value ? (pr.osm_key + "=" + pr.osm_value) : ""
+    });
+  }
+  return treffer;
+}
+async function overpassFragen(daten){
+  /* Die öffentlichen Kartenserver sind oft überlastet (504). Deshalb: kurze Zeitlimits,
+     mehrere Server, und jede Antwort 10 Minuten merken. */
+  const gecacht = cacheHolen("ov:" + daten, 600000);
+  if(gecacht) return gecacht;
+  /* v9.6: alle Server gleichzeitig fragen – der schnellste gewinnt.
+     Nacheinander konnte es 36 Sekunden dauern; die öffentlichen Server sind oft überlastet. */
+  /* Nur deutsche/globale Server – overpass.osm.ch führt nur die Schweiz und antwortet
+     für Neuss mit „0 Treffer", was wie „nichts gefunden" aussieht. */
+  const server = ["https://overpass-api.de/api/interpreter",
+                  "https://overpass.private.coffee/api/interpreter",
+                  "https://overpass.kumi.systems/api/interpreter"];
+  const versuche = server.map(srv =>
+    holeJson(srv + "?data=" + encodeURIComponent(daten), 14000)
+      .then(j => {
+        if(!j || !Array.isArray(j.elements)) throw new Error("keine gültige Antwort");
+        return j;
+      }));
+  const j = await Promise.any(versuche).catch(() => null);
+  if(!j) throw new Error("kein Kartenserver hat geantwortet");   /* echter Ausfall */
+  if(j.elements.length) cacheLegen("ov:" + daten, j);
+  return j;                                    /* leere Liste = ehrlich nichts gefunden */
+}
+/* Öffnungszeiten, die die Karte nicht hergibt: im Netz nachsehen und ehrlich kennzeichnen. */
+/* Sucht in einem Seitentext nach Zeitangaben wie „Mo–Sa 07:00–22:00" oder „Montag 8 - 20 Uhr". */
+function zeitenAusText(text){
+  const raus = [];
+  const zeitraum = /\d{1,2}[.:]\d{2}\s*[-–]\s*\d{1,2}[.:]\d{2}/;      /* 7.00 - 22.00 oder 07:00-22:00 */
+  for(const roh of String(text || "").split("\n")){
+    if(raus.length >= 2) break;
+    if(!zeitraum.test(roh)) continue;
+    if(/\+\d|\d{4}-\d{2}-\d{2}|Tel|Preis|€|Euro|km/i.test(roh)) continue;   /* keine Preise/Telefon/Daten */
+    const satz = roh.replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[*_`#>]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if(satz.length < 8) continue;
+    if(!/Uhr|^Mo|^Di|^Mi|^Do|^Fr|^Sa|^So|^Montag|^Dienstag|^Mittwoch|^Donnerstag|^Freitag|^Samstag|^Sonntag|^täglich|^jeden Tag|^werktags/i.test(satz)) continue;
+    if(!raus.includes(satz)) raus.push(satz);
+  }
+  return raus;
+}
+async function oeffnungszeitenAusNetz(was, ort, pos){
+  const frage = String(was || "").trim() + " " + String(ort || (pos && pos.name) || "").trim() + " Öffnungszeiten";
+  try{
+    const antwort = await webAntwort(frage);
+    if(!antwort) return "• Im Netz war dazu auch nichts Belastbares zu finden (Stand: heute).";
+    const kurz = antwort.split("\n").slice(0, 3).map(z => z.trim()).filter(Boolean).join("\n");
+    const hinweis = "\n(Diese Zeiten stammen von fremden Seiten, nicht aus der Karte – Stand heute. Bitte im Zweifel vor Ort prüfen.)";
+    if(/\d{1,2}[:.]\d{2}/.test(antwort)) return kurz + hinweis;
+    /* In den Treffern stand nur die Adresse, keine Uhrzeit → die erste Seite wirklich lesen. */
+    const adresse = (antwort.match(/https?:\/\/[^\s)]+/) || [])[0];
+    if(adresse){
+      try{
+        const md = await jinaLesen(adresse, 20000);
+        const zeiten = zeitenAusText(md);
+        if(zeiten.length)
+          return "• " + zeiten.join("\n• ") + "\n(Quelle: " + seiteDomain(adresse) + " · " + adresse + ")" + hinweis;
+      }catch(e){}
+    }
+    return kurz + hinweis;
+  }catch(e){
+    return "• Im Netz war dazu gerade nichts zu finden (" + (e && e.message ? e.message : e) + ").";
+  }
+}
+async function werkzeugUmgebung(was, ort, radius){
+  if(S.internet === false) return "Das Internet ist in den Einstellungen ausgeschaltet – ohne Netz kann ich nicht in die Karte schauen.";
+  const art = umgebungsArt(was);
+  const r = Math.min(15000, Math.max(300, Number(radius) || 3000));
+  const pos = await ortKoordinaten(ort);
+  if(!pos) return "Den Ort „" + (ort || S.ort) + "“ habe ich nicht gefunden.";
+  const wie = art ? art.q : 'node["name"~"' + String(was || "").replace(/["\\]/g, "") + '",i]';
+  /* nwr = Knoten, Wege und Flächen in einem – eine Abfrage statt zwei (schneller für die Server) */
+  const daten = "[out:json][timeout:15];nwr" + wie.replace(/^node/, "") + "(around:" + r + "," + pos.lat + "," + pos.lon + ");out center 10;";
+  let antwort = null, kartenFehler = "";
+  try{ antwort = await overpassFragen(daten); }
+  catch(e){ kartenFehler = String(e && e.message || e); }
+  /* v9.6: Die öffentlichen Kartenserver sind oft überlastet. Zweiter Weg: Namenssuche bei
+     OpenStreetMap (Nominatim) – ohne Öffnungszeiten, aber schnell und zuverlässig. */
+  if(!antwort || !(antwort.elements || []).length){
+    /* Zweiter Weg: Photon mit Sachfilter (z. B. Trinkwasserstellen in der Nähe). */
+    try{
+      /* Photon sucht über Namen – deshalb zuerst das Wort, das der Nutzer gesagt hat
+         („Trinkwasser“ findet mehr als „Trinkwasserstelle“), dann ohne Sachfilter. */
+      const wort = String(was || "").trim() || (art ? art.wort : "");
+      const proben = await Promise.allSettled([
+        photonFrage(wort, art ? art.tag : "", pos.lat, pos.lon),
+        photonFrage(wort, "", pos.lat, pos.lon)
+      ]);
+      const gesehen = {};
+      const p2 = [];
+      for(const pr of proben) for(const o of (pr.status === "fulfilled" ? pr.value : [])){
+        if(!o.lat || !o.lon) continue;
+        if(art && art.tag && o.osm && o.osm !== art.tag.replace(":", "=")) {
+          /* ohne Sachfilter kann Fremdes dabei sein – nur behalten, wenn es passt */
+          if(pr === proben[1]) continue;
+        }
+        const schluessel = o.name + "|" + o.lat.toFixed(4) + "|" + o.lon.toFixed(4);
+        if(gesehen[schluessel]) continue;
+        gesehen[schluessel] = 1; p2.push(o);
+      }
+      const nahe = p2.map(o => ({...o, entfernung: luftlinie(pos.lat, pos.lon, o.lat, o.lon)}))
+        .filter(o => o.entfernung <= Math.max(r, 1000) * 1.5)
+        .sort((a, b) => a.entfernung - b.entfernung).slice(0, 6);
+      if(nahe.length){
+        sicherungMelden("internet", "Karte über Photon: " + String(was).slice(0, 30));
+        return "In der Nähe von " + pos.name + " (OpenStreetMap über Photon):\n"
+          + nahe.map(o => "• " + o.name + (art ? " (" + art.wort + ")" : "")
+              + " · " + (o.entfernung < 1000 ? o.entfernung + " m" : (o.entfernung / 1000).toFixed(1).replace(".", ",") + " km")
+              + (o.strasse ? " · " + o.strasse : "") + (o.ort ? ", " + o.ort : "")
+              + " (Quelle: OpenStreetMap)").join("\n")
+          + (art ? "\nÖffnungszeiten stehen hier nicht bei – die liegen nur in der Karte."
+                 : "\nÖffnungszeiten standen nicht in der Karte – ich habe deshalb im Netz nachgesehen:\n"
+                   + (await oeffnungszeitenAusNetz(was, ort, pos)));
+      }
+    }catch(e3){}
+    try{
+      const n = await holeJson("https://nominatim.openstreetmap.org/search?format=json&limit=8&accept-language=de&q="
+        + encodeURIComponent(String(was || "") + " " + (ort || S.ort || "Neuss")), 12000);
+      const naehe = (n || []).filter(x => {
+        /* v9.6: Die Namenssuche prüft die Art nicht selbst (sie liefert zu „Tankstelle"
+           auch ein Autohaus). Wenn die Art bekannt ist, muss sie passen. */
+        if(!art || !art.tag) return true;
+        const klasse = String(x.class || x.category || "") + ":" + String(x.type || "");
+        return klasse === art.tag;
+      }).map(x => ({
+        name: String(x.display_name || "").split(",")[0].trim() || String(was),
+        art: (art ? art.wort : "Ort"),
+        zeit: "",
+        strasse: strasseSchoen(String(x.display_name || "").split(",").slice(1, 3).join(",").trim()),
+        entfernung: luftlinie(pos.lat, pos.lon, Number(x.lat), Number(x.lon)),
+        lat: Number(x.lat), lon: Number(x.lon)
+      })).filter(o => o.entfernung <= Math.max(r, 1000))
+        .sort((a, b) => a.entfernung - b.entfernung).slice(0, 6);
+      if(naehe.length){
+        sicherungMelden("internet", "Karte über Namenssuche: " + String(was).slice(0, 30));
+        return "In der Nähe von " + pos.name + " (OpenStreetMap, Namenssuche – die Kartenserver waren gerade überlastet):\n"
+          + naehe.map(o => "• " + o.name + " (" + o.art + ") · "
+              + (o.entfernung < 1000 ? o.entfernung + " m" : (o.entfernung / 1000).toFixed(1).replace(".", ",") + " km")
+              + (o.strasse ? " · " + o.strasse : "")
+              + " (Quelle: OpenStreetMap)").join("\n")
+          + (art ? "\nÖffnungszeiten stehen hier nicht bei – die liegen nur im Kartenserver."
+                 : "\nÖffnungszeiten standen nicht in der Karte – ich habe deshalb im Netz nachgesehen:\n"
+                   + (await oeffnungszeitenAusNetz(was, ort, pos)));
+      }
+    }catch(e2){ kartenFehler = kartenFehler || String(e2 && e2.message || e2); }
+    if(kartenFehler){
+      return "Die Karte antwortet gerade nicht (" + kartenFehler + "). "
+        + "Versuch es in ein paar Minuten noch einmal – die öffentlichen Kartenserver sind oft überlastet.";
+    }
+    return "Im Umkreis von " + Math.round(r / 1000) + " km um " + pos.name + " habe ich zu „" + was
+      + "“ nichts in der Karte gefunden. Soll ich den Umkreis größer nehmen?";
+  }
+  const DEUTSCH = {supermarket: "Supermarkt", bakery: "Bäckerei", fuel: "Tankstelle", pharmacy: "Apotheke",
+    drinking_water: "Trinkwasserstelle", toilets: "Toilette", charging_station: "Ladestation",
+    station: "Bahnhof", atm: "Geldautomat", doctors: "Arztpraxis", doityourself: "Baumarkt",
+    parking: "Parkplatz", post_office: "Post", playground: "Spielplatz", convenience: "Laden",
+    discount: "Discounter", kiosk: "Kiosk", butcher: "Metzgerei", greengrocer: "Obst und Gemüse"};
+  const orte = (antwort.elements || []).map(e => {
+    const lat = e.lat !== undefined ? e.lat : (e.center && e.center.lat);
+    const lon = e.lon !== undefined ? e.lon : (e.center && e.center.lon);
+    const t = e.tags || {};
+    const roh = t.shop || t.amenity || t.leisure || "";
+    return {
+      name: t.name || t.operator || (art ? art.wort : "ohne Namen"),
+      art: art ? art.wort : (DEUTSCH[roh] || roh || "Ort"),
+      zeit: t.opening_hours || "",
+      strasse: [t["addr:street"], t["addr:housenumber"]].filter(Boolean).join(" "),
+      entfernung: (lat !== undefined && lon !== undefined) ? luftlinie(pos.lat, pos.lon, lat, lon) : 999999,
+      lat, lon
+    };
+  }).filter(o => o.entfernung < 999999).sort((a, b) => a.entfernung - b.entfernung).slice(0, 6);
+  if(!orte.length){
+    return "Im Umkreis von " + Math.round(r / 1000) + " km um " + pos.name + " habe ich zu „" + was
+      + "“ nichts in der Karte gefunden. Soll ich den Umkreis größer nehmen?";
+  }
+  sicherungMelden("internet", "Karte gefragt: " + String(was).slice(0, 30));
+  return "In der Nähe von " + pos.name + " (OpenStreetMap):\n" + orte.map(o =>
+    "• " + o.name + " (" + o.art + ") · " + (o.entfernung < 1000 ? o.entfernung + " m" : (o.entfernung / 1000).toFixed(1).replace(".", ",") + " km")
+    + (o.strasse ? " · " + o.strasse : "")
+    + (o.zeit ? " · Öffnungszeiten: " + o.zeit : " · keine Öffnungszeiten hinterlegt")
+    + " (Quelle: OpenStreetMap)").join("\n")
+    + "\nAlle Angaben ohne Gewähr – Öffnungszeiten ändern sich.";
+}
+async function werkzeugSchnee(ort){
+  if(S.internet === false) return "Das Internet ist in den Einstellungen ausgeschaltet.";
+  const pos = await ortKoordinaten(ort);
+  if(!pos) return "Den Ort „" + (ort || S.ort) + "“ habe ich nicht gefunden.";
+  const basis = "latitude=" + pos.lat + "&longitude=" + pos.lon + "&timezone=Europe%2FBerlin";
+  let jetzt = null;
+  try{
+    jetzt = await holeJson("https://api.open-meteo.com/v1/forecast?" + basis
+      + "&current=snow_depth,temperature_2m&daily=snowfall_sum,snow_depth_max&forecast_days=3", 9000);
+  }catch(e){ return "Die Wetterdaten antworten gerade nicht (" + (e.message || e) + ")."; }
+  const cm = m => Math.round((Number(m) || 0) * 100);
+  const heute = (jetzt.current && jetzt.current.snow_depth !== undefined) ? cm(jetzt.current.snow_depth) : null;
+  const temp = (jetzt.current && jetzt.current.temperature_2m);
+  const tage = (jetzt.daily && jetzt.daily.time) || [];
+  const neuschneeHeute = (jetzt.daily && jetzt.daily.snowfall_sum) ? jetzt.daily.snowfall_sum[0] : null;
+  const hoeheMax = (jetzt.daily && jetzt.daily.snow_depth_max) ? cm(jetzt.daily.snow_depth_max[0]) : null;
+  /* gestern aus dem Archiv */
+  let gestern = null, neuschneeGestern = null;
+  try{
+    const g = new Date(Date.now() - 86400000);
+    const iso = g.toISOString().slice(0, 10);
+    const a = await holeJson("https://archive-api.open-meteo.com/v1/archive?" + basis
+      + "&start_date=" + iso + "&end_date=" + iso + "&daily=snowfall_sum,snow_depth_max", 9000);
+    if(a && a.daily){
+      neuschneeGestern = a.daily.snowfall_sum ? a.daily.snowfall_sum[0] : null;
+      gestern = a.daily.snow_depth_max ? cm(a.daily.snow_depth_max[0]) : null;
+    }
+  }catch(e){}
+  let t = "Schnee in " + pos.name + ": ";
+  t += (heute === null) ? "keine Schneehöhe gemeldet" : "aktuell " + heute + " cm Schnee";
+  if(temp !== undefined) t += " bei " + Math.round(temp) + " Grad";
+  const cmRund = x => (x === null || x === undefined) ? null
+    : (Number(x) >= 0.5 ? String(Math.round(Number(x) * 10) / 10).replace(".", ",") + " cm" : "unter 1 mm");
+  if(neuschneeHeute !== null && neuschneeHeute !== undefined)
+    t += ". Heute bisher " + (Number(neuschneeHeute) >= 0.5 ? cmRund(neuschneeHeute) + " Neuschnee" : "praktisch kein Neuschnee");
+  if(hoeheMax !== null) t += ", Tageshöchstwert " + hoeheMax + " cm";
+  if(neuschneeGestern !== null && neuschneeGestern !== undefined)
+    t += ". Gestern " + (Number(neuschneeGestern) >= 0.5 ? cmRund(neuschneeGestern) + " Neuschnee" : "kein nennenswerter Neuschnee");
+  if(gestern !== null) t += (gestern > 0 ? " und eine Schneehöhe bis " + gestern + " cm" : " und kein Schnee");
+  if(tage.length > 1){
+    const morgen = (jetzt.daily.snowfall_sum && jetzt.daily.snowfall_sum[1]) || 0;
+    t += ". Für morgen " + (Number(morgen) >= 0.5 ? cmRund(morgen) + " Neuschnee vorhergesagt" : "kein Neuschnee vorhergesagt");
+  }
+  return t + " (Quelle: Open-Meteo, Modellwerte – kein Messwert aus dem Ort).";
+}
+async function werkzeugRoute(ziel, von){
+  const zielPos = await ortKoordinaten(ziel);
+  if(!zielPos) return "Das Ziel „" + ziel + "“ habe ich nicht gefunden.";
+  const start = von ? await ortKoordinaten(von) : null;
+  const zielText = zielPos.lat + "," + zielPos.lon;
+  const gmaps = "https://www.google.com/maps/dir/?api=1&destination=" + zielText + "&travelmode=driving"
+    + (start ? "&origin=" + start.lat + "," + start.lon : "");
+  const osm = "https://www.openstreetmap.org/directions?to=" + zielPos.lat + "%2C" + zielPos.lon + "#map=13/"
+    + zielPos.lat + "/" + zielPos.lon;
+  milaLink(gmaps, "🧭 Route nach " + zielPos.name);
+  const km = start ? (luftlinie(start.lat, start.lon, zielPos.lat, zielPos.lon) / 1000).toFixed(1).replace(".", ",") : null;
+  /* v9.8: echte Fahrtstrecke und Fahrzeit über OSRM (kostenlos, ohne Schlüssel). */
+  let fahrt = "";
+  if(start){
+    try{
+      const f = await holeJson("https://router.project-osrm.org/route/v1/driving/"
+        + start.lon + "," + start.lat + ";" + zielPos.lon + "," + zielPos.lat + "?overview=false", 9000);
+      const rt = f && f.routes && f.routes[0];
+      if(rt && rt.distance){
+        const kmEcht = (rt.distance / 1000).toFixed(1).replace(".", ",");
+        const min = Math.round(rt.duration / 60);
+        const std = Math.floor(min / 60), rest = min % 60;
+        const zeit = std ? std + " Stunde" + (std === 1 ? "" : "n") + (rest ? " " + rest + " Minuten" : "") : min + " Minuten";
+        fahrt = "Fahrtstrecke mit dem Auto: " + kmEcht + " km, etwa " + zeit + " (Quelle: OSRM/OpenStreetMap). ";
+      }
+    }catch(e){ /* dann bleibt es bei der Luftlinie */ }
+  }
+  return "Route nach " + zielPos.name + (km ? " (Luftlinie " + km + " km von " + start.name + ")" : "")
+    + ": " + fahrt + "Ich habe dir den Knopf „Route nach " + zielPos.name + "“ auf den Bildschirm gelegt – "
+    + "antippen, dann führt dich das Handy. (Google Maps: " + gmaps + " · OpenStreetMap: " + osm + ")";
+}
+
+async function werkzeugSeiteLesen(url, frage){
+  if(S.internet === false) return "Das Internet ist in den Einstellungen ausgeschaltet.";
+  let ziel = String(url || "").trim();
+  if(!ziel) return "Dazu brauche ich eine Adresse.";
+  if(!/^https?:\/\//i.test(ziel)) ziel = "https://" + ziel;
+  try{
+    const roh = await jinaLesen(ziel, 20000);
+    let text = String(roh || "")
+      .replace(/^Title:\s*/i, "Titel: ")
+      .replace(/^URL Source:.*$/gim, "")
+      .replace(/^Published Time:.*$/gim, "")
+      .replace(/^Markdown Content:\s*/im, "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      /* v9.8: Adressen in Klammern durch den reinen Text ersetzen – im Protokoll stand sonst
+         „[2°C](https://…)", was beim Vorlesen stört. */
+      .replace(/\[([^\]]{0,300})\]\((?:https?:|www\.)[^)]*\)/g, "$1")
+      .replace(/\[\]\([^)]*\)/g, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{3,}/g, "\n\n").trim();
+    if(!text) return "Die Seite „" + ziel + "“ war leer oder nicht lesbar.";
+    const rest = frage ? " (Frage dazu: " + frage + ")" : "";
+    return "Inhalt von " + seiteDomain(ziel) + rest + ":\n" + text.slice(0, 2200)
+      + "\n(Quelle: " + ziel + ")";
+  }catch(e){
+    return "Ich komme an „" + ziel + "“ gerade nicht heran (" + String(e && e.message || e) + ").";
+  }
+}
+
 async function werkzeugWebSuche(begriff, wo){
   if(S.internet === false) return "Das Internet ist in den Einstellungen ausgeschaltet – ich antworte aus dem Kopf.";
   const art = String(wo || "beides").toLowerCase();
   const teile = [];
-  let wikiFehler = "", newsFehler = "";
+  let wikiFehler = "", newsFehler = "", webFehler = "";
+  /* v9.5: das ganze Netz zuerst – die festen Quellen sind der Rückfall. */
+  if(art === "web" || art === "beides"){
+    try{ const w = await webAntwort(begriff); if(w) teile.push(w); }
+    catch(e){ webFehler = String(e && e.message || e); }
+  }
   if(art === "wissen" || art === "beides"){
     try{ const w = await wikiAntwort(begriff); if(w) teile.push(w); }
     catch(e){ wikiFehler = String(e && e.message || e); }
@@ -1230,8 +1851,13 @@ async function werkzeugWebSuche(begriff, wo){
     try{ const n = await nachrichtenAntwort(begriff); if(n) teile.push("Nachrichten (tagesschau.de):\n" + n); }
     catch(e){ newsFehler = String(e && e.message || e); }
   }
+  if(webFehler && teile.length){
+    teile.push("(Hinweis: Das offene Netz über DuckDuckGo war gerade nicht erreichbar – "
+      + "die Antwort stützt sich auf die festen Quellen.)");
+  }
   if(!teile.length){
-    if(wikiFehler && newsFehler) return "Ich komme gerade nicht ins Netz (" + wikiFehler + ") – ich kann es nicht nachschlagen.";
+    if(wikiFehler && newsFehler && webFehler)
+      return "Ich komme gerade nicht ins Netz (" + (webFehler || wikiFehler) + ") – ich kann es nicht nachschlagen.";
     return "Ich habe zu „" + begriff + "“ im Netz nichts Brauchbares gefunden.";
   }
   sicherungMelden("internet", "Recherche über eigene Quellen: " + String(begriff).slice(0, 40));
@@ -1285,15 +1911,23 @@ async function werkzeugWetter(ort, tag, anzahlTage){
   const paar = name.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
   if(paar){ lat = Number(paar[1]); lon = Number(paar[2]); }
   else{
+    /* v9.8: dieselbe Ortsbestimmung wie bei Umgebung/Schnee/Route (Nominatim, Deutschland zuerst).
+       Vorher landete „Winterberg" in der Schweiz – das ist im Gesprächsprotokoll aufgetaucht. */
     try{
-      const g = await holeJson("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name="
-        + encodeURIComponent(name), 8000);
-      const treffer = g && g.results && g.results[0];
-      if(treffer){
-        lat = Number(treffer.latitude); lon = Number(treffer.longitude);
-        name = treffer.name + (treffer.country ? " (" + treffer.country + ")" : "");
-      }
+      const o = await ortKoordinaten(name);
+      lat = o.lat; lon = o.lon; name = o.name;
     }catch(e){ /* unten Rückfallweg */ }
+    if(lat === null || !isFinite(lat)){
+      try{
+        const g = await holeJson("https://geocoding-api.open-meteo.com/v1/search?count=1&language=de&format=json&name="
+          + encodeURIComponent(name), 8000);
+        const treffer = g && g.results && g.results[0];
+        if(treffer){
+          lat = Number(treffer.latitude); lon = Number(treffer.longitude);
+          name = treffer.name + (treffer.country ? " (" + treffer.country + ")" : "");
+        }
+      }catch(e){ /* unten Rückfallweg */ }
+    }
   }
   if(lat === null || !isFinite(lat)) return "Den Ort „" + ziel + "“ habe ich nicht gefunden.";
   let w = null;
@@ -1358,6 +1992,224 @@ async function werkzeugWetter(ort, tag, anzahlTage){
   return text;
 }
 
+/* ---------- Gedächtnis: Notizen und tiefe Suche (v9.9) ----------
+   Zwei Werkzeuge für Mila selbst:
+     · notiz_speichern  → schreibt in Drive (Mila-Gedaechtnis.md) und in den Handy-Speicher
+     · notizen_suchen   → sucht im ganzen Second Brain und liefert die Fundstellen im Wortlaut
+   Ohne Drive-Anmeldung wird ehrlich gesagt, dass nur im Handy gemerkt wurde. */
+const NOTIZ_MAX_LOCAL = 20;
+
+function notizenListe(){
+  return Array.isArray(S.notizen) ? S.notizen : [];
+}
+function notizLokalMerken(text, thema){
+  const zeile = {
+    zeit: new Date().toISOString(),
+    thema: String(thema || "").slice(0, 60),
+    text: String(text || "").slice(0, 700)
+  };
+  const liste = [zeile].concat(notizenListe()).slice(0, NOTIZ_MAX_LOCAL);
+  S.notizen = liste; save();
+  return zeile;
+}
+function datumKurz(iso){
+  try{
+    const d = new Date(iso);
+    if(isNaN(d.getTime())) return String(iso || "").slice(0, 10);
+    return d.toLocaleDateString("de-DE", {day: "2-digit", month: "2-digit", year: "numeric"});
+  }catch(e){ return String(iso || "").slice(0, 10); }
+}
+/* Die letzten fünf Notizen gehen in jeden Gesprächsstart mit. */
+function MERK_PART(){
+  const liste = notizenListe().slice(0, 5);
+  if(!liste.length) return "";
+  return "\n\nWAS DU DIR GEMERKT HAST (Notizen, die wirklich gespeichert sind – erfinde nichts dazu):\n"
+    + liste.map(n => "· " + datumKurz(n.zeit) + (n.thema ? " [" + n.thema + "]" : "") + ": "
+        + String(n.text || "").slice(0, 220)).join("\n");
+}
+
+function woerterAus(begriff){
+  const stopp = ["der", "die", "das", "und", "oder", "ein", "eine", "einen", "dem", "den", "des",
+    "ist", "sind", "war", "waren", "hat", "haben", "hatte", "mit", "von", "für", "auf", "über",
+    "was", "wie", "wo", "wer", "wann", "warum", "ich", "du", "er", "sie", "es", "mir", "mich",
+    "the", "and", "about", "nach", "bei", "aus", "zum", "zur", "im", "in", "am", "an"];
+  const sauber = w => String(w || "").toLowerCase()
+    .replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9\-]/g, "");
+  return String(begriff || "").split(/\s+/)
+    .map(sauber).filter(w => w.length >= 3 && stopp.indexOf(w) === -1)
+    .filter((w, i, a) => a.indexOf(w) === i).slice(0, 6);
+}
+function textKlein(t){ return String(t || "").toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss"); }
+/* Findet die Stellen im Text (mit etwas Umgebung) und sagt, wie viele Wörter passen. */
+function fundstellen(text, worte, umgebung){
+  const t = String(text || "");
+  if(!t || !worte.length) return {stellen: [], passend: 0};
+  const klein = textKlein(t);
+  const stellen = [], gesehen = {};
+  let passend = 0;
+  for(const w of worte){
+    let i = klein.indexOf(w), n = 0;
+    if(i !== -1) passend++;
+    while(i !== -1 && n < 2 && stellen.length < 4){
+      const von = Math.max(0, i - umgebung), bis = Math.min(t.length, i + w.length + umgebung);
+      let schnipsel = t.slice(von, bis).replace(/[#*_`>]+/g, "").replace(/\s+/g, " ").trim();
+      if(schnipsel && !gesehen[schnipsel]){
+        gesehen[schnipsel] = 1;
+        stellen.push((von > 0 ? "…" : "") + schnipsel + (bis < t.length ? "…" : ""));
+      }
+      i = klein.indexOf(w, i + w.length + umgebung); n++;
+    }
+  }
+  return {stellen, passend};
+}
+/* Text aus einer Drive-Datei holen – Google-Dokumente werden exportiert, Textdateien gelesen. */
+async function driveDateiText(f){
+  const mime = String((f && f.mimeType) || "");
+  if(mime.indexOf("application/vnd.google-apps.document") === 0){
+    const r = await driveApi("files/" + encodeURIComponent(f.id) + "/export", {mimeType: "text/plain"});
+    return await r.text();
+  }
+  if(mime && !/^(text\/|application\/(json|markdown|octet-stream))/.test(mime)) return "";
+  const r = await driveApi("files/" + encodeURIComponent(f.id), {alt: "media", supportsAllDrives: "true"});
+  const t = await r.text();
+  return String(t || "").slice(0, 400000);
+}
+/* Sammelt Dateien im Second-Brain-Ordner (zwei Ebenen tief, neueste zuerst). */
+async function driveSammlung(maxDateien, tief){
+  const grenze = maxDateien || 120;
+  const raus = [];
+  const ordner = [S.driveFolderId];
+  const maxEbenen = tief === false ? 1 : 3;
+  let ebene = 0;
+  while(ordner.length && raus.length < grenze && ebene < maxEbenen){
+    const jetzt = ordner.splice(0, ordner.length);
+    for(const id of jetzt){
+      try{
+        const r = await driveApi("files", {
+          q: "'" + id + "' in parents and trashed=false",
+          fields: "files(id,name,mimeType,modifiedTime,parents)", pageSize: "100",
+          orderBy: "modifiedTime desc", supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+        });
+        const j = await r.json();
+        for(const f of (j.files || [])){
+          if(String(f.mimeType || "").indexOf("application/vnd.google-apps.folder") === 0) ordner.push(f.id);
+          else raus.push(f);
+          if(raus.length >= grenze) break;
+        }
+      }catch(e){ /* ein Ordner darf fehlen, ohne die Suche zu stoppen */ }
+    }
+    ebene++;
+  }
+  return raus.sort((a, b) => String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")));
+}
+
+async function notizenSuchen(begriff, tiefe){
+  const worte = woerterAus(begriff);
+  if(!worte.length) return "Sag mir bitte ein Stichwort mit mindestens drei Buchstaben – dann suche ich.";
+  const tief = String(tiefe || "tief").toLowerCase() !== "flach";
+  const funde = [];                 /* {quelle, datum, stellen, punkte} */
+  let gelesen = 0, geprueft = 0;
+
+  /* 1. Was im Handy gemerkt ist */
+  for(const n of notizenListe()){
+    const f = fundstellen(n.text, worte, 160);
+    geprueft++;
+    if(f.stellen.length) funde.push({quelle: "Notiz im Handy" + (n.thema ? " (" + n.thema + ")" : ""),
+      datum: n.zeit, stellen: f.stellen, punkte: f.passend * 3 + 1});
+  }
+
+  /* 2. Drive: Gedächtnisdatei und – bei „tief“ – der ganze Second-Brain-Ordner */
+  if(!upDriveBereit()){
+    const ohne = "Ich habe nur im Handy gesucht (" + geprueft + " Notiz" + (geprueft === 1 ? "" : "en") + "). "
+      + "Drive ist gerade nicht verbunden – deshalb kann ich dein Second Brain nicht durchsuchen. "
+      + "Melde dich in den Einstellungen bei Google an, dann komme ich an alle Notizen und Gespräche.";
+    if(!funde.length) return ohne;
+    return ausFunden(funde, worte, geprueft) + "\n\n(Drive war nicht verbunden – nur die Notizen im Handy.)";
+  }
+
+  let dateien = [];
+  try{
+    dateien = await driveSammlung(tief ? 120 : 15, tief);
+  }catch(e){
+    if(!funde.length) return "Ich komme gerade nicht an Drive heran (" + (e && e.message || e) + ").";
+  }
+  for(const f of dateien){
+    const nameKlein = textKlein(f.name || "");
+    const namePasst = worte.some(w => nameKlein.indexOf(w) !== -1);
+    /* Erst die, die im Namen passen oder Gedächtnis/Archiv sind – dann neueste. */
+    if(!namePasst && gelesen >= (tief ? 24 : 6)) continue;
+    let text = "";
+    try{ text = await driveDateiText(f); gelesen++; }catch(e){ continue; }
+    if(!text) continue;
+    geprueft++;
+    const fund = fundstellen(text, worte, 220);
+    if(fund.stellen.length){
+      funde.push({quelle: f.name || "Datei", datum: f.modifiedTime, stellen: fund.stellen,
+        punkte: fund.passend * 3 + (namePasst ? 4 : 0)});
+    }
+  }
+  if(!funde.length){
+    return "Ich habe " + geprueft + " Notizen und " + gelesen + " Dateien im Second Brain durchgesehen – "
+      + "zu „" + begriff + "“ steht dort nichts. Vielleicht steht es unter einem anderen Wort: "
+      + "nenn mir eines, dann suche ich noch einmal.";
+  }
+  return ausFunden(funde, worte, geprueft);
+}
+function ausFunden(funde, worte, geprueft){
+  funde.sort((a, b) => b.punkte - a.punkte);
+  const teile = funde.slice(0, 5).map((f, i) =>
+    (i + 1) + ") " + f.quelle + " (" + datumKurz(f.datum) + "):\n   " + f.stellen.slice(0, 2).join("\n   "));
+  return "In deinem Gedächtnis gefunden (Stichworte: " + worte.join(", ") + " · " + geprueft
+    + " Quellen durchgesehen):\n" + teile.join("\n")
+    + "\nDas ist im Wortlaut aus deinen eigenen Dateien – wenn etwas veraltet ist, sag es mir, dann merke ich es neu.";
+}
+
+async function notizSpeichern(text, thema){
+  const t = String(text || "").replace(/\s+/g, " ").trim();
+  if(!t) return "Es war kein Text dabei – ich habe nichts gespeichert.";
+  const zeile = notizLokalMerken(t, thema);
+  const stempel = new Date().toLocaleString("de-DE", {hour12: false});
+  const eintrag = "- [" + stempel + "]" + (thema ? " **" + String(thema).slice(0, 40) + ":**" : "") + " " + t.slice(0, 900) + "\n";
+  if(!upDriveBereit()){
+    return "Gemerkt – aber nur im Handy: „" + t.slice(0, 120) + "“. "
+      + "Drive ist nicht verbunden, deshalb liegt es noch nicht im Second Brain. "
+      + "Sobald du dich anmeldest, schreibe ich es dauerhaft mit.";
+  }
+  try{
+    let id = null;
+    try{
+      const r = await driveApi("files", {
+        q: "'" + S.driveFolderId + "' in parents and name='" + DRIVE_MEM_NAME + "' and trashed=false",
+        fields: "files(id,name)", pageSize: "5"
+      });
+      const j = await r.json();
+      id = ((j.files || [])[0] || {}).id || null;
+    }catch(e){}
+    if(!id){
+      const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+        body: JSON.stringify({name: DRIVE_MEM_NAME, parents: [S.driveFolderId], mimeType: "text/markdown"})
+      });
+      if(!r.ok) throw new Error("Anlegen " + r.status);
+      const j = await r.json();
+      id = j.id;
+      await driveUpload("files/" + id, "# Mila – Gedaechtnis\n\nAus der App geschrieben.\n\n" + eintrag);
+    }else{
+      const alt = await driveApi("files/" + id, {alt: "media"}).then(r => r.text()).catch(() => "");
+      await driveUpload("files/" + id, (alt || "") + eintrag);
+    }
+    sicherungMelden("internet", "Notiz gespeichert: " + t.slice(0, 40));
+    return "Gespeichert im Gedächtnis (" + DRIVE_MEM_NAME + " in deinem Second Brain): „"
+      + t.slice(0, 140) + "“" + (thema ? " – Thema: " + thema : "")
+      + ". Beim nächsten Gespräch habe ich die letzten fünf Notizen im Kopf und kann jederzeit tiefer suchen.";
+  }catch(e){
+    return "Im Handy ist es gemerkt, in Drive hat es nicht geklappt (" + (e && e.message || e)
+      + "). Es geht also nicht verloren – nur dauerhaft ist es erst nach einer neuen Anmeldung.";
+  }
+}
+
 async function werkzeugAusfuehren(tc){
   const antworten = [];
   for(const aufruf of (tc.functionCalls || [])){
@@ -1368,6 +2220,12 @@ async function werkzeugAusfuehren(tc){
       else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
       else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
       else if(name === "web_suche") ergebnis = await werkzeugWebSuche(args.begriff, args.wo);
+      else if(name === "seite_lesen") ergebnis = await werkzeugSeiteLesen(args.url, args.frage);
+      else if(name === "umgebung")  ergebnis = await werkzeugUmgebung(args.was, args.ort, args.radius);
+      else if(name === "schnee")    ergebnis = await werkzeugSchnee(args.ort);
+      else if(name === "route")     ergebnis = await werkzeugRoute(args.ziel, args.von);
+      else if(name === "notizen_suchen")  ergebnis = await notizenSuchen(args.begriff, args.tiefe);
+      else if(name === "notiz_speichern") ergebnis = await notizSpeichern(args.text, args.thema);
       else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
       else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
     }catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e.message || e); }
@@ -1617,7 +2475,7 @@ let S = {
   pttGrace:1600, sysVoice:"", sysRate:1.0, voiceMode:"auto",
   voiceRoute:"gemini", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
   driveClientId:MILA_CLIENT_ID,
-  driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
+  notizen: [], driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
   internet:true, googleSuche:"unbekannt", sich:{}, echo:true,
   gate:6, vadSens:"niedrig",
@@ -5051,12 +5909,14 @@ const ASR_MODEL = "gemini-3.5-transcribe";
    kurzer Auszug in den Systemtext. Damit kann sie anknüpfen: „wie hast du geschlafen?“ */
 function ERINNERUNG_PART(){
   if(S.erinnerungAn === false) return "";
+  const merk = (typeof MERK_PART === "function") ? MERK_PART() : "";
   const e = String(S.erinnerung || "").trim();
   const z = String(S.zuletzt || "").trim();
-  if(!e && !z) return "";
+  if(!e && !z) return merk + (merk ? "\nFrage ich nach etwas Früherem, suche mit „notizen_suchen“ tiefer." : "");
   let t = "\n\nWAS ZULETZT WAR (aus deinem Gedächtnis – das ist wirklich passiert, erfinde nichts dazu):";
   if(z) t += "\nMeine letzten Worte an dich: „" + z.slice(0, 200) + "“";
   if(e) t += "\nAuszug aus unserem letzten Gespräch:\n" + e.slice(0, 1500);
+  t += merk;
   t += "\nKnüpfe von selbst daran an – nicht mit „wie wir besprochen haben“, sondern wie jemand, "
      + "der sich erinnert. War es ein Abschied am Abend oder liegt es länger zurück, darfst du fragen, "
      + "wie ich geschlafen habe oder wie es mir ergangen ist: kurz, beiläufig, nicht als Formel. "
