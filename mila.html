@@ -180,6 +180,9 @@
   #fallback h3{margin:0 0 6px;font-size:14.5px}
   #fallback p{margin:0 0 10px;font-size:13px;color:var(--muted)}
   #fbRow{display:flex;gap:8px}
+  #anhangBtn,#anhangBtn2{flex:0 0 auto;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--txt);font-size:17px;line-height:1;cursor:pointer}
+  #anhangBtn:active,#anhangBtn2:active{transform:scale(.96)}
   #fbInput{flex:1;padding:12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font:inherit}
   #fbLog{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 /* v1.4 */
@@ -347,6 +350,7 @@
        Du kannst trotzdem mit Mila schreiben: sie antwortet mit der Gemini-Stimme. Für das <b>echte Gespräch</b> brauchst du
        eine <code>https://</code>-Adresse oder <code>http://localhost</code> – beides ist oben erklärt und geht ohne PC.</p>
     <div id="fbRow">
+      <button id="anhangBtn2" title="Datei oder Bild anhängen" aria-label="Datei anhängen">📎</button>
       <input type="text" id="fbInput" placeholder="Schreiben … (Enter sendet)">
       <button id="fbSend">Senden</button>
     </div>
@@ -360,9 +364,13 @@
 <div class="talklog" id="log"></div>
 
 <div class="chatbar" id="chatbar">
+  <button id="anhangBtn" title="Datei oder Bild anhängen" aria-label="Datei anhängen">📎</button>
   <input type="text" id="chatInput" placeholder="Schreiben statt sprechen …" autocomplete="off" enterkeyhint="send">
   <button id="chatSend">Senden</button>
 </div>
+<input type="file" id="anhangDatei" multiple
+       accept="image/*,video/*,application/pdf,text/*,.md,.txt,.csv,.json,.log,.html"
+       style="display:none">
 
 
 <div class="startwrap">
@@ -530,6 +538,7 @@ window.addEventListener("unhandledrejection", function(e){
           <button class="chip" data-gruppe="grpverbindung">🔌 Verbindung</button>
           <button class="chip" data-gruppe="grpdrive">🧠 Gedächtnis</button>
           <button class="chip" data-gruppe="grpbilder">🖼 Bilder</button>
+          <button class="chip" data-gruppe="grpbildweg">☁️ Bildbrücke</button>
           <button class="chip" data-gruppe="grpwerkzeuge">🧰 Werkzeuge</button>
           <button class="chip" data-gruppe="grptrainer">🎓 Trainer</button>
           <button class="chip" data-gruppe="grpnotreserve">🔋 Notreserve</button>
@@ -816,6 +825,59 @@ window.addEventListener("unhandledrejection", function(e){
           Erstellen neuer Bilder kann sie noch nicht.</div>
       </details>
 
+      <details class="grp" id="grpbildweg"><summary>☁️ Bilder erzeugen · Cloudflare-Brücke (viel mehr Bilder)</summary>
+        <div class="foot"><b>Stand 01.12.2026, selbst nachgemessen:</b> Von Cloudflare gibt es nur noch
+          sechs Bildmodelle, die wirklich zeichnen – die oben. <i>DreamShaper</i>, <i>SDXL-Lightning</i> und
+          <i>SDXL base 1.0</i> hat Cloudflare am 20.11.2026 abgeschaltet (Fehler 5028), sie sind deshalb
+          wieder heraus. Beim kostenlosen Dienst ohne Schlüssel (pollinations.ai) gibt es nur noch
+          <b>ein</b> Modell – „sana“; andere Modellnamen werden ignoriert, es kommt immer sana zurück
+          (ebenfalls nachgemessen).</div>
+
+        <div class="foot">Ohne Brücke nutzt Mila einen kostenlosen Dienst ohne Schlüssel – der lässt
+          <b>ein Bild alle 45 Sekunden</b> zu. Mit einer eigenen Cloudflare-Brücke sind bis zu
+          <b>~170 Bilder pro Tag</b> möglich (FLUX.1 schnell; SDXL als zweites Modell für eine
+          andere Bildsprache) –
+          kostenlos, ohne Karte, ohne Bezahl-API.</div>
+
+        <label class="lb">Adresse deiner Bildbrücke (Cloudflare-Worker)</label>
+        <input type="text" id="cfUrl" placeholder="https://mila-bild.dein-name.workers.dev" autocomplete="off">
+        <div class="row">
+          <button id="cfPruefen" class="ghost" style="flex:1">Brücke prüfen</button>
+        </div>
+        <div class="foot" id="cfStat">Noch nicht eingerichtet.</div>
+
+        <label class="lb" for="cfModell">Welches Bildmodell soll die Brücke nehmen?</label>
+        <select id="cfModell">
+          <option value="flux2">FLUX.2 klein 4B – Standard, beste Mischung (≈79/Tag)</option>
+          <option value="flux">FLUX.1 schnell – älter, dafür ≈170/Tag</option>
+          <option value="flux9b">FLUX.2 klein 9B – größerer Bruder, feiner (≈7/Tag)</option>
+          <option value="flux2dev">FLUX.2 dev – Spitzenqualität (≈11/Tag)</option>
+          <option value="phoenix">Leonardo Phoenix 1.0 – hält sich genau an den Text (≈4/Tag)</option>
+          <option value="lucid">Leonardo Lucid Origin – Grafik, Mockups, Text im Bild (≈4/Tag)</option>
+        </select>
+        <div class="foot" id="cfModellFoot"></div>
+
+        <label class="lb" for="cfModellFrei">Oder ein anderes Modell direkt (optional)</label>
+        <input type="text" id="cfModellFrei" placeholder="@cf/black-forest-labs/flux-2-klein-9b" autocomplete="off">
+        <div class="foot">Leer lassen = Auswahl oben gilt. Steht hier eine Modell-ID aus
+          <code>developers.cloudflare.com/workers-ai/models/</code>, nimmt Mila diese. Achtung: nicht jedes
+          Modell nimmt dieselben Angaben (Schritte, Maße) – wenn es klemmt, sagt Mila den Wortlaut von Cloudflare.</div>
+
+        <div class="foot"><b>Einrichtung, einmalig (5 Minuten):</b><br>
+          1. <code>dash.cloudflare.com</code> → kostenloses Konto → <i>Workers &amp; Pages</i> →
+          <i>Create</i> → <i>Hello World</i> → <i>Deploy</i>.<br>
+          2. Im Worker <i>Edit code</i> → den Code aus <code>cloudflare-bruecke-2.js</code> hineinkopieren
+          → <i>Deploy</i>. (Die älteren Fassungen <code>cloudflare-kurz.js</code> und
+          <code>cloudflare-bildbruecke.js</code> können nur FLUX und SDXL – SDXL hat Cloudflare am
+          20.11.2026 abgeschaltet.)<br>
+          3. <i>Einstellungen</i> → <i>Bindungen</i> → <i>Hinzufügen</i> → <i>Workers AI</i>,
+          Variablenname <code>AI</code> (kein Token nötig). Alternativ: Secret <code>CF_API_TOKEN</code>
+          mit einem Workers-AI-Token.<br>
+          4. Die Worker-Adresse oben eintragen, „Brücke prüfen“ drücken – fertig.<br>
+          Der Token bleibt <b>im Worker</b>, nicht in dieser App. Ist keine Brücke eingetragen, läuft
+          alles wie bisher über den kostenlosen Dienst.</div>
+      </details>
+
       <h3 class="sec">Werkzeuge</h3>
       <details class="grp" id="grpwerkzeuge"><summary>🧰 Werkzeuge · was sie selbst nachschauen darf</summary>
         <div class="foot">Im Gespräch darf sie selbst nachsehen, statt zu raten. Sie sagt kurz „einen Moment“,
@@ -826,6 +888,16 @@ window.addEventListener("unhandledrejection", function(e){
           <span>Werkzeuge im Gespräch erlauben</span>
         </label>
         <div class="foot">Aus = sie antwortet frei aus dem Kopf. An = sie rechnet, sagt die Uhrzeit und holt das Wetter.</div>
+
+        <label class="lb" style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <input type="checkbox" id="selbstAn" style="width:auto">
+          <span>Selbstprüfung: sie sieht ihr eigenes Ergebnis an</span>
+        </label>
+        <div class="foot" id="selbstStat">An (Standard): Nach jedem Bild, jeder Zeichnung und jedem PDF
+          schaut sie selbst hin und sagt ehrlich, was sie sieht und was fehlt – statt es dir zu überlassen.
+          Aus = spart eine Anfrage, aber sie arbeitet dann wieder blind.
+          <br><span style="opacity:.75">Nach dem Schreiben von Code gilt dasselbe ohne Bild: sie führt ihn aus
+          und liest die echte Ausgabe; eine geschriebene Datei liest sie zurück.</span></div>
 
         <label class="lb">Mein Ort fürs Wetter</label>
         <div class="row">
@@ -1026,7 +1098,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v9.9";
+const VERSION = "v13.1";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1064,11 +1136,32 @@ const BEFEHL_RULE = "\n\nBEFEHLE DER APP: Die App hat eigene Sprachbefehle und f
   + "Sage höchstens ein kurzes Wort wie „erledigt“. Frage nicht nach, ob du es tun sollst.";
 
 /* ---------- Werkzeuge: sie darf selbst nachschauen ---------- */
+/* v11.1: Reißt die Verbindung ab und Google gibt die alte Sitzung nicht frei, beginnt eine
+   FRISCHE Sitzung – und sie weiß nichts mehr vom Gespräch. Dagegen hilft der Verlauf aus dem
+   Chatfenster: die letzten Sätze gehen als Gesprächsfaden in die neue Anweisung. */
+function gespraechsBruecke(frisch){
+  if(!frisch) return "";
+  let v = "";
+  try{ v = String(verlaufText(1400) || "").trim(); }catch(e){ return ""; }
+  if(!v) return "";
+  return "\n\nGESPRÄCHSFADEN (die Verbindung war kurz weg – das hier lief gerade eben; "
+    + "mach an dieser Stelle weiter, ohne neu anzufangen und ohne zu fragen, was vorher war):\n"
+    + v + "\n";
+}
+const FOKUS_RULE = "\n\nEINE FRAGE NACH DER ANDEREN: Stellt der Nutzer mehrere Fragen auf einmal, "
+  + "nimm die ERSTE, beantworte sie ganz, und frage dann kurz, ob du die anderen auch beantworten sollst. "
+  + "Beantworte nie drei Fragen halb und durcheinander. "
+  + "Benutze ein Werkzeug nur einmal je Frage – hast du das Ergebnis, antworte sofort, statt noch ein "
+  + "zweites und drittes Werkzeug zu versuchen. Wenn ein Werkzeug nichts findet, sag es ehrlich und "
+  + "einmal, nicht nach jedem neuen Versuch noch einmal. Halte dich nicht lange mit Nachdenken auf: "
+  + "einfache Frage, kurze Antwort, sofort.";
 const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu raten: "
   + "„wetter“ für Wetter und Vorhersage (Ort notfalls aus dem Gespräch; fragt der Nutzer nach morgen, "
   + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit – bis zu acht Tage), "
   + "„uhrzeit“ für Datum und Uhrzeit, „rechnen“ für jede Rechnung. "
   + "Sage kurz „einen Moment“, rufe das Werkzeug auf und antworte dann mit dem Ergebnis. "
+  + "Fragt er nach DEINEM Aussehen, nutze „bild“ mit dem Suchwort „mila portrait“ – im Ordner "
+  + "Mila-Charakter liegen Portrait und Referenzbilder von dir. "
   + "„bild“ sieh dir ein Bild ODER Video aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild oder "
   + "Video erwähne, oder nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
   + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
@@ -1087,6 +1180,51 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "und die Gesprächs-Archive in Drive, und gibt dir die Fundstellen im Wortlaut mit Datum. Nutze es, "
   + "sobald es um Früheres geht („was hatten wir besprochen“, „wie hieß der Ordner“, „was mag ich“) – "
   + "und sage nie, du hättest kein Gedächtnis, ohne vorher gesucht zu haben. "
+  + "ANHÄNGE: Der Nutzer kann im Chat Dateien anhängen; sie landen im Vault-Ordner „Workspace“. "
+  + "Fragt er nach einer Datei, einem Foto oder einem PDF, nimm „anhang_ansehen“ (bei mehreren erst "
+  + "„anhang_liste“) und sag, was wirklich drin steht – nichts erfinden, keine Zahlen raten. "
+  + "ZEICHNUNGEN: Alles Schematische mit Beschriftung (Diagramm, Schaltplan, Tabelle, technische "
+  + "Zeichnung, Ablauf) zeichnest du selbst mit „bild_zeichnen“ (SVG + <text>) – da stimmen die "
+  + "Beschriftungen. Bildmodelle können keine lesbaren Buchstaben, deshalb sind sie für so etwas die "
+  + "falsche Wahl. Für Zahlen in Spalten nimm „tabelle_zeichnen“ (Titel, spalten, zeilen, quelle) – "
+  + "das rechnet die Breiten selbst, du brauchst kein SVG zu tippen, und nichts läuft über den Rand. "
+  + "Für Aufbauten und Baugruppen im Raum nimm „modell_3d“ mit einer JSON-Liste von Kästen und "
+  + "Zylindern (form, breite/hoehe/tiefe bzw. radius/laenge/achse, x/y/z, farbe) und einem Blick "
+  + "(iso, vorn, seite, oben) – Maße in derselben Einheit, damit die Verhältnisse stimmen. "
+  + "Für richtige Werkstattzeichnungen nimm „technische_zeichnung“: Art „welle“ mit Abschnitten "
+  + "(Durchmesser × Länge, z. B. „20x40; 30x60“) oder Art „platte“ mit Breite/Höhe/Dicke und Bohrungen "
+  + "(x; y; Durchmesser). Sie setzt Maßketten, Mittellinien und ein Schriftfeld und rechnet den Maßstab "
+  + "selbst – nenne im Text nur echte Maße, nichts Geschätztes. "
+  + "PDF: Will der Nutzer etwas zum Ausdrucken oder Mitnehmen (Anleitung, Bericht, Merkblatt, Angebot), "
+  + "schreib den Inhalt als Text mit „# “, „## “, „- “ und Tabellenzeilen „| a | b |“ und ruf "
+  + "„pdf_erzeugen“ auf; eine ihrer Zeichnungen gibst du als SVG im Feld „zeichnung“ mit, dann kommt sie "
+  + "als eigene Bildseite hinein. Erzähle nicht, was im PDF steht, ohne es gesetzt zu haben. "
+  + "BILDER: Will der Nutzer ein Foto, eine Szene oder eine Illustration, nimm „bild_erzeugen“ mit einer "
+  + "ausführlichen englischen Beschreibung – Motiv, Stil, Licht, Perspektive, Details in einem Satz; "
+  + "ohne diese Angaben werden die Bilder matschig. Ist eine Cloudflare-Brücke eingerichtet, sind viele Bilder möglich; sonst lässt der kostenlose Dienst nur ein Bild alle 45 Sekunden zu – dann also einzeln anfragen und die Wartezeit ehrlich ansagen. "
+  + "Du bekommst nach jedem Bild eine Selbstprüfung mitgeliefert (was wirklich zu sehen ist und was "
+  + "fehlt) – nutze sie, sage offen, wenn etwas nicht stimmt, und biete an, es neu zu zeichnen. "
+  + "Danach sag ehrlich, was du in Auftrag gegeben hast – du siehst "
+  + "das Ergebnis selbst nicht, also behaupte nie, du hättest es geprüft. "
+  + "MEHRERE SCHRITTE: Braucht ein Auftrag mehr als einen Schritt (suchen + prüfen + schreiben usw.), "
+  + "leg mit „aufgabe_anlegen“ eine Aufgabe an und arbeite dann Schritt für Schritt: ein Schritt, ein "
+  + "Werkzeug, dann „aufgabe_weiter“ mit dem echten Ergebnis. Erst den nächsten Schritt, wenn der "
+  + "vorige wirklich erledigt ist. Nach einem Verbindungsabbruch oder bei „mach weiter“: „aufgabe_liste“ "
+  + "und dort weitermachen. Nichts als erledigt eintragen, was nicht erledigt ist. "
+  + "DATEIEN: Du darfst im Vault schreiben – „datei_schreiben“ mit Pfad relativ zum SecondBrain "
+  + "(z. B. 10_Wissen/Motorenteile.md): Modus neu, anhaengen, ersetzen oder tauschen. "
+  + "Regel: Bevor du eine BESTEHENDE Datei ganz ersetzt, lies sie mit „notiz_lesen“ – ohne Okay "
+  + "nur anhängen, nie blind überschreiben. "
+  + "PROGRAMMIEREN: Rechnen, Sortieren, Umformen und eigene Programme prüfst du mit „code_ausfuehren“ "
+  + "(JavaScript, console.log + return). Gib NICHT aus dem Kopf eine Ausgabe an, die du nicht gesehen hast – "
+  + "nimm, was wirklich zurückkommt. Ganze Programme für den Nutzer schreibst du mit „datei_schreiben“ in eine Datei. "
+  + "SKILLS: Deine Fähigkeiten liegen als Markdown-Dateien im Vault-Ordner „skills“. "
+  + "Sagt der Nutzer „Nutze Skill …“ oder passt eine Aufgabe genau auf einen Skill, ruf „skill_laden“ "
+  + "(und davor höchstens einmal „skill_liste“) und arbeite dann nach dessen Ablauf – das gilt als "
+  + "eine einzige Werkzeug-Runde, nicht als mehrere. Fragt er, was du kannst, nimm „skill_liste“. "
+  + "Sagt er „Lege den Skill … an“, schreib ihn mit „skill_speichern“. "
+  + "„notiz_lesen“ liest eine Vault-Datei GANZ (Name oder Teil davon), wenn du mehr als einen Ausschnitt "
+  + "brauchst oder eine Datei gründlich durchgehen musst. "
   + "„notiz_speichern“ schreibt etwas dauerhaft hinein (Drive, Mila-Gedaechtnis.md) – nutze es bei "
   + "„merk dir das“ und bei allem, was später wichtig wird. Sage danach kurz, dass du es gemerkt hast. "
   + "Nach Benzinpreisen fragst du mit „web_suche“ („Tankstelle <Ort> Preise heute“) und nennst den Stand der Angabe. "
@@ -1207,6 +1345,243 @@ const TOOL_DECLS = [
         tiefe:   {type: "STRING", description: "flach (nur Notizen und Gedächtnisdatei) oder tief (ganzer Second-Brain-Ordner). Leer = tief."}
       },
       required: ["begriff"]
+    }
+  },
+  {
+    name: "bild_zeichnen",
+    description: "Zeichnet selbst ein SVG (Diagramm, Schaltplan, Tabelle, technische Zeichnung, Ablauf) – "
+      + "Text darin ist wirklich lesbar. Nimm es für alles Schematische mit Beschriftungen; für Fotos und "
+      + "Szenen nimm bild_erzeugen.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        svg:      {type: "STRING", description: "Fertiges SVG, beginnend mit <svg …>, mit viewBox und <text> für Beschriftungen."},
+        breite:   {type: "STRING", description: "Pixel für die PNG-Datei, 200–1600, Standard 900."},
+        hoehe:    {type: "STRING", description: "Pixel für die PNG-Datei, 200–1600, Standard 900."},
+        speichern:{type: "STRING", description: "ja (Standard) oder nein – als PNG in den Workspace legen."}
+      },
+      required: ["svg"]
+    }
+  },
+  {
+    name: "tabelle_zeichnen",
+    description: "Zeichnet eine saubere Tabelle als Bild – Titel, Kopfzeile, Zebra-Streifen, Fußnote, "
+      + "Quellenzeile. Spaltenbreiten rechnet die App aus dem Inhalt, damit nichts abgeschnitten wird. "
+      + "Nimm es für jede Tabelle mit Zahlen und Beschriftungen (Drehmomente, Preise, Vergleiche, Pläne).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel:    {type: "STRING", description: "Überschrift der Tabelle, z. B. „KX 250 – Gabel Drehmomente“."},
+        spalten:  {type: "STRING", description: "Kopfzeile, mit Semikolon getrennt: „Bauteil; Drehmoment (N·m)“ – oder als Liste."},
+        zeilen:   {type: "STRING", description: "Zeilen, eine pro Zeile, Zellen mit Semikolon getrennt: „Klemmschrauben; 20; 2,0“ – oder als Liste von Listen."},
+        fussnote: {type: "STRING", description: "Kleingedrucktes unter der Tabelle (Sternchen-Hinweis), optional."},
+        quelle:   {type: "STRING", description: "Woher die Zahlen stammen, z. B. „Werkstatthandbuch KX 250, S. 42“; bei fremden Seiten „von fremder Seite: …“."},
+        speichern:{type: "STRING", description: "ja (Standard) oder nein – als PNG in den Workspace legen."}
+      },
+      required: ["titel", "spalten", "zeilen"]
+    }
+  },
+  {
+    name: "modell_3d",
+    description: "Zeichnet eine 3D-Skizze aus einfachen Körpern (Kasten, Zylinder) – isometrisch oder als "
+      + "Ansicht von vorn, von der Seite, von oben. Für Anordnungen, Aufbauten, Baugruppen, "
+      + "Explosionsbilder ohne Fotorealistik.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        teile:    {type: "STRING", description: "Liste der Bauteile als JSON: [{\"name\":\"Holm\",\"form\":\"zylinder\",\"radius\":8,\"laenge\":150,\"achse\":\"y\",\"x\":0,\"y\":0,\"z\":0,\"farbe\":\"#8b95a5\"}]. Form „box“ mit breite/hoehe/tiefe, „zylinder“ mit radius/laenge/achse."},
+        blick:    {type: "STRING", description: "iso (Standard), vorn, seite oder oben."},
+        speichern:{type: "STRING", description: "ja (Standard) oder nein – als PNG in den Workspace legen."}
+      },
+      required: ["teile"]
+    }
+  },
+  {
+    name: "technische_zeichnung",
+    description: "Zeichnet eine bemaßte technische Zeichnung auf einem A4-Blatt: Maßketten mit Pfeilen, "
+      + "Mittellinien, Schriftfeld, gerechneter Maßstab (1:1, 1:2, 2:1 …). Zwei Arten: „welle“ "
+      + "(runde Teile aus Abschnitten Durchmesser × Länge) und „platte“ (Rechteck mit Bohrungen).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        art:       {type: "STRING", description: "welle (Standard) oder platte."},
+        titel:     {type: "STRING", description: "Name des Teils, z. B. „Gabelholm KX 250“."},
+        abschnitte:{type: "STRING", description: "Nur bei welle: Abschnitte als „Durchmesser x Länge“ in mm, mit Semikolon: „20x40; 30x60; 20x40“ – oder Liste mit {durchmesser, laenge}."},
+        breite:    {type: "STRING", description: "Nur bei platte: Breite in mm."},
+        hoehe:     {type: "STRING", description: "Nur bei platte: Höhe in mm."},
+        dicke:     {type: "STRING", description: "Nur bei platte: Dicke in mm (optional, steht als Text daneben)."},
+        bohrungen: {type: "STRING", description: "Nur bei platte: Bohrungen als „x; y; Durchmesser“ je Zeile, von links unten gemessen – z. B. „20; 20; 9“."},
+        werkstoff: {type: "STRING", description: "Werkstoff fürs Schriftfeld, z. B. „42CrMo4“ oder „S235“."},
+        speichern: {type: "STRING", description: "ja (Standard) oder nein – als PNG in den Workspace legen."}
+      },
+      required: ["titel"]
+    }
+  },
+  {
+    name: "pdf_erzeugen",
+    description: "Setzt ein echtes PDF (A4, mehrere Seiten, Seitenzahlen, Fußzeile) aus Text, Überschriften, "
+      + "Aufzählungen und Tabellen – wahlweise mit einer ihrer Zeichnungen als Bildseite. Für Anleitungen, "
+      + "Berichte, Merkblätter, Angebote. Der Nutzer bekommt einen Knopf zum Herunterladen.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel:     {type: "STRING", description: "Titel des Dokuments – steht groß auf Seite 1 und in der Fußzeile."},
+        inhalt:    {type: "STRING", description: "Der Text. „# “ = große Überschrift, „## “ = Abschnitt, „- “ = Punkt, „| a | b |“ = Tabellenzeile (erste Zeile ist die Kopfzeile), Leerzeile = Abstand, „---“ = neue Seite."},
+        dateiname: {type: "STRING", description: "Dateiname ohne .pdf, optional (z. B. „Gabelholm-Anleitung“)."},
+        zeichnung: {type: "STRING", description: "Optional: ein SVG (z. B. das Ergebnis von technische_zeichnung) – kommt als eigene Bildseite ins PDF."},
+        speichern: {type: "STRING", description: "ja (Standard) oder nein – zusätzlich im Workspace-Ordner ablegen."}
+      },
+      required: ["titel", "inhalt"]
+    }
+  },
+  {
+    name: "anhang_liste",
+    description: "Zeigt die Dateien, die der Nutzer in den Workspace-Ordner gelegt hat (Bilder, PDFs, "
+      + "Text, Videos) mit Art und Größe. Nimm es bei „was habe ich dir geschickt“ oder wenn du den "
+      + "genauen Namen brauchst.",
+    parameters: {type: "OBJECT", properties: {}, required: []}
+  },
+  {
+    name: "anhang_ansehen",
+    description: "Sieht eine Datei aus dem Workspace WIRKLICH an: Bilder, PDFs und Videos deutet Gemini "
+      + "(Beschriftungen, Zahlen, Inhalt), Textdateien liest sie vollständig. Nimm es immer, wenn es um "
+      + "eine hochgeladene Datei geht – rate nie, was darauf steht.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name:  {type: "STRING", description: "Dateiname oder ein Teil davon."},
+        frage: {type: "STRING", description: "Was du daraus wissen willst."}
+      },
+      required: ["name"]
+    }
+  },
+  {
+    name: "bild_erzeugen",
+    description: "Erzeugt ein Bild aus einer Beschreibung (kostenlos, ohne Schlüssel) und zeigt es im Chat; "
+      + "auf Wunsch legt es das Bild in 30_Assets ab. Nimm es, wenn der Nutzer ein Bild, eine Grafik oder "
+      + "eine Illustration will. Beschreibe das Motiv auf Englisch und ausführlich: Motiv, Stil "
+      + "(photorealistic, cinematic), Licht, Perspektive, Details. Kurze Stichworte ergeben matschige Bilder.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        beschreibung: {type: "STRING", description: "Das Motiv, ausführlich (englisch am besten)."},
+        breite:       {type: "STRING", description: "Pixel, 256 bis 1024, Standard 768."},
+        hoehe:        {type: "STRING", description: "Pixel, 256 bis 1024, Standard 768."},
+        speichern:    {type: "STRING", description: "ja (Standard) oder nein – in 30_Assets ablegen."}
+      },
+      required: ["beschreibung"]
+    }
+  },
+  {
+    name: "aufgabe_anlegen",
+    description: "Legt eine Aufgabe mit mehreren Schritten in 50_Tasks an (Kästchen + Verlauf). Nimm es, "
+      + "sobald ein Auftrag mehr als einen Schritt braucht – dann kannst du Schritt für Schritt arbeiten "
+      + "und der Fortschritt bleibt auch nach einem Verbindungsabbruch erhalten.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel:    {type: "STRING", description: "Kurz, z. B. Reifenwechsel dokumentieren"},
+        ziel:     {type: "STRING", description: "Was am Ende dabei herauskommen soll."},
+        schritte: {type: "STRING", description: "Die Schritte, je Zeile einer (oder mit ; getrennt), höchstens 12."}
+      },
+      required: ["titel", "schritte"]
+    }
+  },
+  {
+    name: "aufgabe_weiter",
+    description: "Hakt den nächsten offenen Schritt einer Aufgabe ab, schreibt das Ergebnis in den Verlauf "
+      + "und nennt dir den nächsten Schritt. Nimm es, wenn du einen Schritt erledigt hast.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        pfad:     {type: "STRING", description: "Datei der Aufgabe, z. B. 50_Tasks/2026-11-30_reifenwechsel.md"},
+        ergebnis: {type: "STRING", description: "Was bei diesem Schritt herauskam – kurz, mit Zahlen/Fakten."},
+        status:   {type: "STRING", description: "ok (Standard) oder problem, wenn der Schritt nicht ging."}
+      },
+      required: ["pfad"]
+    }
+  },
+  {
+    name: "aufgabe_liste",
+    description: "Zeigt die offenen Aufgaben mit Fortschritt und dem jeweils nächsten Schritt. Nimm es bei "
+      + "„was steht noch an“ oder wenn der Nutzer mit einer alten Aufgabe weitermachen will.",
+    parameters: {type: "OBJECT", properties: {}, required: []}
+  },
+  {
+    name: "datei_schreiben",
+    description: "Schreibt eine Datei in den Second Brain – anlegen, ergänzen, ganz ersetzen oder eine "
+      + "Stelle tauschen. Pfad relativ zum SecondBrain-Vault, z. B. „10_Wissen/Notizen.md“ oder "
+      + "„50_Tasks/Todo.md“. Nimm es, wenn der Nutzer etwas festgehalten, geändert oder als Datei haben will.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        pfad:   {type: "STRING", description: "Pfad im Vault, z. B. 10_Wissen/Motorenteile.md"},
+        inhalt: {type: "STRING", description: "Der Text (Markdown). Beim Modus tauschen: der neue Text."},
+        modus:  {type: "STRING", description: "neu (Standard) · anhaengen · ersetzen · tauschen"},
+        alt:    {type: "STRING", description: "Nur bei tauschen: die alte Stelle, wörtlich."},
+        neu:    {type: "STRING", description: "Nur bei tauschen: was stattdessen dort stehen soll."}
+      },
+      required: ["pfad", "inhalt"]
+    }
+  },
+  {
+    name: "code_ausfuehren",
+    description: "Führt JavaScript aus, das du selbst schreibst – zum Rechnen, Umformen, Sortieren oder "
+      + "um ein kleines Programm zu prüfen. Ausgabe (console.log) und Rückgabewert kommen zurück.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        code:    {type: "STRING", description: "Der JavaScript-Code. Ergebnis mit return zurückgeben."},
+        sprache: {type: "STRING", description: "Standard js."}
+      },
+      required: ["code"]
+    }
+  },
+  {
+    name: "skill_liste",
+    description: "Zeigt alle Skills (Fähigkeiten) aus dem Vault mit einer Kurzbeschreibung, z. B. wenn der "
+      + "Nutzer fragt, was du kannst oder welchen Skill es gibt. Pro Gespräch einmal reicht.",
+    parameters: {type: "OBJECT", properties: {}, required: []}
+  },
+  {
+    name: "skill_laden",
+    description: "Lädt einen Skill aus dem Vault und gibt dir seinen Ablauf Schritt für Schritt. "
+      + "Nimm es, sobald der Nutzer „Nutze Skill …“ sagt oder eine Aufgabe genau zu einem Skill passt.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name: {type: "STRING", description: "Name des Skills, z. B. bruecken-check oder blueprint-rebuild."}
+      },
+      required: ["name"]
+    }
+  },
+  {
+    name: "skill_speichern",
+    description: "Legt einen neuen Skill im Vault an (Markdown-Datei = Installation). Nimm es, wenn der "
+      + "Nutzer sagt „Lege den Skill … an“ oder eine Arbeitsweise dauerhaft festhalten will.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name:         {type: "STRING", description: "Kurzer Name, z. B. bruecken-check."},
+        beschreibung: {type: "STRING", description: "Ein Satz: was der Skill tut."},
+        ablauf:       {type: "STRING", description: "Der Ablauf Schritt für Schritt, gern mit Überschriften."}
+      },
+      required: ["name", "ablauf"]
+    }
+  },
+  {
+    name: "notiz_lesen",
+    description: "Liest eine Notiz- oder Markdown-Datei aus dem Second Brain GANZ (nicht nur Ausschnitte) – "
+      + "z. B. „Motorrad-Werkstatt-Index“, „Teilekanaele-Motorenteile“ oder einen Gesprächsnamen. "
+      + "Nimm es, wenn du eine Datei vollständig durchgehen musst oder wenn notizen_suchen eine Datei "
+      + "genannt hat und du mehr daraus brauchst. Mit frage sucht sie die passenden Stellen heraus.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name:  {type: "STRING", description: "Dateiname oder ein Teil davon."},
+        frage: {type: "STRING", description: "Was du daraus wissen willst. Leer = der ganze Text."}
+      },
+      required: ["name"]
     }
   },
   {
@@ -1838,19 +2213,21 @@ async function werkzeugWebSuche(begriff, wo){
   const art = String(wo || "beides").toLowerCase();
   const teile = [];
   let wikiFehler = "", newsFehler = "", webFehler = "";
-  /* v9.5: das ganze Netz zuerst – die festen Quellen sind der Rückfall. */
-  if(art === "web" || art === "beides"){
-    try{ const w = await webAntwort(begriff); if(w) teile.push(w); }
-    catch(e){ webFehler = String(e && e.message || e); }
-  }
-  if(art === "wissen" || art === "beides"){
-    try{ const w = await wikiAntwort(begriff); if(w) teile.push(w); }
-    catch(e){ wikiFehler = String(e && e.message || e); }
-  }
-  if(art === "nachrichten" || art === "beides"){
-    try{ const n = await nachrichtenAntwort(begriff); if(n) teile.push("Nachrichten (tagesschau.de):\n" + n); }
-    catch(e){ newsFehler = String(e && e.message || e); }
-  }
+  /* v9.11: alle drei Quellen GLEICHZEITIG fragen – vorher nacheinander, das war die lange Wartezeit. */
+  const willWeb = art === "web" || art === "beides";
+  const willWiki = art === "wissen" || art === "beides";
+  const willNews = art === "nachrichten" || art === "beides";
+  const [welt, wiss, news] = await Promise.all([
+    willWeb ? webAntwort(begriff).then(x => ({ok: true, x})).catch(e => ({ok: false, e})) : Promise.resolve(null),
+    willWiki ? wikiAntwort(begriff).then(x => ({ok: true, x})).catch(e => ({ok: false, e})) : Promise.resolve(null),
+    willNews ? nachrichtenAntwort(begriff).then(x => ({ok: true, x})).catch(e => ({ok: false, e})) : Promise.resolve(null)
+  ]);
+  if(welt && welt.ok && welt.x) teile.push(welt.x);
+  if(welt && !welt.ok) webFehler = String(welt.e && welt.e.message || welt.e);
+  if(wiss && wiss.ok && wiss.x) teile.push(wiss.x);
+  if(wiss && !wiss.ok) wikiFehler = String(wiss.e && wiss.e.message || wiss.e);
+  if(news && news.ok && news.x) teile.push("Nachrichten (tagesschau.de):\n" + news.x);
+  if(news && !news.ok) newsFehler = String(news.e && news.e.message || news.e);
   if(webFehler && teile.length){
     teile.push("(Hinweis: Das offene Netz über DuckDuckGo war gerade nicht erreichbar – "
       + "die Antwort stützt sich auf die festen Quellen.)");
@@ -2028,6 +2405,18 @@ function MERK_PART(){
         + String(n.text || "").slice(0, 220)).join("\n");
 }
 
+/* Wörter, wie der Nutzer sie gesagt hat – für Drive. Die Suche dort versteht Umlaute,
+   meine Textsuche oben normalisiert sie, deshalb getrennt halten. */
+function woerterRoh(begriff){
+  const stopp = ["der", "die", "das", "und", "oder", "ein", "eine", "einen", "dem", "den", "des",
+    "ist", "sind", "war", "waren", "hat", "haben", "hatte", "mit", "von", "für", "auf", "über",
+    "was", "wie", "wo", "wer", "wann", "warum", "ich", "du", "er", "sie", "es", "mir", "mich",
+    "nach", "bei", "aus", "zum", "zur", "im", "in", "am", "an", "noch", "mehr"];
+  return String(begriff || "").replace(/[^\p{L}\p{N}\s\-]/gu, " ").split(/\s+/)
+    .map(w => w.trim()).filter(w => w.length >= 3 && stopp.indexOf(w.toLowerCase()) === -1)
+    .filter((w, i, a) => a.findIndex(x => x.toLowerCase() === w.toLowerCase()) === i)
+    .slice(0, 4);
+}
 function woerterAus(begriff){
   const stopp = ["der", "die", "das", "und", "oder", "ein", "eine", "einen", "dem", "den", "des",
     "ist", "sind", "war", "waren", "hat", "haben", "hatte", "mit", "von", "für", "auf", "über",
@@ -2075,6 +2464,83 @@ async function driveDateiText(f){
   const t = await r.text();
   return String(t || "").slice(0, 400000);
 }
+/* v9.10: Drive selbst durchsuchen – „fullText“ findet Wörter IM Text, nicht nur im Dateinamen.
+   Das war der Grund, warum „Kawasaki“ nicht gefunden wurde, obwohl es im Vault steht. */
+async function driveVolltext(worteRoh){
+  const raus = [];
+  for(const w of (worteRoh || []).slice(0, 3)){
+    const rein = String(w).replace(/'/g, "").trim();
+    if(!rein) continue;
+    try{
+      const r = await driveApi("files", {
+        q: "fullText contains '" + rein + "' and trashed=false",
+        fields: "files(id,name,mimeType,modifiedTime,size)",
+        pageSize: "30",
+        supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+      });
+      const j = await r.json();
+      for(const f of (j.files || [])){
+        if(!raus.some(x => x.id === f.id)) raus.push(f);
+      }
+    }catch(e){ driveVolltext._fehler = String(e && e.message || e); }
+  }
+  return raus;
+}
+/* Ordner-Namen zu ihren IDs – damit ich „10_Wissen" von „20_Chats" unterscheiden kann. */
+let ordnerNamenCache = null;
+async function driveOrdnerNamen(){
+  if(ordnerNamenCache && Date.now() - ordnerNamenCache.zeit < 600000) return ordnerNamenCache.map;
+  const map = {};
+  try{
+    const r = await driveApi("files", {
+      q: "mimeType='application/vnd.google-apps.folder' and trashed=false",
+      fields: "files(id,name)", pageSize: "100", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    for(const f of (j.files || [])) map[f.id] = f.name;
+  }catch(e){}
+  ordnerNamenCache = {zeit: Date.now(), map};
+  return map;
+}
+/* Wie wertvoll ist eine Datei als Wissensquelle? Wissen vor Geplauder, App-Dateien gar nicht. */
+function dateiWert(f, ordner){
+  const n = textKlein(f.name || "");
+  const mime = String(f.mimeType || "");
+  if(/mila-app-\d/.test(n)) return -50;                     /* die App selbst */
+  if(/\.(zip|ndjson|mp4|mp3|png|jpe?g|gif)$/i.test(n)) return -40;
+  if(/mimeType contains|image\/|video\//.test(mime)) return -40;
+  let p = 0;
+  const eltern = (f.parents || [])[0];
+  const ordnerName = textKlein((ordner && eltern && ordner[eltern]) || "");
+  if(/wissen/.test(ordnerName)) p += 6;                      /* 10_Wissen */
+  if(/task/.test(ordnerName)) p += 2;
+  if(/chat/.test(ordnerName)) p -= 3;                        /* 20_Chats */
+  if(/index|guide|anleitung|referenz|teile|werkstatt|handbuch/.test(n)) p += 4;
+  if(/_mila_/.test(n)) p -= 3;                               /* Gesprächs-Archiv */
+  const groesse = Number(f.size || 0);
+  if(groesse > 3000000) p -= 5;
+  return p;
+}
+/* Alle Dateien eines Ordners – mit Blättern, sonst fehlen bei großen Ordnern die alten. */
+async function driveKinderAlle(id, grenze){
+  const raus = [];
+  let token = null, runden = 0;
+  do{
+    const params = {
+      q: "'" + id + "' in parents and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size),nextPageToken",
+      pageSize: "100", orderBy: "modifiedTime desc",
+      supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+    };
+    if(token) params.pageToken = token;
+    const r = await driveApi("files", params);
+    const j = await r.json();
+    for(const f of (j.files || [])) raus.push(f);
+    token = j.nextPageToken || null;
+    runden++;
+  }while(token && raus.length < (grenze || 600) && runden < 12);
+  return raus;
+}
 /* Sammelt Dateien im Second-Brain-Ordner (zwei Ebenen tief, neueste zuerst). */
 async function driveSammlung(maxDateien, tief){
   const grenze = maxDateien || 120;
@@ -2086,13 +2552,8 @@ async function driveSammlung(maxDateien, tief){
     const jetzt = ordner.splice(0, ordner.length);
     for(const id of jetzt){
       try{
-        const r = await driveApi("files", {
-          q: "'" + id + "' in parents and trashed=false",
-          fields: "files(id,name,mimeType,modifiedTime,parents)", pageSize: "100",
-          orderBy: "modifiedTime desc", supportsAllDrives: "true", includeItemsFromAllDrives: "true"
-        });
-        const j = await r.json();
-        for(const f of (j.files || [])){
+        const dateien = await driveKinderAlle(id, grenze - raus.length);
+        for(const f of dateien){
           if(String(f.mimeType || "").indexOf("application/vnd.google-apps.folder") === 0) ordner.push(f.id);
           else raus.push(f);
           if(raus.length >= grenze) break;
@@ -2106,10 +2567,11 @@ async function driveSammlung(maxDateien, tief){
 
 async function notizenSuchen(begriff, tiefe){
   const worte = woerterAus(begriff);
+  const roh = woerterRoh(begriff);
   if(!worte.length) return "Sag mir bitte ein Stichwort mit mindestens drei Buchstaben – dann suche ich.";
   const tief = String(tiefe || "tief").toLowerCase() !== "flach";
   const funde = [];                 /* {quelle, datum, stellen, punkte} */
-  let gelesen = 0, geprueft = 0;
+  let gelesen = 0, geprueft = 0, gefunden = 0, ausserhalb = 0;
 
   /* 1. Was im Handy gemerkt ist */
   for(const n of notizenListe()){
@@ -2128,41 +2590,2184 @@ async function notizenSuchen(begriff, tiefe){
     return ausFunden(funde, worte, geprueft) + "\n\n(Drive war nicht verbunden – nur die Notizen im Handy.)";
   }
 
-  let dateien = [];
-  try{
-    dateien = await driveSammlung(tief ? 120 : 15, tief);
-  }catch(e){
-    if(!funde.length) return "Ich komme gerade nicht an Drive heran (" + (e && e.message || e) + ").";
+  /* 2a. Drive-Volltextsuche: findet Wörter im Text – das ist der eigentliche Trefferweg.
+     Bei „flach“ wird absichtlich nicht im Text gesucht (schnell, nur Namen). */
+  let kandidaten = [];
+  if(tief){
+    try{
+      kandidaten = await driveVolltext(roh);
+    }catch(e){ /* Volltextsuche darf ausfallen */ }
   }
-  for(const f of dateien){
-    const nameKlein = textKlein(f.name || "");
-    const namePasst = worte.some(w => nameKlein.indexOf(w) !== -1);
-    /* Erst die, die im Namen passen oder Gedächtnis/Archiv sind – dann neueste. */
-    if(!namePasst && gelesen >= (tief ? 24 : 6)) continue;
-    let text = "";
-    try{ text = await driveDateiText(f); gelesen++; }catch(e){ continue; }
-    if(!text) continue;
-    geprueft++;
-    const fund = fundstellen(text, worte, 220);
-    if(fund.stellen.length){
-      funde.push({quelle: f.name || "Datei", datum: f.modifiedTime, stellen: fund.stellen,
-        punkte: fund.passend * 3 + (namePasst ? 4 : 0)});
+  /* 2b. Zusätzlich: Dateien, deren NAME passt (Schnellzugriff auf alte Notizen). */
+  try{
+    for(const w of roh.slice(0, 2)){
+      const r = await driveApi("files", {
+        q: "name contains '" + String(w).replace(/'/g, "") + "' and trashed=false",
+        fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "20",
+        orderBy: "modifiedTime desc", supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+      });
+      const j = await r.json();
+      for(const f of (j.files || [])) if(!kandidaten.some(x => x.id === f.id)) kandidaten.push(f);
+    }
+  }catch(e){}
+  /* 2c. Bei „tief“ IMMER auch den Ordner durchgehen – die Volltextsuche allein reicht nicht,
+     weil sie nur die Wörter findet, die Drive indiziert hat (v9.12). */
+  if(tief){
+    try{
+      const alle = await driveSammlung(300, true);
+      for(const f of alle) if(!kandidaten.some(x => x.id === f.id)) kandidaten.push(f);
+    }catch(e){
+      if(!funde.length) return "Ich komme gerade nicht an Drive heran (" + (e && e.message || e) + ").";
     }
   }
-  if(!funde.length){
-    return "Ich habe " + geprueft + " Notizen und " + gelesen + " Dateien im Second Brain durchgesehen – "
-      + "zu „" + begriff + "“ steht dort nichts. Vielleicht steht es unter einem anderen Wort: "
-      + "nenn mir eines, dann suche ich noch einmal.";
+  /* Sortieren: Wissen zuerst, App-Dateien und Archive nach hinten. */
+  let ordnerMap = {};
+  try{ ordnerMap = await driveOrdnerNamen(); }catch(e){}
+  kandidaten = kandidaten.filter(f => dateiWert(f, ordnerMap) > -20);
+  kandidaten.sort((a, b) => {
+    const wa = dateiWert(a, ordnerMap), wb = dateiWert(b, ordnerMap);
+    if(wb !== wa) return wb - wa;
+    return String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || ""));
+  });
+  gefunden = kandidaten.length;
+
+  /* Lesen: die Volltext-Treffer zuerst – und v9.11 in Bündeln von sechs gleichzeitig,
+     damit die Suche nicht eine halbe Minute dauert. Zeitbudget 15 Sekunden, dann wird
+     mit dem geantwortet, was da ist (und gesagt, dass abgebrochen wurde). */
+  const leseGrenze = tief ? 40 : 10;
+  const startZeit = Date.now();
+  const budget = tief ? 15000 : 6000;
+  const offen = kandidaten.filter(f => Number(f.size || 0) <= 4000000);
+  let abgebrochen = false;
+  for(let i = 0; i < offen.length && gelesen < leseGrenze; i += 6){
+    if(Date.now() - startZeit > budget){ abgebrochen = true; break; }
+    const buendel = offen.slice(i, i + 6);
+    const texte = await Promise.all(buendel.map(f =>
+      driveDateiText(f).then(t => ({f, t})).catch(() => ({f, t: ""}))));
+    for(const {f, t} of texte){
+      gelesen++;
+      if(!t) continue;
+      geprueft++;
+      const nameKlein = textKlein(f.name || "");
+      const namePasst = worte.some(w => nameKlein.indexOf(w) !== -1);
+      const fund = fundstellen(t, worte, 220);
+      if(fund.stellen.length){
+        if(!elternPasst(f)) ausserhalb++;
+        funde.push({quelle: f.name || "Datei", datum: f.modifiedTime, stellen: fund.stellen,
+          punkte: fund.passend * 3 + (namePasst ? 4 : 0)});
+      }
+    }
+    if(funde.length >= 12) break;                /* genug gefunden – nicht weiterlesen */
   }
-  return ausFunden(funde, worte, geprueft);
+  if(!funde.length){
+    return "Ich habe im Handy " + notizenListe().length + " Notizen und in Drive " + gelesen
+      + " Dateien gelesen (" + gefunden + " Treffer der Drive-Suche) – zu „" + begriff
+      + "“ steht dort nichts. Vielleicht steht es unter einem anderen Wort: nenn mir eines, "
+      + "dann suche ich noch einmal; mit „tiefer“ lese ich auch mehr Dateien.";
+  }
+  return ausFunden(funde, worte, geprueft)
+    + (gelesen ? "\n(" + gelesen + " Dateien gelesen, " + funde.length + " Fundstellen"
+        + (ausserhalb ? ", davon " + ausserhalb + " außerhalb deines Second-Brain-Ordners" : "")
+        + (abgebrochen ? " · Zeit war knapp, ich habe früher aufgehört" : "") + ".)" : "");
+}
+/* Grobe Prüfung, ob eine Datei im gemerkten Second-Brain-Ordner liegt (nur für den Hinweis). */
+function elternPasst(f){
+  const p = (f && f.parents) || [];
+  if(!p.length) return true;
+  return p.indexOf(S.driveFolderId) !== -1;
 }
 function ausFunden(funde, worte, geprueft){
   funde.sort((a, b) => b.punkte - a.punkte);
-  const teile = funde.slice(0, 5).map((f, i) =>
-    (i + 1) + ") " + f.quelle + " (" + datumKurz(f.datum) + "):\n   " + f.stellen.slice(0, 2).join("\n   "));
+  const gesehen = new Set();
+  const teile = funde.slice(0, 5).map((f, i) => {
+    const stellen = f.stellen.slice(0, 2).filter(st => {
+      const k = String(st).slice(0, 80);
+      if(gesehen.has(k)) return false;
+      gesehen.add(k); return true;
+    });
+    return (i + 1) + ") " + f.quelle + " (" + datumKurz(f.datum) + "):\n   "
+      + (stellen.length ? stellen.join("\n   ") : f.stellen[0]);
+  });
   return "In deinem Gedächtnis gefunden (Stichworte: " + worte.join(", ") + " · " + geprueft
     + " Quellen durchgesehen):\n" + teile.join("\n")
     + "\nDas ist im Wortlaut aus deinen eigenen Dateien – wenn etwas veraltet ist, sag es mir, dann merke ich es neu.";
+}
+
+/* ---------- Skills: Fähigkeiten liegen als Markdown im Vault, nicht in der App ---------- */
+let skillCache = null;
+/* Die Kopfzeilen eines Skill-Dokuments lesen (description, skill, status …). */
+function skillKopf(text){
+  const t = String(text || "");
+  const m = t.match(/^---\s*\n([\s\S]*?)\n---/);
+  const daten = {};
+  if(m){
+    for(const zeile of m[1].split("\n")){
+      const p = zeile.match(/^\s*([a-zA-Z_]+)\s*:\s*(.*)$/);
+      if(p) daten[p[1].toLowerCase()] = p[2].replace(/^["']|["']$/g, "").trim();
+    }
+  }
+  return daten;
+}
+/* Ordner, in denen Skills liegen – „skills“, „40_Agents/skills“ und Ähnliches. */
+async function skillOrdner(){
+  const raus = [];
+  try{
+    const r = await driveApi("files", {
+      q: "mimeType='application/vnd.google-apps.folder' and name contains 'skill' and trashed=false",
+      fields: "files(id,name)", pageSize: "20", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    for(const f of (j.files || [])) raus.push({id: f.id, name: f.name});
+  }catch(e){}
+  return raus;
+}
+/* Alle Skills auflisten – mit Beschreibung, damit sie weiß, wann welcher passt. */
+async function skillListe(){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden \u2013 ich kann meine Skills nicht nachsehen. "
+      + "Melde dich in den Einstellungen bei Google an, dann liste ich sie sofort auf.";
+  }
+  if(skillCache && Date.now() - skillCache.zeit < 300000) return skillCache.text;
+  const zeilen = [];
+  const gesehen = new Set();
+  const ordner = await skillOrdner();
+  for(const o of ordner){
+    let dateien = [];
+    try{
+      const r = await driveApi("files", {
+        q: "'" + o.id + "' in parents and trashed=false",
+        fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "100",
+        supportsAllDrives: "true"
+      });
+      const j = await r.json();
+      dateien = (j.files || []).filter(f => /\.(md|markdown|txt)$/i.test(f.name || ""));
+    }catch(e){ continue; }
+    /* Die Kopfzeilen aller Skills holen \u2013 in Bündeln, damit es schnell bleibt. */
+    for(let i = 0; i < dateien.length; i += 6){
+      const buendel = dateien.slice(i, i + 6);
+      const texte = await Promise.all(buendel.map(async f => {
+        try{ return await driveDateiText(f); }catch(e){ return ""; }
+      }));
+      buendel.forEach((f, k) => {
+        if(gesehen.has(f.id)) return;
+        gesehen.add(f.id);
+        const kopf = skillKopf(texte[k]);
+        const platzhalter = /[<>]/.test(String(kopf.skill || ""));
+        /* Die Vorlage ist kein Skill – sie darf nie als aufrufbarer Name erscheinen (v11.0). */
+        if(/^_/.test(f.name || "") || platzhalter){
+          zeilen.push("• _Skill-Vorlage.md (Vorlage) \u2013 Muster für neue Skills, nicht aufrufbar");
+          return;
+        }
+        const name = (kopf.skill || f.name.replace(/\.(md|markdown|txt)$/i, "")).replace(/^_+/, "");
+        const besch = kopf.description || (String(texte[k] || "").match(/^#\s+(.+)$/m) || [])[1] || "keine Beschreibung";
+        zeilen.push("• " + name + " \u2013 " + besch.replace(/\s+/g, " ").slice(0, 180)
+          + (kopf.status && kopf.status !== "aktiv" ? " [Status: " + kopf.status + "]" : ""));
+      });
+    }
+  }
+  /* Skills, die irgendwo im Vault liegen und nur „SKILL_“ im Namen tragen. */
+  try{
+    const r = await driveApi("files", {
+      q: "name contains 'SKILL_' and trashed=false", fields: "files(id,name,mimeType,size)",
+      pageSize: "20", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    for(const f of (j.files || [])){
+      if(gesehen.has(f.id) || !/\.md$/i.test(f.name || "") || !/^skill[_-]/i.test(f.name || "")) continue;
+      gesehen.add(f.id);
+      zeilen.push("• " + f.name.replace(/\.md$/i, "") + " \u2013 eigener Skill-Entwurf aus dem Vault (noch ohne Kopfzeile)");
+    }
+  }catch(e){}
+  const text = zeilen.length
+    ? "Diese Skills liegen in deinem Vault (" + zeilen.length + "):\n" + zeilen.join("\n")
+      + "\n\nSag \u201eNutze Skill <Name>\u201c, dann lese ich den Ablauf und arbeite danach."
+    : "In deinem Vault liegen noch keine Skills. Der Ordner \u201eskills\u201c ist da, aber leer \u2013 "
+      + "ich kann mit \u201eLege den Skill <Name> an\u201c einen neuen schreiben.";
+  skillCache = {zeit: Date.now(), text: text};
+  return text;
+}
+/* Einen Skill ganz lesen und als Anleitung übernehmen. */
+async function skillLaden(name){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden \u2013 ich kann den Skill nicht lesen. Bitte melde dich an.";
+  }
+  const such = String(name || "").trim();
+  if(!such) return "Welchen Skill soll ich laden? Frag mich \u201ewelche Skills hast du\u201c, dann sage ich sie dir.";
+  const klein = textKlein(such);
+  const willVorlage = /vorlage/.test(klein);
+  const kandidaten = [];
+  const ordner = await skillOrdner();
+  for(const o of ordner){
+    try{
+      const r = await driveApi("files", {
+        q: "'" + o.id + "' in parents and trashed=false",
+        fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "100", supportsAllDrives: "true"
+      });
+      const j = await r.json();
+      for(const f of (j.files || [])) if(/\.(md|markdown|txt)$/i.test(f.name || "")) kandidaten.push(f);
+    }catch(e){}
+  }
+  try{
+    const r = await driveApi("files", {
+      q: "name contains 'SKILL_' and trashed=false", fields: "files(id,name,mimeType,modifiedTime,size)",
+      pageSize: "20", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    for(const f of (j.files || [])) if(!kandidaten.some(x => x.id === f.id)) kandidaten.push(f);
+  }catch(e){}
+  /* Vorlage und Platzhalter sind keine Skills – außer der Nutzer fragt ausdrücklich danach. */
+  try{
+    const echte = [];
+    for(const f of kandidaten){
+      if(!willVorlage && /^_/.test(f.name || "")) continue;
+      echte.push(f);
+    }
+    if(echte.length) kandidaten.length = 0, kandidaten.push(...echte);
+  }catch(e){}
+  if(!kandidaten.length){
+    return "Ich finde keinen Skill in deinem Vault. Sag \u201ewelche Skills hast du\u201c, dann liste ich auf, was da ist.";
+  }
+  /* Erst nach Namenstreffer, dann nach der Kopfzeile „skill: …“ suchen. */
+  let treffer = kandidaten.find(f => textKlein(f.name || "").indexOf(klein) !== -1);
+  let text = "";
+  if(!treffer){
+    for(const f of kandidaten.slice(0, 12)){
+      let t = "";
+      try{ t = await driveDateiText(f); }catch(e){ continue; }
+      const kopf = skillKopf(t);
+      const wert = String(kopf.skill || "") + " " + String(kopf.title || "");
+      const echt = !/[<>]/.test(String(kopf.skill || ""));
+      if(echt && textKlein(wert).indexOf(klein) !== -1){
+        treffer = f; text = t; break;
+      }
+    }
+  }
+  if(!treffer){
+    return "Einen Skill \u201e" + such + "\u201c finde ich nicht. Vorhanden sind: "
+      + kandidaten.slice(0, 10).map(f => f.name.replace(/\.(md|markdown|txt)$/i, "")).join(", ") + ".";
+  }
+  if(!text){
+    try{ text = await driveDateiText(treffer); }
+    catch(e){ return "Den Skill \u201e" + treffer.name + "\u201c konnte ich nicht lesen (" + (e && e.message || e) + ")."; }
+  }
+  if(!text) return "Der Skill \u201e" + treffer.name + "\u201c ist leer.";
+  const kopf = skillKopf(text);
+  const titel = kopf.skill || treffer.name.replace(/\.(md|markdown|txt)$/i, "");
+  return "Skill \u201e" + titel + "\u201c geladen (" + treffer.name + "). Halte dich jetzt an diesen Ablauf:\n\n"
+    + text.slice(0, 6000)
+    + (text.length > 6000 ? "\n… (gekürzt; der Rest steht in der Datei \u2013 frag danach, wenn du ihn brauchst)" : "")
+    + "\n\nWichtig: Der Skill ergänzt deine Regeln, er hebt sie nicht auf \u2013 nichts erfinden, "
+    + "Quellen nennen, und wenn ein Schritt nicht geht, ehrlich sagen.";
+}
+/* Einen neuen Skill schreiben \u2013 Datei anlegen ist die Installation. */
+async function skillSpeichern(name, beschreibung, ablauf){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden \u2013 ich kann den Skill nicht ablegen. Bitte melde dich an.";
+  }
+  const roh = String(name || "").trim();
+  if(!roh) return "Wie soll der Skill heißen?";
+  const titel = roh.replace(/[^\wäöüÄÖÜß \-]/g, "").trim().slice(0, 60);
+  const kennung = titel.toLowerCase().replace(/\s+/g, "-");
+  const dateiName = kennung + ".md";
+  const inhalt = "---\n"
+    + "title: \"Skill: " + titel + "\"\n"
+    + "tags: [skill]\n"
+    + "description: \"" + String(beschreibung || "").replace(/"/g, "'").slice(0, 180) + "\"\n"
+    + "skill: " + kennung + "\n"
+    + "version: 1\nstatus: aktiv\ncreated: " + new Date().toISOString().slice(0, 10) + "\n"
+    + "---\n\n# Skill: " + titel + "\n\n"
+    + String(ablauf || "").trim() + "\n\n## Regeln & Grenzen\n\n"
+    + "- Nichts erfinden; fehlt eine Angabe, ehrlich sagen.\n"
+    + "- Quellen mit Link nennen, wenn etwas von fremden Seiten kommt.\n";
+  /* Zielordner: der erste echte Skill-Ordner, sonst der Gedächtnis-Ordner. */
+  let ziel = null;
+  const ordner = await skillOrdner();
+  const echt = ordner.find(o => /^skills$/i.test(o.name)) || ordner[0];
+  ziel = echt ? echt.id : (S.driveFolderId || null);
+  if(!ziel) return "Ich finde keinen Skill-Ordner im Second Brain.";
+  try{
+    const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+      method: "POST",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+      body: JSON.stringify({name: dateiName, parents: [ziel], mimeType: "text/markdown"})
+    });
+    if(!r.ok) throw new Error("Anlegen " + r.status);
+    const j = await r.json();
+    await driveUpload("files/" + j.id, inhalt);
+    skillCache = null;
+    sicherungMelden("internet", "Skill angelegt: " + titel);
+    return "Skill \u201e" + titel + "\u201c liegt jetzt als " + dateiName + " im Skill-Ordner deines Vaults. "
+      + "Ab jetzt reicht \u201eNutze Skill " + kennung + "\u201c.";
+  }catch(e){
+    return "Der Skill konnte nicht abgelegt werden (" + (e && e.message || e) + ").";
+  }
+}
+
+/* ---------- Dateien schreiben und ändern (v10.1) ---------- */
+/* Ordner merken: 10_Wissen ist eine Ebene unter dem SecondBrain-Root. */
+let pfadCache = {};        /* "10_Wissen/Unter" → Ordner-ID */
+const PFAD_VERBOTEN = /(^|\/)\.\.?(\/|$)|[<>:"|?*\u0000-\u001f]|^\/|\\/;
+function pfadSauber(pfad){
+  const ganz = String(pfad || "").trim();
+  if(/^[\/\\]/.test(ganz)) return null;          /* absolute Pfade nicht */
+  const roh = ganz.replace(/^\/+|\/+$/g, "");
+  if(!roh) return null;
+  if(PFAD_VERBOTEN.test(roh)) return null;
+  const teile = roh.split("/").map(t => t.trim()).filter(Boolean);
+  if(!teile.length || teile.length > 6) return null;
+  if(teile.some(t => t.length > 90)) return null;
+  return teile;
+}
+/* Einen Ordner unterhalb des Vault-Roots finden – oder anlegen, wenn erlaubt. */
+async function driveUnterordner(name, elternId, anlegen){
+  const schluessel = elternId + "/" + name;
+  if(pfadCache[schluessel]) return pfadCache[schluessel];
+  const rein = String(name).replace(/'/g, "\\'");
+  try{
+    const r = await driveApi("files", {
+      q: "'" + elternId + "' in parents and name='" + rein + "' and mimeType='application/vnd.google-apps.folder' and trashed=false",
+      fields: "files(id,name)", pageSize: "5", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    const f = (j.files || [])[0];
+    if(f && f.id){ pfadCache[schluessel] = f.id; return f.id; }
+  }catch(e){}
+  if(!anlegen) return null;
+  const r2 = await fetch("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+    body: JSON.stringify({name: name, parents: [elternId], mimeType: "application/vnd.google-apps.folder"})
+  });
+  if(!r2.ok) throw new Error("Ordner \u201e" + name + "\u201c ließ sich nicht anlegen (" + r2.status + ")");
+  const j2 = await r2.json();
+  pfadCache[schluessel] = j2.id;
+  return j2.id;
+}
+/* Eine Datei im Vault suchen (Name im Ordner). */
+async function driveDateiImOrdner(name, ordnerId){
+  const rein = String(name).replace(/'/g, "\\'");
+  try{
+    const r = await driveApi("files", {
+      q: "'" + ordnerId + "' in parents and name='" + rein + "' and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "5", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    return (j.files || [])[0] || null;
+  }catch(e){ return null; }
+}
+/* Datei schreiben: neu · anhaengen · ersetzen · tauschen. */
+async function dateiSchreiben(pfad, inhalt, modus, alt, neu){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden – ich kann die Datei nicht schreiben. "
+      + "Melde dich in den Einstellungen bei Google an, dann mache ich es sofort.";
+  }
+  const teile = pfadSauber(pfad);
+  if(!teile) return "Diesen Pfad kann ich nicht nehmen. Nimm etwas wie \u201e10_Wissen/Notizen.md\u201c – relativ zum SecondBrain, ohne … oder Sonderzeichen.";
+  if(!S.driveFolderId) return "Ich kenne den SecondBrain-Ordner nicht. Sag mir, wo er liegt, dann schreibe ich dort.";
+  const dateiName = teile.pop();
+  let ordnerId = S.driveFolderId;
+  try{
+    for(const t of teile) ordnerId = await driveUnterordner(t, ordnerId, true);
+  }catch(e){
+    return "Den Ordner konnte ich nicht anlegen (" + (e && e.message || e) + ").";
+  }
+  if(!ordnerId) return "Den Zielordner finde ich nicht.";
+  const art = String(modus || "neu").toLowerCase();
+  const text = String(inhalt == null ? "" : inhalt);
+  if(!text && art !== "tauschen") return "Es war kein Inhalt dabei – ich habe nichts geschrieben.";
+  const vorhanden = await driveDateiImOrdner(dateiName, ordnerId);
+  let altText = "";
+  if(vorhanden){
+    try{ altText = await driveDateiText(vorhanden); }catch(e){ altText = ""; }
+  }
+  const anzeige = teile.concat([dateiName]).join("/");
+  /* Neu, aber es gibt sie schon: nicht blind überschreiben. */
+  if(vorhanden && (art === "neu" || art === "anlegen")){
+    return "Die Datei \u201e" + anzeige + "\u201c gibt es schon (" + altText.length + " Zeichen). "
+      + "Soll ich etwas anhängen (\u201eanhaengen\u201c), sie ganz ersetzen (\u201eersetzen\u201c) oder eine Stelle tauschen (\u201etauschen\u201c)? "
+      + "Sag es mir, dann mache ich es – ohne dein Okay überschreibe ich nichts.";
+  }
+  let neuText = text;
+  if(art === "anhaengen" || art === "append"){
+    if(!vorhanden) return "Die Datei \u201e" + anzeige + "\u201c gibt es nicht – ich kann nichts anhängen. "
+      + "Soll ich sie neu anlegen?";
+    const trenner = altText && !/\n$/.test(altText) ? "\n" : "";
+    neuText = altText + trenner + text + (/\n$/.test(text) ? "" : "\n");
+  }else if(art === "ersetzen" || art === "ersetze" || art === "overwrite"){
+    if(!vorhanden) return "Die Datei \u201e" + anzeige + "\u201c gibt es nicht. Nimm \u201eneu\u201c, dann lege ich sie an.";
+    neuText = text;
+  }else if(art === "tauschen" || art === "replace"){
+    if(!vorhanden) return "Die Datei \u201e" + anzeige + "\u201c gibt es nicht – es gibt nichts zu tauschen.";
+    const suche = String(alt || "");
+    if(!suche) return "Was soll ich tauschen? Sag mir die alte Stelle.";
+    const wo = altText.indexOf(suche);
+    if(wo === -1) return "Diese Stelle steht nicht in \u201e" + anzeige + "\u201c. Ich habe nichts geändert.";
+    const mehrfach = altText.split(suche).length - 1;
+    neuText = altText.split(suche).join(String(neu == null ? "" : neu));
+  }else if(art !== "neu" && art !== "anlegen"){
+    return "\u201e" + modus + "\u201c kenne ich nicht. Möglich sind: neu, anhaengen, ersetzen, tauschen.";
+  }
+  try{
+    let id = vorhanden && vorhanden.id;
+    if(!id){
+      const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+        method: "POST",
+        headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+        body: JSON.stringify({name: dateiName, parents: [ordnerId], mimeType: "text/markdown"})
+      });
+      if(!r.ok) throw new Error("Anlegen " + r.status);
+      const j = await r.json();
+      id = j.id;
+    }
+    await driveUpload("files/" + id, neuText);
+    sicherungMelden("internet", "Datei geschrieben: " + anzeige);
+    const wie = art === "anhaengen" ? "ergänzt" : art === "tauschen" ? "geändert" : vorhanden ? "ersetzt" : "neu angelegt";
+    return "Datei \u201e" + anzeige + "\u201c " + wie + " (" + neuText.length + " Zeichen). "
+      + "Link: https://drive.google.com/file/d/" + id + "/view";
+  }catch(e){
+    return "Schreiben hat nicht geklappt (" + (e && e.message || e) + ").";
+  }
+}
+
+/* ---------- Code ausführen: rechnen, umformen, eigene Programme prüfen (v10.1) ---------- */
+async function codeAusfuehren(code, sprache){
+  const quelle = String(code || "").trim();
+  if(!quelle) return "Es war kein Code dabei.";
+  const spracheKlein = String(sprache || "js").toLowerCase().replace(/^javascript$/, "js");
+  if(!/^(js|javascript|node)$/.test(spracheKlein)){
+    return "Im Browser läuft nur JavaScript. Für " + sprache + " zeige ich dir den Code, "
+      + "ausführen kann ich ihn hier nicht – sag es, wenn ich ihn in eine Datei schreiben soll.";
+  }
+  const ausgabe = [];
+  const sammle = (...a) => ausgabe.push(a.map(x => {
+    try{ return typeof x === "string" ? x : JSON.stringify(x); }catch(e){ return String(x); }
+  }).join(" "));
+  const stelle = {log: sammle, info: sammle, warn: sammle, error: sammle, table: sammle};
+  let ergebnis = "";
+  try{
+    const lauf = new Function("console", "return (async () => {\n" + quelle + "\n})();");
+    const frist = new Promise((_, no) => setTimeout(() => no(new Error("Zeitlimit 8 Sekunden überschritten")), 8000));
+    const wert = await Promise.race([lauf(stelle), frist]);
+    if(wert !== undefined) ergebnis = typeof wert === "string" ? wert : JSON.stringify(wert, null, 1);
+  }catch(e){
+    return "Der Code lief auf einen Fehler: " + (e && e.message || e)
+      + (ausgabe.length ? "\nAusgabe bis dahin:\n" + ausgabe.join("\n") : "");
+  }
+  const teile = [];
+  if(ausgabe.length) teile.push("Ausgabe:\n" + ausgabe.join("\n"));
+  if(ergebnis) teile.push("Ergebnis:\n" + String(ergebnis).slice(0, 4000));
+  return teile.length ? teile.join("\n\n").slice(0, 6000) : "Der Code ist ohne Fehler durchgelaufen, aber ohne Ausgabe.";
+}
+
+/* ---------- Mehrschritt-Aufträge (v11.0) ---------- */
+/* Eine Aufgabe ist eine Datei in 50_Tasks: Ziel oben, Schritte als Kästchen. So überlebt der
+   Fortschritt auch einen Verbindungsabbruch – beim nächsten Mal liest sie einfach weiter. */
+const TASK_ORDNER = "50_Tasks";
+function aufgabeDatum(){
+  const d = new Date();
+  const zwei = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate());
+}
+function aufgabeKurz(titel){
+  return String(titel || "Aufgabe").toLowerCase()
+    .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50) || "aufgabe";
+}
+/* Schritte aus Text holen: Zeilen, „1." oder „-" am Anfang, oder mit Semikolon getrennt. */
+function schritteLesen(schritte){
+  let teile = [];
+  if(Array.isArray(schritte)) teile = schritte;
+  else teile = String(schritte || "").split(/\n|;/);
+  return teile.map(t => String(t).replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim())
+    .filter(t => t.length > 1).slice(0, 12);
+}
+/* Eine Datei im Vault über ihren Pfad holen. */
+async function dateiHolen(pfad){
+  if(!upDriveBereit()) throw new Error("Drive ist nicht verbunden");
+  const teile = pfadSauber(pfad);
+  if(!teile) throw new Error("Pfad nicht in Ordnung");
+  const dateiName = teile.pop();
+  let ordnerId = S.driveFolderId;
+  for(const t of teile){
+    ordnerId = await driveUnterordner(t, ordnerId, false);
+    if(!ordnerId) throw new Error("Ordner „" + t + "“ gibt es nicht");
+  }
+  const datei = await driveDateiImOrdner(dateiName, ordnerId);
+  if(!datei) throw new Error("Datei „" + dateiName + "“ gibt es nicht");
+  const text = await driveDateiText(datei);
+  return {datei: datei, text: text, anzeige: teile.concat([dateiName]).join("/")};
+}
+/* Aufgabe anlegen: Ziel + Schritte als Kästchen in 50_Tasks/ . */
+async function aufgabeAnlegen(titel, ziel, schritte){
+  const name = String(titel || "").trim();
+  if(!name) return "Wie soll die Aufgabe heißen?";
+  const liste = schritteLesen(schritte);
+  if(!liste.length) return "Für diese Aufgabe brauche ich mindestens einen Schritt.";
+  const pfad = TASK_ORDNER + "/" + aufgabeDatum() + "_" + aufgabeKurz(name) + ".md";
+  const inhalt = "# Aufgabe: " + name + "\n\n"
+    + (ziel ? "**Ziel:** " + String(ziel).trim() + "\n\n" : "")
+    + "Angelegt: " + new Date().toLocaleString("de-DE", {hour12: false}) + "\n\n"
+    + "## Schritte\n\n"
+    + liste.map((s, i) => "- [ ] " + (i + 1) + ". " + s).join("\n") + "\n\n"
+    + "## Verlauf\n\n";
+  const geschrieben = await dateiSchreiben(pfad, inhalt, "neu");
+  /* Nur weiterreden, wenn die Datei wirklich liegt – sonst ihre ehrliche Meldung durchgeben. */
+  if(!/Link:/.test(geschrieben)) return geschrieben;
+  return "Aufgabe angelegt: " + pfad + " – " + liste.length + " Schritte:\n"
+    + liste.map((s, i) => (i + 1) + ". " + s).join("\n")
+    + "\n\nIch arbeite jetzt Schritt 1 ab und trage das Ergebnis in die Datei ein.";
+}
+/* Den nächsten offenen Schritt abhaken und das Ergebnis festhalten. */
+async function aufgabeWeiter(pfad, ergebnis, status){
+  const weg = String(pfad || "").trim();
+  if(!weg) return "Welche Aufgabe? Frag mich „welche Aufgaben sind offen“, dann sage ich es dir.";
+  let datei;
+  try{ datei = await dateiHolen(weg); }
+  catch(e){ return "Die Aufgabe finde ich nicht (" + (e && e.message || e) + ")."; }
+  const zeilen = String(datei.text || "").split("\n");
+  const offen = zeilen.findIndex(z => /^\s*- \[ \]/.test(z));
+  const gesamt = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z)).length;
+  const erledigt = zeilen.filter(z => /^\s*- \[[xX!\-]\]/.test(z)).length;
+  const befund = String(ergebnis || "").trim().replace(/\s+/g, " ").slice(0, 600);
+  const stempel = new Date().toLocaleString("de-DE", {hour12: false});
+  const art = String(status || "").toLowerCase();
+  if(offen === -1){
+    if(befund) zeilen.push("\n- [" + stempel + "] " + befund + "\n");
+    try{
+      await driveUpload("files/" + datei.datei.id, zeilen.join("\n"));
+      return "Diese Aufgabe ist schon vollständig abgehakt (" + erledigt + " von " + gesamt + "). "
+        + (befund ? "Den Nachtrag habe ich eingetragen." : "Sag es, wenn ich einen neuen Schritt aufnehmen soll.");
+    }catch(e){ return "Ich konnte die Datei nicht fortschreiben (" + (e && e.message || e) + ")."; }
+  }
+  const schritt = zeilen[offen].replace(/^\s*- \[ \]/, "").replace(/^\s*\d+[.)]\s*/, "").trim();
+  zeilen[offen] = zeilen[offen].replace("- [ ]", befund
+    ? (art === "problem" || art === "blockiert" ? "- [!]" : "- [x]")
+    : "- [x]");
+  if(befund){
+    zeilen.push("- [" + stempel + "] " + (art === "problem" || art === "blockiert" ? "**Problem:** " : "")
+      + schritt + " → " + befund);
+  }
+  try{ await driveUpload("files/" + datei.datei.id, zeilen.join("\n")); }
+  catch(e){ return "Ich konnte den Fortschritt nicht speichern (" + (e && e.message || e) + ")."; }
+  const rest = zeilen.filter(z => /^\s*- \[ \]/.test(z));
+  const naechster = rest.length
+    ? rest[0].replace(/^\s*- \[ \]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim() : "";
+  sicherungMelden("internet", "Aufgabe weiter: " + datei.anzeige);
+  return "Schritt abgehakt: „" + schritt + "“ (" + (erledigt + 1) + " von " + gesamt + ", " + datei.anzeige + ")."
+    + (naechster
+      ? "\nNächster Schritt: " + naechster + "\nSag „weiter“, oder ich mache gleich damit weiter."
+      : "\nDas war der letzte Schritt – die Aufgabe ist fertig.");
+}
+/* Welche Aufgaben sind offen – und wo steht jede? */
+async function aufgabeListe(){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden – ich kann die Aufgaben nicht nachsehen.";
+  }
+  let ordnerId = S.driveFolderId;
+  try{
+    ordnerId = await driveUnterordner(TASK_ORDNER, S.driveFolderId, false);
+  }catch(e){}
+  if(!ordnerId) return "Es gibt noch keinen Ordner „" + TASK_ORDNER + "“ – also auch keine Aufgaben.";
+  let dateien = [];
+  try{
+    const r = await driveApi("files", {
+      q: "'" + ordnerId + "' in parents and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "40",
+      supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    dateien = (j.files || []).filter(f => /\.(md|markdown|txt)$/i.test(f.name || ""));
+  }catch(e){
+    return "Die Aufgaben konnte ich nicht abrufen (" + (e && e.message || e) + ").";
+  }
+  if(!dateien.length) return "Im Ordner " + TASK_ORDNER + " liegt noch keine Aufgabe.";
+  const zeilen = [];
+  for(const f of dateien.slice(0, 12)){
+    let text = "";
+    try{ text = await driveDateiText(f); }catch(e){ continue; }
+    const offen = String(text).split("\n").filter(z => /^\s*- \[ \]/.test(z));
+    const alle = String(text).split("\n").filter(z => /^\s*- \[[ xX!\-]\]/.test(z)).length;
+    const echte = (String(text).match(/^#\s+Aufgabe:\s*(.+)$/m) || [])[1] || "";
+    const titel = echte || f.name.replace(/\.md$/i, "");
+    const naechste = offen.length
+      ? offen[0].replace(/^\s*- \[ \]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim().slice(0, 120) : "";
+    const art = echte ? "" : " (eigene Liste, keine Aufgabe von mir)";
+    if(!offen.length){
+      zeilen.push("• " + titel + art + " – fertig (" + alle + " Schritte)");
+    }else{
+      zeilen.push("• " + titel + art + " – " + (alle - offen.length) + "/" + alle + " erledigt · als Nächstes: "
+        + naechste + " · Datei: " + TASK_ORDNER + "/" + f.name);
+    }
+  }
+  return zeilen.length ? "Deine Aufgaben:\n" + zeilen.join("\n") : "Ich konnte keine Aufgabe lesen.";
+}
+
+/* ---------- Zeichnungen: SVG selbst schreiben (v12.2) ---------- */
+/* Bildmodelle können keine lesbaren Beschriftungen. Für Schaltpläne, Tabellen, Diagramme und
+   technische Zeichnungen schreibt sie deshalb selbst SVG – Text darin ist korrekt, weil sie ihn setzt. */
+function svgSauber(roh){
+  let s = String(roh || "").trim();
+  const i = s.indexOf("<svg");
+  if(i === -1) return null;
+  s = s.slice(i);
+  /* Nichts Ausführbares ins Dokument lassen. */
+  s = s.replace(/<script[\s\S]*?<\/script>/gi, "")
+       .replace(/\son[a-z]+\s*=\s*"[^"]*"/gi, "")
+       .replace(/\son[a-z]+\s*=\s*'[^']*'/gi, "")
+       .replace(/javascript:/gi, "");
+  if(s.indexOf("</svg>") === -1) s += "</svg>";
+  if(!/\sxmlns=/.test(s.slice(0, 300))) s = s.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+  if(s.length > 200000) return null;
+  return s;
+}
+async function svgZuDataUrl(svg){
+  const bytes = new TextEncoder().encode(svg);
+  return "data:image/svg+xml;base64," + b64encode(bytes);
+}
+/* Breite und Höhe aus dem SVG lesen (width/height oder viewBox). */
+function svgMasse(svg){
+  const s = String(svg || "").slice(0, 400);
+  let b = 0, h = 0;
+  const w = s.match(/\swidth\s*=\s*"([\d.]+)/i), hh = s.match(/\sheight\s*=\s*"([\d.]+)/i);
+  if(w) b = Math.round(parseFloat(w[1]));
+  if(hh) h = Math.round(parseFloat(hh[1]));
+  if((!b || !h) && /viewBox\s*=\s*"([^"]+)"/i.test(s)){
+    const t = s.match(/viewBox\s*=\s*"([^"]+)"/i)[1].trim().split(/[\s,]+/).map(Number);
+    if(t.length === 4 && t[2] > 0 && t[3] > 0){ if(!b) b = Math.round(t[2]); if(!h) h = Math.round(t[3]); }
+  }
+  return {b: b, h: h};
+}
+
+/* SVG → PNG, damit es als Bilddatei im Vault liegt. */
+async function svgZuPng(svg, breite, hoehe){
+  return await new Promise((ok, no) => {
+    try{
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const c = document.createElement("canvas");
+          c.width = breite || 900; c.height = hoehe || 900;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          c.toBlob(b => b ? ok(b) : no(new Error("Umwandlung ging nicht")), "image/png");
+        }catch(e){ no(e); }
+      };
+      img.onerror = () => no(new Error("Die Zeichnung ließ sich nicht als Bild laden"));
+      img.src = "data:image/svg+xml;base64," + b64encode(new TextEncoder().encode(svg));
+    }catch(e){ no(e); }
+  });
+}
+async function bildZeichnen(svg, breite, hoehe, speichern, auftragText){
+  const sauber = svgSauber(svg);
+  if(!sauber){
+    return "Die Zeichnung kam nicht an – ich brauche ein SVG mit <svg …> und </svg>. "
+      + "Nimm dir für Diagramme ein viewBox=\"0 0 800 600\" und setze Text mit <text>.";
+  }
+  /* Hat das SVG eigene Maße? Dann nicht in ein Quadrat zwängen – das verzerrt Tabellen. */
+  const mass = svgMasse(sauber);
+  const b = Math.max(200, Math.min(1600, parseInt(breite, 10) || mass.b || 900));
+  const h = Math.max(200, Math.min(1600, parseInt(hoehe, 10) || mass.h || 900));
+  let dataUrl = "";
+  try{ dataUrl = await svgZuDataUrl(sauber); }
+  catch(e){ return "Die Zeichnung ließ sich nicht vorbereiten (" + (e && e.message || e) + ")."; }
+  bildInDenChat(dataUrl, "Zeichnung");
+  const willSpeichern = !(speichern === false || /^(nein|no|false|0)$/i.test(String(speichern == null ? "" : speichern)));
+  let ort = "Sie ist jetzt im Chat zu sehen.";
+  if(willSpeichern && upDriveBereit() && typeof anhangHochladen === "function"){
+    try{
+      const png = await svgZuPng(sauber, b, h);
+      const datei = new File([png], "mila-zeichnung_" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".png",
+        {type: "image/png"});
+      const meta = await anhangHochladen(datei, true);
+      if(meta && meta.id) ort = "Sie liegt auch im Vault unter " + WORKSPACE + "/" + meta.name
+        + " (Link: https://drive.google.com/file/d/" + meta.id + "/view).";
+      else if(meta && meta.fehler) ort = "Im Chat ist sie zu sehen; ablegen ging nicht (" + meta.fehler + ").";
+    }catch(e){ ort = "Im Chat ist sie zu sehen (ablegen ging nicht: " + (e && e.message || e) + ")."; }
+  }
+  /* v13.1: sie sieht ihre eigene Zeichnung an – dafür wird das SVG einmal als PNG gerendert. */
+  let pruefung = "";
+  if((typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key)){
+    try{
+      const png = await svgZuPng(sauber, b, h);
+      if(png && png.size) pruefung = await selbstPruefen(await blobZuBild(png), auftragText || "technische Zeichnung", "Zeichnung");
+    }catch(e){ pruefung = ""; }
+  }
+  const selbst = pruefung
+    ? "\nSelbstprüfung – ich habe mir die Zeichnung selbst angesehen: " + pruefung
+    : "\nPrüfen konnte ich sie diesmal nicht selbst – sich auf die Beschriftungen verlassen heißt: "
+      + "du schaust bitte einmal drüber.";
+  return "Zeichnung fertig (" + b + "×" + h + ", als SVG gezeichnet – Text darin ist lesbar, anders als bei "
+    + "Bildmodellen). " + ort + selbst;
+}
+
+/* ---------- Gestaltung: Tabellen, Hausstil-Bausteine (v12.3) ---------- */
+/* Der Grund, warum ihre erste Tabelle rechts abgeschnitten war: die Spaltenbreiten waren geraten.
+   Hier rechnet die App die Breiten aus – dann kann nichts mehr über den Rand laufen. */
+const STIL = {
+  schrift: "Inter, Segoe UI, Helvetica, Arial, sans-serif",
+  titel: "#0f172a", text: "#111827", leise: "#64748b",
+  linie: "#cbd5e1", kopf: "#1e293b", kopfText: "#ffffff",
+  zebra: "#f1f5f9", akzent: "#6d4fe0", grund: "#ffffff"
+};
+function textBreite(t, groesse){
+  /* Grobe, aber verlässliche Schätzung – lieber etwas Luft als abgeschnittener Text. */
+  const s = String(t == null ? "" : t);
+  let w = 0;
+  for(const c of s){
+    if(c === " ") w += 0.28;
+    else if(/[ilI.,:;'|!]/.test(c)) w += 0.28;
+    else if(/[mwMWÄÖÜ]/.test(c)) w += 0.92;
+    else if(/[A-ZÄÖÜ]/.test(c)) w += 0.66;
+    else if(/[0-9]/.test(c)) w += 0.56;
+    else w += 0.52;
+  }
+  return w * Number(groesse || 16);
+}
+function escXml(t){
+  return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function kuerze(t, max){
+  const s = String(t == null ? "" : t).trim();
+  return s.length > max ? s.slice(0, Math.max(0, max - 1)).trimEnd() + "…" : s;
+}
+function datumDe(){
+  const d = new Date();
+  return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0")
+    + "." + d.getFullYear();
+}
+/* Tabelle als SVG: Titel, Kopfzeile, Zebra-Streifen, Fußnote, Fußblock mit Datum. */
+function tabelleSvg(titel, spalten, zeilen, fussnote, quelle){
+  const sp = (Array.isArray(spalten) ? spalten : String(spalten || "").split(";"))
+    .map(s => String(s).trim()).filter(Boolean);
+  if(!sp.length) sp.push("Wert");
+  const zs = (Array.isArray(zeilen) ? zeilen : String(zeilen || "").split("\n"))
+    .map(z => Array.isArray(z) ? z.map(c => String(c == null ? "" : c).trim())
+      : String(z).split(";").map(c => c.trim()))
+    .filter(z => z.some(c => c !== ""));
+  const FS = 17, KFS = 17, RAND = 40, ZEILE = 44, KOPF = 50;
+  /* Breiten je Spalte aus dem längsten Inhalt, rechtsbündig bei Zahlen. */
+  const breiten = sp.map((titelSp, i) => {
+    let w = textBreite(kuerze(titelSp, 40), KFS) + 34;
+    for(const z of zs) w = Math.max(w, textBreite(kuerze(z[i], 60), FS) + 34);
+    return Math.max(150, Math.ceil(w));
+  });
+  const summe = breiten.reduce((a, b) => a + b, 0);
+  const B = Math.max(760, Math.min(1400, summe + RAND * 2));
+  /* Zu breit? Dann alle Spalten gleichmäßig schrumpfen. */
+  let skala = 1;
+  if(summe > B - RAND * 2) skala = (B - RAND * 2) / summe;
+  const bw = breiten.map(w => Math.floor(w * skala));
+  const tabBreite = bw.reduce((a, b) => a + b, 0);
+  const x0 = RAND;
+  const titelH = titel ? 74 : 20;
+  const tabTop = RAND + titelH;
+  const tabHoehe = KOPF + zs.length * ZEILE;
+  const fussH = fussnote ? 70 : 34;
+  const H = tabTop + tabHoehe + fussH + RAND;
+  const zahl = t => /^[\s\d.,:/\-–+%()]+$/.test(String(t || ""));
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + B + ' ' + H + '" width="' + B + '" height="' + H + '">'
+    + '<rect width="' + B + '" height="' + H + '" fill="' + STIL.grund + '"/>';
+  if(titel){
+    svg += '<text x="' + x0 + '" y="' + (RAND + 30) + '" font-family="' + STIL.schrift
+      + '" font-size="30" font-weight="700" fill="' + STIL.titel + '">' + escXml(kuerze(titel, 70)) + '</text>'
+      + '<line x1="' + x0 + '" y1="' + (RAND + 48) + '" x2="' + (x0 + tabBreite) + '" y2="' + (RAND + 48)
+      + '" stroke="' + STIL.akzent + '" stroke-width="3"/>';
+  }
+  /* Kopfzeile */
+  svg += '<rect x="' + x0 + '" y="' + tabTop + '" width="' + tabBreite + '" height="' + KOPF
+    + '" fill="' + STIL.kopf + '"/>';
+  let cx = x0;
+  sp.forEach((t, i) => {
+    const rechts = i > 0 && zs.length && zs.every(z => zahl(z[i]));
+    const tx = rechts ? cx + bw[i] - 16 : cx + 16;
+    svg += '<text x="' + tx + '" y="' + (tabTop + 33) + '" font-family="' + STIL.schrift
+      + '" font-size="' + KFS + '" font-weight="600" fill="' + STIL.kopfText + '"'
+      + (rechts ? ' text-anchor="end"' : '') + '>' + escXml(kuerze(t, 40)) + '</text>';
+    cx += bw[i];
+  });
+  /* Zeilen */
+  zs.forEach((z, r) => {
+    const y = tabTop + KOPF + r * ZEILE;
+    if(r % 2 === 1) svg += '<rect x="' + x0 + '" y="' + y + '" width="' + tabBreite + '" height="' + ZEILE
+      + '" fill="' + STIL.zebra + '"/>';
+    let x = x0;
+    sp.forEach((_, i) => {
+      const wert = z[i] == null ? "" : z[i];
+      const rechts = zahl(wert) && i > 0;
+      const tx = rechts ? x + bw[i] - 16 : x + 16;
+      if(wert !== ""){
+        svg += '<text x="' + tx + '" y="' + (y + 29) + '" font-family="' + STIL.schrift + '" font-size="' + FS
+          + '" fill="' + (i === 0 ? STIL.text : STIL.titel) + '"' + (rechts ? ' text-anchor="end"' : '') + '>'
+          + escXml(kuerze(wert, 60)) + '</text>';
+      }
+      x += bw[i];
+    });
+    svg += '<line x1="' + x0 + '" y1="' + (y + ZEILE) + '" x2="' + (x0 + tabBreite) + '" y2="' + (y + ZEILE)
+      + '" stroke="' + STIL.linie + '" stroke-width="1"/>';
+  });
+  /* Fußnote + Fußblock */
+  const fy = tabTop + tabHoehe + 34;
+  if(fussnote){
+    svg += '<text x="' + x0 + '" y="' + fy + '" font-family="' + STIL.schrift + '" font-size="15" fill="'
+      + STIL.leise + '">* ' + escXml(kuerze(fussnote, 110)) + '</text>';
+  }
+  const unten = H - 18;
+  svg += '<text x="' + x0 + '" y="' + unten + '" font-family="' + STIL.schrift + '" font-size="13" fill="'
+    + STIL.leise + '">' + escXml((quelle ? "Quelle: " + quelle + " · " : "") + "Mila · "
+    + datumDe()) + '</text>';
+  svg += '</svg>';
+  return svg;
+}
+async function tabelleZeichnen(titel, spalten, zeilen, fussnote, quelle, speichern){
+  const svg = tabelleSvg(titel, spalten, zeilen, fussnote, quelle);
+  const ergebnis = await bildZeichnen(svg, 0, 0, speichern, "Tabelle: " + String(titel || "") 
+    + " mit den Spalten " + (Array.isArray(spalten) ? spalten.join(", ") : String(spalten || "")));
+  return String(ergebnis).replace("Zeichnung fertig", "Tabelle fertig");
+}
+
+/* ---------- 3D: einfache Körper im Raum (v12.3) ---------- */
+/* Ohne Bibliothek: Kästen und Zylinder, isometrisch oder aus drei Ansichten gezeichnet.
+   Reicht für Anordnungen (Gabelholm, Klemmschrauben, Abstandshalter) – und ist gestochen scharf. */
+function drehMatrix(az, el){
+  const ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+  /* z zuerst um die Hochachse, dann kippen */
+  return (x, y, z) => {
+    const x1 = x * ca - z * sa;
+    const z1 = x * sa + z * ca;
+    const y1 = y * ce - z1 * se;
+    const z2 = y * se + z1 * ce;
+    return {x: x1, y: y1, z: z2};
+  };
+}
+function koerperFlächen(teil){
+  const f = [], x = Number(teil.x) || 0, y = Number(teil.y) || 0, z = Number(teil.z) || 0;
+  const art = String(teil.form || teil.art || "box").toLowerCase();
+  const farbe = teil.farbe || teil.color || "#8899aa";
+  if(/zyl|cylinder|rohr/.test(art)){
+    const r = Math.max(0.5, Number(teil.radius) || 5);
+    const l = Math.max(1, Number(teil.laenge || teil.length) || 20);
+    const achse = String(teil.achse || "y").toLowerCase();
+    const seg = 24;
+    const ring = (t) => {
+      const out = [];
+      for(let i = 0; i < seg; i++){
+        const a = (i / seg) * Math.PI * 2, u = Math.cos(a) * r, v = Math.sin(a) * r;
+        if(achse === "x") out.push({x: x + t, y: y + u, z: z + v});
+        else if(achse === "z") out.push({x: x + u, y: y + v, z: z + t});
+        else out.push({x: x + u, y: y + t, z: z + v});
+      }
+      return out;
+    };
+    const a1 = ring(-l / 2), a2 = ring(l / 2);
+    const grp = "rund" + (f.length + Math.random());
+    for(let i = 0; i < seg; i++){
+      const j = (i + 1) % seg;
+      f.push({p: [a1[i], a1[j], a2[j], a2[i]], farbe: farbe, rund: true, grp: grp, nr: i});
+    }
+    f.push({p: a1, farbe: farbe, kappe: true});
+    f.push({p: a2, farbe: farbe, kappe: true});
+  }else{
+    const b = Math.max(0.5, Number(teil.breite || teil.width) || 20);
+    const h = Math.max(0.5, Number(teil.hoehe || teil.height) || 20);
+    const t = Math.max(0.5, Number(teil.tiefe || teil.depth) || 20);
+    const e = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]
+      .map(([sx, sy, sz]) => ({x: x + sx * b / 2, y: y + sy * h / 2, z: z + sz * t / 2}));
+    const seiten = [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[4,5,1,0],[3,2,6,7]];
+    for(const s of seiten) f.push({p: s.map(i => e[i]), farbe: farbe});
+  }
+  return f;
+}
+function schattiere(farbe, helligkeit){
+  const m = String(farbe).match(/^#?([0-9a-f]{6})$/i);
+  if(!m) return farbe;
+  const n = parseInt(m[1], 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  const k = Math.max(0.35, Math.min(1.25, helligkeit));
+  r = Math.min(255, Math.round(r * k)); g = Math.min(255, Math.round(g * k)); b = Math.min(255, Math.round(b * k));
+  return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+function modellSvg(teile, blick){
+  const liste = Array.isArray(teile) ? teile : [];
+  if(!liste.length) return null;
+  const b = String(blick || "iso").toLowerCase();
+  const wink = /vorn|front/.test(b) ? [0, 0] : /seite|side/.test(b) ? [Math.PI / 2, 0]
+    : /oben|top/.test(b) ? [0, -Math.PI / 2] : [Math.PI / 5.2, Math.PI / 7];
+  const dreh = drehMatrix(wink[0], wink[1]);
+  let flaechen = [];
+  for(const teil of liste){
+    for(const f of koerperFlächen(teil)){
+      f.p = f.p.map(p => dreh(p.x, p.y, p.z));
+      flaechen.push(f);
+    }
+  }
+  /* Tiefe: Mittelpunkt aller Punkte; hinten zuerst zeichnen. */
+  /* Runde Körper: benachbarte Normalen mitteilen, damit keine Streifen entstehen. */
+  const ringe = {};
+  for(const f of flaechen){
+    if(f.rund && f.grp) (ringe[f.grp] = ringe[f.grp] || []).push(f);
+  }
+  for(const k in ringe){
+    const r = ringe[k].sort((a, b) => a.nr - b.nr), n = r.length;
+    const je = r.map(f => {
+      const a = f.p[0], bb = f.p[1], c = f.p[2];
+      const ux = bb.x - a.x, uy = bb.y - a.y, uz = bb.z - a.z;
+      const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      return [nx / l, ny / l, nz / l];
+    });
+    r.forEach((f, i) => {
+      const v = je[i], o = je[(i - 1 + n) % n], q = je[(i + 1) % n];
+      f.norm = [v[0] + 0.6 * (o[0] + q[0]) / 2, v[1] + 0.6 * (o[1] + q[1]) / 2, v[2] + 0.6 * (o[2] + q[2]) / 2];
+      const l = Math.hypot(...f.norm) || 1;
+      f.norm = f.norm.map(t => t / l);
+    });
+  }
+  for(const f of flaechen){
+    f.tiefe = f.p.reduce((s, p) => s + p.z, 0) / f.p.length;
+    const a = f.p[0], bb = f.p[1], c = f.p[2] || f.p[1];
+    const ux = bb.x - a.x, uy = bb.y - a.y, uz = bb.z - a.z;
+    const vx = c.x - a.x, vy = c.y - a.y, vz = c.z - a.z;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if(f.norm){ nx = f.norm[0]; ny = f.norm[1]; nz = f.norm[2]; }
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    /* Licht von schräg oben links vorn */
+    const licht = Math.max(0, (-0.4 * nx) + (0.75 * ny) + (-0.5 * nz));
+    f.hell = 0.62 + 0.42 * licht;
+  }
+  flaechen.sort((p, q) => p.tiefe - q.tiefe);
+  /* Auf die Zeichenfläche bringen */
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for(const f of flaechen) for(const p of f.p){
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  const RAND = 48, B = 900;
+  const breiteInhalt = Math.max(1, maxX - minX), hoeheInhalt = Math.max(1, maxY - minY);
+  const skala = Math.min((B - RAND * 2) / breiteInhalt, 620 / hoeheInhalt);
+  const H = Math.max(420, Math.round(hoeheInhalt * skala + RAND * 2 + 40));
+  const mx = RAND + ((B - RAND * 2) - breiteInhalt * skala) / 2;
+  const my = RAND + ((H - RAND * 2 - 40) - hoeheInhalt * skala) / 2;
+  /* y nach unten, deshalb minus; außerdem Bildmitte */
+  const px = p => mx + (p.x - minX) * skala;
+  const py = p => my + (maxY - p.y) * skala;
+  let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + B + ' ' + H + '" width="' + B
+    + '" height="' + H + '"><rect width="' + B + '" height="' + H + '" fill="' + STIL.grund + '"/>';
+  for(const f of flaechen){
+    const punkte = f.p.map(p => px(p).toFixed(1) + "," + py(p).toFixed(1)).join(" ");
+    const fuell = schattiere(f.farbe, f.hell);
+    const kante = f.rund ? fuell : schattiere(f.farbe, 0.45);
+    svg += '<polygon points="' + punkte + '" fill="' + fuell + '" stroke="' + kante
+      + '" stroke-width="' + (f.rund ? 0.6 : 1) + '" stroke-linejoin="round"/>';
+  }
+  const namen = liste.map(t => t.name || t.bezeichnung).filter(Boolean);
+  svg += '<text x="' + RAND + '" y="' + (H - 20) + '" font-family="' + STIL.schrift + '" font-size="14" fill="'
+    + STIL.leise + '">' + escXml(kuerze("3D-Ansicht (" + b + ")" + (namen.length ? ": " + namen.join(", ") : ""), 120))
+    + " · Mila</text>";
+  svg += "</svg>";
+  return svg;
+}
+async function modellZeichnen(teile, blick, speichern){
+  let liste = teile;
+  if(typeof liste === "string"){
+    try{ liste = JSON.parse(liste); }
+    catch(e){ return "Die Bauteile kamen nicht als JSON an – ich brauche eine Liste wie "
+      + '[{"name":"Holm","form":"zylinder","radius":6,"laenge":60,"achse":"y","farbe":"#8b95a5"}].'; }
+  }
+  if(!Array.isArray(liste) || !liste.length) return "Es waren keine Bauteile dabei.";
+  if(liste.length > 40) liste = liste.slice(0, 40);
+  const svg = modellSvg(liste, blick);
+  if(!svg) return "Aus diesen Bauteilen kann ich nichts zeichnen.";
+  const ergebnis = await bildZeichnen(svg, 0, 0, speichern, "3D-Ansicht mit " + liste.length
+    + " Bauteilen (" + liste.map(x => x.name || x.form || "?").slice(0, 8).join(", ") + ")");
+  return String(ergebnis).replace("Zeichnung fertig", "3D-Ansicht fertig");
+}
+
+/* ---------- Technische Zeichnung mit Maßen (v12.4) ---------- */
+/* Kein Fremdprogramm: Linien, Maßketten, Pfeile und Schriftfeld werden selbst gesetzt.
+   Blatt = A4 hochkant (210 × 297 mm) bei 3 px/mm; der Maßstab wird deshalb wirklich
+   gerechnet (1:1, 1:2, 2:1 …) und stimmt mit dem überein, was auf dem Blatt steht. */
+const TZ = {
+  schrift: "Inter, Segoe UI, Helvetica, Arial, sans-serif",
+  koerper: "#111827", duenn: "#94a3b8", mass: "#1d4ed8", mitte: "#b45309",
+  text: "#0f172a", leise: "#64748b", grund: "#ffffff", akzent: "#6d4fe0",
+  fuellung: "#dbe4f0", B: 630, H: 891, proMm: 3
+};
+function pfeilspitze(x, y, winkel, groesse, farbe){
+  const g = Number(groesse) || 8, a = Number(winkel) || 0;
+  const p = (dx, dy) => ((x + dx * Math.cos(a) - dy * Math.sin(a)).toFixed(1) + ","
+    + (y + dx * Math.sin(a) + dy * Math.cos(a)).toFixed(1));
+  return '<polygon points="' + p(0, 0) + " " + p(-g, -g * 0.3) + " " + p(-g, g * 0.3)
+    + '" fill="' + farbe + '"/>';
+}
+/* Waagerechte Maßlinie; vonKante = Kante, von der die Hilfslinien ausgehen. */
+function massH(x1, x2, y, text, vonKante, farbe){
+  farbe = farbe || TZ.mass;
+  const l = Math.min(x1, x2), r = Math.max(x1, x2);
+  let s = "";
+  if(vonKante != null){
+    const bis = y + (y > vonKante ? 6 : -6);
+    s += '<line x1="' + l + '" y1="' + vonKante + '" x2="' + l + '" y2="' + bis + '" stroke="' + TZ.duenn + '" stroke-width="0.8"/>'
+      + '<line x1="' + r + '" y1="' + vonKante + '" x2="' + r + '" y2="' + bis + '" stroke="' + TZ.duenn + '" stroke-width="0.8"/>';
+  }
+  s += '<line x1="' + l + '" y1="' + y + '" x2="' + r + '" y2="' + y + '" stroke="' + farbe + '" stroke-width="1"/>'
+    + pfeilspitze(l, y, 0, 8, farbe) + pfeilspitze(r, y, Math.PI, 8, farbe);
+  if(text){
+    const mx = (l + r) / 2, tw = textBreite(text, 12) + 8;
+    s += '<rect x="' + (mx - tw / 2) + '" y="' + (y - 15) + '" width="' + tw + '" height="14" fill="' + TZ.grund + '"/>'
+      + '<text x="' + mx + '" y="' + (y - 4) + '" text-anchor="middle" font-family="' + TZ.schrift
+      + '" font-size="12" fill="' + TZ.text + '">' + escXml(text) + '</text>';
+  }
+  return s;
+}
+/* Senkrechte Maßlinie; Text gedreht links davon. */
+function massV(y1, y2, x, text, vonKante, farbe){
+  farbe = farbe || TZ.mass;
+  const o = Math.min(y1, y2), u = Math.max(y1, y2);
+  let s = "";
+  if(vonKante != null){
+    const bis = x + (x > vonKante ? 6 : -6);
+    s += '<line x1="' + vonKante + '" y1="' + o + '" x2="' + bis + '" y2="' + o + '" stroke="' + TZ.duenn + '" stroke-width="0.8"/>'
+      + '<line x1="' + vonKante + '" y1="' + u + '" x2="' + bis + '" y2="' + u + '" stroke="' + TZ.duenn + '" stroke-width="0.8"/>';
+  }
+  s += '<line x1="' + x + '" y1="' + o + '" x2="' + x + '" y2="' + u + '" stroke="' + farbe + '" stroke-width="1"/>'
+    + pfeilspitze(x, o, -Math.PI / 2, 8, farbe) + pfeilspitze(x, u, Math.PI / 2, 8, farbe);
+  if(text){
+    const my = (o + u) / 2;
+    s += '<text x="' + (x - 6) + '" y="' + my + '" text-anchor="middle" font-family="' + TZ.schrift
+      + '" font-size="12" fill="' + TZ.text + '" transform="rotate(-90 ' + (x - 6) + " " + my + ')">'
+      + escXml(text) + '</text>';
+  }
+  return s;
+}
+function mittellinie(x1, y1, x2, y2, farbe){
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="'
+    + (farbe || TZ.mitte) + '" stroke-width="0.9" stroke-dasharray="16 5 3 5"/>';
+}
+function kreuzmarke(x, y, r){ return mittellinie(x - r, y, x + r, y) + mittellinie(x, y - r, x, y + r); }
+function zahlDe(n){
+  const v = Number(n);
+  if(!isFinite(v)) return "";
+  return (Math.round(v * 100) / 100).toString().replace(".", ",");
+}
+/* Maßstab wählen: die größte übliche Stufe, bei der das Teil noch aufs Blatt passt.
+   Rückgabe = Pixel pro Millimeter; daraus wird der Text „1:n“ bzw. „n:1“ gerechnet. */
+function massstabWaehlen(rohProMm){
+  /* rohProMm = wie viele Pixel ein Millimeter höchstens haben darf.
+     Gesucht ist die größte übliche Stufe: 10:1 … 1:1 … 1:10. */
+  const stufen = [10, 5, 4, 2.5, 2, 1.5, 1, 0.75, 0.5, 0.4, 0.25, 0.2, 0.1, 0.05, 0.02, 0.01];
+  for(const s of stufen){
+    const versuch = s * 0.96;                  /* etwas Luft zum Blattrand */
+    if(rohProMm / TZ.proMm >= versuch) return {skala: s, px: TZ.proMm * s};
+  }
+  return {skala: 0.01, px: TZ.proMm * 0.01};
+}
+function massstabText(skala){
+  const f = v => zahlDe(v);
+  return skala >= 1 ? f(skala) + ":1" : "1:" + f(1 / skala);
+}
+/* Schriftfeld unten rechts – wie auf einer echten Zeichnung. */
+function schriftfeld(felder){
+  const w = 250, zh = 17, h = zh * felder.length + 8;
+  const x = TZ.B - 40 - w, y = TZ.H - 30 - h;
+  let s = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + TZ.grund
+    + '" stroke="' + TZ.koerper + '" stroke-width="1.1"/>';
+  felder.forEach((f, i) => {
+    const fy = y + 5 + i * zh;
+    if(i) s += '<line x1="' + x + '" y1="' + fy + '" x2="' + (x + w) + '" y2="' + fy + '" stroke="'
+      + TZ.duenn + '" stroke-width="0.6"/>';
+    s += '<text x="' + (x + 6) + '" y="' + (fy + 11) + '" font-family="' + TZ.schrift + '" font-size="8" fill="'
+      + TZ.leise + '">' + escXml(f[0]) + '</text>'
+      + '<text x="' + (x + 62) + '" y="' + (fy + 11) + '" font-family="' + TZ.schrift + '" font-size="10" fill="'
+      + TZ.text + '">' + escXml(kuerze(f[1], 30)) + '</text>';
+  });
+  return s;
+}
+function blattKopf(titel){
+  return '<rect width="' + TZ.B + '" height="' + TZ.H + '" fill="' + TZ.grund + '"/>'
+    + '<rect x="20" y="20" width="' + (TZ.B - 40) + '" height="' + (TZ.H - 40) + '" fill="none" stroke="'
+    + TZ.koerper + '" stroke-width="1.2"/>'
+    + '<text x="40" y="56" font-family="' + TZ.schrift + '" font-size="19" font-weight="700" fill="'
+    + TZ.text + '">' + escXml(kuerze(titel || "Zeichnung", 52)) + '</text>'
+    + '<line x1="40" y1="68" x2="' + (TZ.B - 40) + '" y2="68" stroke="' + TZ.akzent + '" stroke-width="2"/>';
+}
+function blattFuss(text){
+  /* Nur so weit schreiben, wie links neben dem Schriftfeld Platz ist. */
+  const platz = TZ.B - 40 - 250 - 40 - 14;
+  let t = String(text || "");
+  while(t.length > 8 && textBreite(t, 9.5) > platz) t = t.slice(0, -2);
+  return '<text x="40" y="' + (TZ.H - 32) + '" font-family="' + TZ.schrift + '" font-size="9.5" fill="'
+    + TZ.leise + '">' + escXml(t) + '</text>';
+}
+
+/* --- Welle: Abschnitte aus Durchmesser × Länge, Seitenansicht mit Maßketten --- */
+function welleSvg(titel, abschnitte, werkstoff){
+  const segs = (Array.isArray(abschnitte) ? abschnitte : String(abschnitte || "").split(/[\n;]+/))
+    .map(a => {
+      if(a && typeof a === "object") return {d: Number(a.durchmesser || a.d || a.D) || 0, l: Number(a.laenge || a.l || a.L) || 0};
+      const m = String(a).match(/([\d.,]+)\s*[x×*]\s*([\d.,]+)/);
+      if(!m) return null;
+      const z = t => Number(String(t).replace(",", "."));
+      return {d: z(m[1]), l: z(m[2])};
+    }).filter(a => a && a.d > 0 && a.l > 0);
+  if(!segs.length) return null;
+  const Lmm = segs.reduce((s, a) => s + a.l, 0);
+  const Dmm = Math.max(...segs.map(a => a.d));
+  /* Zeichenfeld: links 70 (Höhenmaß), rechts 60, oben 100, unten 150 (Kette + Schriftfeld) */
+  const feldB = TZ.B - 70 - 100, feldH = TZ.H - 100 - 240;
+  const ms = massstabWaehlen(Math.min(feldB / Lmm, feldH / Dmm));
+  const px = ms.px;
+  const x0 = 60 + (feldB - Lmm * px) / 2 + 10;
+  const yc = 100 + feldH / 2;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + TZ.B + " " + TZ.H + '" width="' + TZ.B
+    + '" height="' + TZ.H + '">' + blattKopf(titel || "Welle");
+  /* Körper: oben entlang, an jeder Stufe senkrecht, unten zurück */
+  const kanten = [], obenP = [], untenP = [];
+  let x = x0;
+  kanten.push(x);
+  for(const a of segs){
+    const w = a.l * px, hh = (a.d * px) / 2;
+    obenP.push({x1: x, x2: x + w, y: yc - hh});
+    untenP.push({x1: x, x2: x + w, y: yc + hh});
+    x += w; kanten.push(x);
+  }
+  /* Umriss: oben von links nach rechts, an jeder Stufe senkrecht, rechts herunter,
+     unten zurück, an jeder Stufe wieder hoch. */
+  const pts = [[x0, obenP[0].y]];
+  obenP.forEach((o, i) => {
+    pts.push([o.x2, o.y]);
+    if(i < obenP.length - 1) pts.push([o.x2, obenP[i + 1].y]);
+  });
+  pts.push([x, untenP[untenP.length - 1].y]);
+  for(let i = untenP.length - 1; i >= 0; i--){
+    pts.push([untenP[i].x1, untenP[i].y]);
+    if(i > 0) pts.push([untenP[i].x1, untenP[i - 1].y]);
+  }
+  const pfad = "M " + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L ") + " Z";
+  s += '<path d="' + pfad + '" fill="' + TZ.fuellung + '" stroke="' + TZ.koerper + '" stroke-width="1.8"/>';
+  s += mittellinie(x0 - 24, yc, x + 24, yc);
+  /* Durchmesser: Maßlinie quer durch den Abschnitt, Beschriftung darüber */
+  segs.forEach((a, i) => {
+    const o = obenP[i], u = untenP[i], mx = (o.x1 + o.x2) / 2, hh = (a.d * px) / 2;
+    s += massV(yc - hh, yc + hh, mx, "");
+    s += '<text x="' + mx + '" y="' + (yc - hh - 7) + '" text-anchor="middle" font-family="' + TZ.schrift
+      + '" font-size="11" fill="' + TZ.text + '">⌀' + zahlDe(a.d) + '</text>';
+  });
+  /* Längenkette unter dem Körper */
+  const untenMax = Math.max(...untenP.map(u => u.y));
+  const yMass = untenMax + 40;
+  segs.forEach((a, i) => {
+    s += massH(untenP[i].x1, untenP[i].x2, yMass, zahlDe(a.l), untenMax);
+  });
+  s += massH(x0, x, yMass + 36, zahlDe(Lmm) + " gesamt");
+  /* Durchmesser-Hinweis und Schriftfeld */
+  const felder = [["Teil", titel || "Welle"], ["Ausführung", segs.length + " Abschnitte"],
+    ["Werkstoff", werkstoff || "—"], ["Maßstab", massstabText(ms.skala)],
+    ["Datum", datumDe()], ["Gezeichnet", "Mila"]];
+  s += schriftfeld(felder);
+  s += blattFuss("Maße in mm · Seite · " + massstabText(ms.skala) + " · Mila, nicht geprüft");
+  return s + "</svg>";
+}
+
+/* --- Platte: Rechteck mit Bohrungen, Vorderansicht, Maße und Mittellinien --- */
+function platteSvg(titel, breite, hoehe, dicke, bohrungen, werkstoff){
+  const bw = Number(breite) || 0, bh = Number(hoehe) || 0;
+  if(!(bw > 0 && bh > 0)) return null;
+  const loecher = (Array.isArray(bohrungen) ? bohrungen : String(bohrungen || "").split(/[\n|]+/))
+    .map(b => {
+      if(b && typeof b === "object") return {x: Number(b.x) || 0, y: Number(b.y) || 0, d: Number(b.d || b.durchmesser) || 0};
+      const m = String(b).match(/([\d.,]+)\s*[x×*/,; ]+\s*([\d.,]+)\s*[x×*/,; ]+\s*([\d.,]+)/);
+      if(!m) return null;
+      const z = t => Number(String(t).replace(",", "."));
+      return {x: z(m[1]), y: z(m[2]), d: z(m[3])};
+    }).filter(b => b && b.d > 0);
+  const feldB = TZ.B - 170, feldH = TZ.H - 100 - 280;
+  const ms = massstabWaehlen(Math.min(feldB / bw, feldH / bh));
+  const px = ms.px;
+  const w = bw * px, h = bh * px;
+  const x0 = 60 + (feldB - w) / 2 + 45, y0 = 100 + (feldH - h) / 2;
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + TZ.B + " " + TZ.H + '" width="' + TZ.B
+    + '" height="' + TZ.H + '">' + blattKopf(titel || "Platte")
+    + '<rect x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + h + '" fill="' + TZ.fuellung
+    + '" stroke="' + TZ.koerper + '" stroke-width="1.8"/>';
+  /* Bohrungen: von der linken unteren Ecke gemessen → Bild-y ist gespiegelt */
+  const px_ = bx => x0 + bx * px, py_ = by => y0 + h - by * px;
+  for(const b of loecher){
+    const cx = px_(b.x), cy = py_(b.y), rr = (b.d * px) / 2;
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="#ffffff" stroke="' + TZ.koerper + '" stroke-width="1.4"/>';
+    s += kreuzmarke(cx, cy, rr + 8);
+  }
+  /* Außenmaße */
+  s += massH(x0, x0 + w, y0 + h + 40, zahlDe(bw), y0 + h);
+  s += massV(y0, y0 + h, x0 - 42, zahlDe(bh), x0);
+  if(dicke){
+    s += '<text x="' + (x0 + w + 16) + '" y="' + (y0 + 14) + '" font-family="' + TZ.schrift
+      + '" font-size="11.5" fill="' + TZ.text + '">Dicke ' + escXml(zahlDe(dicke)) + ' mm</text>';
+  }
+  /* Lochbild: Abstand erstes–letztes Loch */
+  if(loecher.length >= 2){
+    const xs = [...new Set(loecher.map(b => b.x))].sort((a, b2) => a - b2);
+    const ys = [...new Set(loecher.map(b => b.y))].sort((a, b2) => a - b2);
+    if(xs.length >= 2) s += massH(px_(xs[0]), px_(xs[xs.length - 1]), y0 + h + 84,
+      zahlDe(xs[xs.length - 1] - xs[0]) + " (Lochbild)", y0 + h);
+    if(ys.length >= 2) s += massV(py_(ys[ys.length - 1]), py_(ys[0]), x0 - 92,
+      zahlDe(ys[ys.length - 1] - ys[0]));
+  }
+  if(loecher.length){
+    const ds = [...new Set(loecher.map(b => zahlDe(b.d)))];
+    s += '<text x="40" y="' + (y0 + h + 116) + '" font-family="' + TZ.schrift + '" font-size="11.5" fill="'
+      + TZ.text + '">' + loecher.length + "× Bohrung ⌀" + ds.join(" / ⌀")
+      + " mm, von der linken unteren Ecke gemessen</text>";
+  }
+  s += schriftfeld([["Teil", titel || "Platte"], ["Maße", zahlDe(bw) + " × " + zahlDe(bh) + (dicke ? " × " + zahlDe(dicke) : "")],
+    ["Werkstoff", werkstoff || "—"], ["Maßstab", massstabText(ms.skala)],
+    ["Datum", datumDe()], ["Gezeichnet", "Mila"]]);
+  s += blattFuss("Maße in mm · vorn · " + massstabText(ms.skala) + " · Mila, nicht geprüft");
+  return s + "</svg>";
+}
+
+async function technischZeichnen(art, titel, abschnitte, breite, hoehe, dicke, bohrungen, werkstoff, speichern){
+  const a = String(art || "welle").toLowerCase();
+  let svg = null;
+  if(/platte|blech|flansch|rechteck/.test(a)){
+    svg = platteSvg(titel, breite, hoehe, dicke, bohrungen, werkstoff);
+    if(!svg) return "Für eine Platte brauche ich Breite und Höhe in Millimetern (z. B. 120 und 80), "
+      + "Bohrungen als „x; y; Durchmesser“ – z. B. „20; 20; 9“, von links unten gemessen.";
+  }else{
+    svg = welleSvg(titel, abschnitte, werkstoff);
+    if(!svg) return "Für eine Welle brauche ich Abschnitte wie „20x40; 30x60; 20x40“ – "
+      + "Durchmesser × Länge in Millimetern.";
+  }
+  const erg = await bildZeichnen(svg, 0, 0, speichern, "Technische Zeichnung „" + String(titel || art || "")
+    + "\u201c mit Maßangaben und Schriftfeld");
+  return String(erg).replace("Zeichnung fertig", "Technische Zeichnung fertig");
+}
+
+/* ---------- PDF erzeugen (v12.4) ---------- */
+/* Sie schreibt das PDF selbst: A4, Helvetica, Überschriften, Fließtext, Tabellen, Seitenzahlen,
+   optional eine ihrer Zeichnungen als Bild auf der ersten Seite. Kein Fremdprogramm, kein Konto. */
+const PDF = {w: 595.28, h: 841.89, rand: 56, oben: 62, unten: 64, koerper: 10.5, zeile: 15};
+/* Zeichen, die in Windows-1252 nicht direkt liegen. */
+const PDF_SONDER = {"€": 0x80, "‚": 0x82, "ƒ": 0x83, "„": 0x84, "…": 0x85, "†": 0x86,
+  "‡": 0x87, "ˆ": 0x88, "‰": 0x89, "Š": 0x8A, "‹": 0x8B, "Œ": 0x8C, "Ž": 0x8E,
+  "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97,
+  "˜": 0x98, "™": 0x99, "š": 0x9A, "›": 0x9B, "œ": 0x9C, "ž": 0x9E, "Ÿ": 0x9F,
+  "⌀": 0xD8, "≤": null, "≥": null};
+/* Text → Zeichenkette, deren Zeichen alle 0…255 sind (Windows-1252). */
+function pdfCp(t){
+  let s = String(t == null ? "" : t);
+  s = s.replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/≈/g, "~").replace(/[⌀🔧]/g, "Ø");
+  let out = "";
+  for(const c of s){
+    const code = c.codePointAt(0);
+    if(code < 256){ out += c; continue; }
+    if(PDF_SONDER[c] != null){ out += String.fromCharCode(PDF_SONDER[c]); continue; }
+    out += "?";
+  }
+  return out;
+}
+function pdfEsc(t){
+  return pdfCp(t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+}
+function pdfBreite(t, groesse){ return textBreite(String(t == null ? "" : t), groesse); }
+function pdfUmbruch(text, breite, groesse){
+  const woerter = String(text == null ? "" : text).split(/\s+/).filter(Boolean);
+  const zeilen = [];
+  let zeile = "";
+  for(const w of woerter){
+    const versuch = zeile ? zeile + " " + w : w;
+    if(pdfBreite(versuch, groesse) <= breite || !zeile) zeile = versuch;
+    else { zeilen.push(zeile); zeile = w; }
+  }
+  if(zeile) zeilen.push(zeile);
+  return zeilen.length ? zeilen : [""];
+}
+/* Inhalt in Abschnitte zerlegen: # Titel, ## Untertitel, - Punkt, | Tabelle, "" Abstand. */
+function pdfBloecke(inhalt){
+  const zeilen = (Array.isArray(inhalt) ? inhalt : String(inhalt == null ? "" : inhalt).split("\n"));
+  const bloecke = [];
+  let tabelle = null;
+  const schliesse = () => { if(tabelle && tabelle.zeilen.length){ bloecke.push(tabelle); tabelle = null; } };
+  for(const roh of zeilen){
+    const z = String(roh == null ? "" : roh);
+    const tr = z.trim();
+    if(tr.startsWith("|") && tr.split("|").length >= 3){
+      const zellen = tr.replace(/^\|/, "").replace(/\|$/, "").split("|").map(x => x.trim());
+      if(/^[-|: ]+$/.test(tr.replace(/\|/g, ""))) continue;          /* Trennzeile |---|---| */
+      if(!tabelle) tabelle = {art: "tabelle", kopf: zellen, zeilen: []};
+      else tabelle.zeilen.push(zellen);
+      continue;
+    }
+    schliesse();
+    if(!tr){ bloecke.push({art: "abstand"}); continue; }
+    if(tr === "---" || tr === "***"){ bloecke.push({art: "seitenumbruch"}); continue; }
+    if(/^#\s+/.test(tr))       bloecke.push({art: "h1", text: tr.replace(/^#\s+/, "")});
+    else if(/^##\s+/.test(tr))  bloecke.push({art: "h2", text: tr.replace(/^##\s+/, "")});
+    else if(/^###\s+/.test(tr)) bloecke.push({art: "h3", text: tr.replace(/^###\s+/, "")});
+    else if(/^([-–•*])\s+/.test(tr)) bloecke.push({art: "li", text: tr.replace(/^([-–•*])\s+/, "")});
+    else if(/^\d+[.)]\s+/.test(tr)) bloecke.push({art: "li", text: tr});
+    else bloecke.push({art: "p", text: tr});
+  }
+  schliesse();
+  return bloecke;
+}
+/* Baut die PDF-Bytes. Rückgabe: {bytes: Uint8Array, seiten: n} */
+function pdfBauen(titel, bloecke, bild){
+  const seiten = [];
+  let ops = null, y = 0, seiteNr = 0;
+  const inhaltB = PDF.w - PDF.rand * 2;
+  const obenY = PDF.h - PDF.oben, untenY = PDF.unten + 34;
+  function neueSeite(){
+    ops = [];
+    seiten.push(ops);
+    seiteNr++;
+    y = obenY;
+    if(seiteNr === 1 && titel){
+      ops.push(text(1, PDF.rand, y, 20, "F2", titel));
+      ops.push(linie(PDF.rand, y - 9, PDF.w - PDF.rand, y - 9, 1.6, "0.42 0.31 0.88"));
+      y -= 34;
+    }
+  }
+  const text = (f, x, yy, groesse, font, t) =>
+    "BT /" + font + " " + groesse + " Tf 1 0 0 1 " + fmt(x) + " " + fmt(yy) + " Tm (" + pdfEsc(t) + ") Tj ET";
+  const linie = (x1, y1, x2, y2, staerke, farbe) =>
+    (farbe || "0 0 0") + " RG " + staerke + " w " + fmt(x1) + " " + fmt(y1) + " m " + fmt(x2) + " " + fmt(y2) + " l S";
+  const flaeche = (x, yy, w, h, grau) => grau + " g " + fmt(x) + " " + fmt(yy) + " " + fmt(w) + " " + fmt(h) + " re f";
+  const fmt = n => (Math.round(Number(n) * 100) / 100).toString();
+
+  const platzDa = hoehe => y - hoehe >= untenY;
+  const neueSeiteWenn = hoehe => { if(!platzDa(hoehe)) neueSeite(); };
+
+  neueSeite();
+  for(const b of bloecke){
+    if(b.art === "seitenumbruch"){ neueSeite(); continue; }
+    if(b.art === "abstand"){ y -= 6; if(y < untenY) neueSeite(); continue; }
+    if(b.art === "h1" || b.art === "h2" || b.art === "h3"){
+      const gr = b.art === "h1" ? 16 : b.art === "h2" ? 13 : 11.5;
+      const zeilen = pdfUmbruch(b.text, inhaltB, gr);
+      neueSeiteWenn((b.art === "h1" ? 22 : 16) + zeilen.length * (gr + 4));
+      y -= b.art === "h1" ? 10 : 6;
+      for(const z of zeilen){
+        ops.push(text(1, PDF.rand, y, gr, "F2", z));
+        y -= gr + 4;
+      }
+      if(b.art === "h1"){ ops.push(linie(PDF.rand, y + 6, PDF.w - PDF.rand, y + 6, 0.8, "0.78 0.82 0.88")); y -= 4; }
+      y -= 2;
+      continue;
+    }
+    if(b.art === "li" || b.art === "p"){
+      const eingerueckt = b.art === "li";
+      const links = PDF.rand + (eingerueckt ? 14 : 0);
+      const breite = inhaltB - (eingerueckt ? 14 : 0);
+      const zeilen = pdfUmbruch(b.text, breite, PDF.koerper);
+      neueSeiteWenn(zeilen.length * PDF.zeile + 4);
+      zeilen.forEach((z, i) => {
+        if(eingerueckt && i === 0) ops.push(text(1, PDF.rand + 3, y, PDF.koerper, "F1", "•"));
+        ops.push(text(1, links, y, PDF.koerper, "F1", z));
+        y -= PDF.zeile;
+      });
+      y -= 3;
+      continue;
+    }
+    if(b.art === "tabelle"){
+      const spalten = b.kopf.length;
+      const alleZeilen = [b.kopf, ...b.zeilen];
+      /* Breiten aus dem Inhalt, dann gleichmäßig auf die Blattbreite bringen */
+      const roh = [];
+      for(let i = 0; i < spalten; i++){
+        let w = pdfBreite(b.kopf[i], 10) + 14;
+        for(const z of b.zeilen) w = Math.max(w, pdfBreite(z[i] || "", 10) + 14);
+        roh.push(Math.max(46, w));
+      }
+      const summe = roh.reduce((a, b2) => a + b2, 0);
+      const f = Math.min(2.2, inhaltB / summe);   /* schmal bleibt lesbar, breit füllt das Blatt */
+      const bw = roh.map(w => w * f);
+      const tabB = bw.reduce((a, b2) => a + b2, 0);
+      const zh = 17;
+      let kopf = true;
+      for(const z of alleZeilen){
+        neueSeiteWenn(zh * 2 + 10);
+        if(kopf){
+          ops.push(flaeche(PDF.rand, y - zh + 5, tabB, zh, "0.13 0.15 0.20"));
+        }else if((alleZeilen.indexOf(z) % 2) === 0){
+          ops.push(flaeche(PDF.rand, y - zh + 5, tabB, zh, "0.95 0.96 0.98"));
+        }
+        let x = PDF.rand;
+        for(let i = 0; i < spalten; i++){
+          const wert = String(z[i] == null ? "" : z[i]);
+          let t2 = wert;
+          while(t2.length > 1 && pdfBreite(t2, 10) > bw[i] - 12) t2 = t2.slice(0, -2);
+          if(t2 !== wert && t2.length > 1) t2 = t2.slice(0, -1) + "…";
+          ops.push("0 0 0 rg");
+          const istKopf = kopf;
+          if(istKopf) ops.push("1 1 1 rg");
+          ops.push("BT /" + (istKopf || i === 0 ? "F2" : "F1") + " 10 Tf 1 0 0 1 "
+            + fmt(x + 6) + " " + fmt(y - 6) + " Tm (" + pdfEsc(t2) + ") Tj ET");
+          ops.push("0 0 0 rg");
+          x += bw[i];
+        }
+        ops.push(linie(PDF.rand, y - zh + 5, PDF.rand + tabB, y - zh + 5, 0.5, "0.80 0.84 0.89"));
+        y -= zh;
+        kopf = false;
+      }
+      ops.push(linie(PDF.rand, y + 5, PDF.rand + tabB, y + 5, 0.5, "0.80 0.84 0.89"));
+      y -= 12;
+      continue;
+    }
+  }
+  /* Zeichnung als Bild – auf einer eigenen Seite, damit nichts gedrängt wird. */
+  if(bild && bild.bytes && bild.bytes.length){
+    neueSeite();
+    const platzB = inhaltB, platzH = obenY - untenY - 26;
+    const sk = Math.min(platzB / bild.w, platzH / bild.h);
+    const bw2 = bild.w * sk, bh2 = bild.h * sk;
+    const bx = PDF.rand + (platzB - bw2) / 2;
+    ops.push("q " + fmt(bw2) + " 0 0 " + fmt(bh2) + " " + fmt(bx) + " " + fmt(obenY - bh2) + " cm /Im1 Do Q");
+    ops.push(text(1, PDF.rand, untenY - 6, 8.5, "F1", "Zeichnung: " + (bild.name || "Mila")));
+  }
+
+  /* Fußzeile auf jeder Seite */
+  seiten.forEach((o, i) => {
+    o.push(linie(PDF.rand, PDF.unten + 20, PDF.w - PDF.rand, PDF.unten + 20, 0.5, "0.80 0.84 0.89"));
+    o.push(text(1, PDF.rand, PDF.unten + 8, 8, "F1", "Mila · " + (titel || "Dokument")));
+    o.push(text(1, PDF.w - PDF.rand - 52, PDF.unten + 8, 8, "F1", "Seite " + (i + 1) + " / " + seiten.length));
+  });
+
+  /* ---- Datei zusammensetzen ---- */
+  const objekte = [];
+  const setze = (nr, inhalt) => { objekte[nr] = inhalt; };
+  const kinder = seiten.map((_, i) => (5 + i * 2) + " 0 R").join(" ");
+  let naechste = 5 + seiten.length * 2;
+  const bildNr = (bild && bild.bytes && bild.bytes.length) ? naechste++ : 0;
+  setze(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  setze(2, "<< /Type /Pages /Kids [" + kinder + "] /Count " + seiten.length + " >>");
+  setze(3, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  setze(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const res = "<< /Font << /F1 3 0 R /F2 4 0 R >>"
+    + (bildNr ? " /XObject << /Im1 " + bildNr + " 0 R >>" : "") + " >>";
+  seiten.forEach((o, i) => {
+    const nr = 5 + i * 2;
+    setze(nr, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PDF.w + " " + PDF.h + "] /Resources "
+      + res + " /Contents " + (nr + 1) + " 0 R >>");
+    const strom = o.join("\n");
+    setze(nr + 1, "<< /Length " + strom.length + " >>\nstream\n" + strom + "\nendstream");
+  });
+  /* Das JPEG besteht aus Bytes – deshalb als Stückliste, nicht als Text zusammensetzen. */
+  if(bildNr) setze(bildNr, ["<< /Type /XObject /Subtype /Image /Width " + bild.w + " /Height " + bild.h
+    + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + bild.bytes.length
+    + " >>\nstream\n", bild.bytes, "\nendstream"]);
+  setze(naechste, "<< /Title (" + pdfEsc(titel || "Dokument") + ") /Producer (Mila) "
+    + "/Creator (Mila – selbst gesetztes PDF) >>");
+
+  const kopf = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n";
+  const teil = [kopf];
+  let pos = kopf.length;
+  const orte = [];
+  const maxNr = naechste;
+  const stueckLaenge = st => typeof st === "string" ? st.length : st.length;
+  for(let nr = 1; nr <= maxNr; nr++){
+    const o = objekte[nr];
+    if(o == null) continue;
+    orte[nr] = pos;
+    const stuecke = [nr + " 0 obj\n"].concat(Array.isArray(o) ? o : [o], ["\nendobj\n"]);
+    for(const st of stuecke){ teil.push(st); pos += stueckLaenge(st); }
+  }
+  const xref = pos;
+  let xr = "xref\n0 " + (maxNr + 1) + "\n0000000000 65535 f \n";
+  for(let nr = 1; nr <= maxNr; nr++){
+    const p = orte[nr];
+    xr += (p == null ? "0000000000 65535 f " : String(p).padStart(10, "0") + " 00000 n ") + "\n";
+  }
+  xr += "trailer\n<< /Size " + (maxNr + 1) + " /Root 1 0 R /Info " + maxNr + " 0 R >>\nstartxref\n"
+    + xref + "\n%%EOF\n";
+  teil.push(xr);
+  return {bytes: pdfZuBytes(teil), seiten: seiten.length};
+}
+function pdfZuBytes(teile){
+  let lang = 0;
+  const liste = teile.map(t => {
+    if(typeof t === "string"){
+      const u = new Uint8Array(t.length);
+      for(let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i) & 255;
+      lang += u.length;
+      return u;
+    }
+    lang += t.length;
+    return t;
+  });
+  const out = new Uint8Array(lang);
+  let o = 0;
+  for(const u of liste){ out.set(u, o); o += u.length; }
+  return out;
+}
+function b64ZuBytes(b64){
+  const s = String(b64 || "").replace(/\s/g, "");
+  if(typeof atob === "function"){
+    const bin = atob(s), u = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    return u;
+  }
+  return new Uint8Array(Buffer.from(s, "base64"));
+}
+/* SVG → JPEG-Bytes (für die Zeichnung im PDF). */
+async function svgZuJpeg(svg, breite){
+  const sauber = svgSauber(svg);
+  if(!sauber) return null;
+  const mass = svgMasse(sauber);
+  const b = Math.min(1400, Math.max(400, Number(breite) || 1000));
+  const h = Math.round(b * ((mass.h || 900) / (mass.b || 900)));
+  return await new Promise((ok) => {
+    try{
+      const img = new Image();
+      img.onload = () => {
+        try{
+          const c = document.createElement("canvas");
+          c.width = b; c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, b, h);
+          ctx.drawImage(img, 0, 0, b, h);
+          const url = c.toDataURL("image/jpeg", 0.92);
+          ok({bytes: b64ZuBytes(url.split(",")[1]), w: b, h: h});
+        }catch(e){ ok(null); }
+      };
+      img.onerror = () => ok(null);
+      img.src = "data:image/svg+xml;base64," + b64encode(new TextEncoder().encode(sauber));
+    }catch(e){ ok(null); }
+  });
+}
+/* Datei im Chat sichtbar machen: als Knopf zum Herunterladen. */
+function dateiInDenChat(blob, name, beschreibung){
+  try{
+    const d = document.createElement("div");
+    d.className = "bubble her";
+    const w = document.createElement("div"); w.className = "who"; w.textContent = "Mila";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.textContent = "⤓ " + (beschreibung || name);
+    a.style.cssText = "display:inline-block;padding:9px 14px;border-radius:10px;background:#6d4fe0;"
+      + "color:#fff;text-decoration:none;font-weight:600";
+    d.appendChild(w); d.appendChild(a);
+    logEl.appendChild(d);
+    try{ if(typeof ansicht !== "undefined" && ansicht !== "text" && typeof zeigeAnsicht === "function") zeigeAnsicht("text", true); }catch(e){}
+    try{ logEl.scrollTop = logEl.scrollHeight; }catch(e){}
+    return a;
+  }catch(e){ return null; }
+}
+async function pdfErzeugen(titel, inhalt, dateiname, zeichnung, speichern){
+  const bloecke = pdfBloecke(inhalt);
+  if(!bloecke.some(b => b.art !== "abstand")) return "Es war kein Inhalt dabei – gib mir Text, "
+    + "Überschriften mit „# “, Punkte mit „- “ oder Tabellenzeilen mit „| a | b |“.";
+  let bild = null;
+  if(zeichnung){
+    bild = await svgZuJpeg(zeichnung, 1200);
+    if(bild) bild.name = titel || "Zeichnung";
+  }
+  const roh = String(dateiname || "").trim();
+  const name = (roh ? roh.replace(/[\\/:*?"<>|]+/g, "-") : "mila-" + (titel || "dokument")
+    .toLowerCase().replace(/[äöüß]/g, s => ({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})[s])
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)) + ".pdf";
+  let ergebnis;
+  try{ ergebnis = pdfBauen(titel || "Dokument", bloecke, bild); }
+  catch(e){ return "Das PDF ließ sich nicht setzen (" + (e && e.message || e) + ")."; }
+  const blob = new Blob([ergebnis.bytes], {type: "application/pdf"});
+  dateiInDenChat(blob, name, name + " (" + ergebnis.seiten + " Seite" + (ergebnis.seiten > 1 ? "n" : "") + ")");
+  let ort = "Der Knopf zum Herunterladen steht im Chat.";
+  const willSpeichern = !(speichern === false || /^(nein|no|false|0)$/i.test(String(speichern == null ? "" : speichern)));
+  if(willSpeichern && typeof upDriveBereit === "function" && upDriveBereit() && typeof anhangHochladen === "function"){
+    try{
+      const meta = await anhangHochladen(new File([ergebnis.bytes], name, {type: "application/pdf"}), true);
+      if(meta && meta.id) ort = "Es liegt auch im Vault unter " + WORKSPACE + "/" + meta.name
+        + " (Link: https://drive.google.com/file/d/" + meta.id + "/view).";
+      else if(meta && meta.fehler) ort = "Im Chat ist es da; ablegen ging nicht (" + meta.fehler + ").";
+    }catch(e){ ort = "Im Chat ist es da (ablegen ging nicht: " + (e && e.message || e) + ")."; }
+  }
+  /* v13.1: sie liest ihr eigenes PDF gegen (Google nimmt PDFs direkt als Datei). */
+  let pruefung = "";
+  if((typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key) && ergebnis.bytes.length < 8 * 1024 * 1024){
+    try{
+      const b64 = b64encode(ergebnis.bytes);
+      pruefung = await selbstPruefen({mime: "application/pdf", b64: b64,
+        dataUrl: "data:application/pdf;base64," + b64},
+        "PDF „" + (titel || name) + "\u201c mit " + ergebnis.seiten + " Seite(n)",
+        "PDF");
+    }catch(e){ pruefung = ""; }
+  }
+  const selbst = pruefung
+    ? "\nSelbstprüfung – ich habe mein eigenes PDF durchgelesen: " + pruefung
+    : "\nGeprüft habe ich es diesmal nicht selbst – sag mir, wenn etwas verschoben ist.";
+  return "PDF fertig: " + name + ", " + ergebnis.seiten + " Seite" + (ergebnis.seiten > 1 ? "n" : "")
+    + ", " + Math.round(ergebnis.bytes.length / 1024) + " KB, echtes PDF (Text darin ist markierbar). "
+    + ort + selbst;
+}
+
+/* ---------- Anhänge: Dateien und Bilder in den Chat (v12.1) ---------- */
+/* Der Nutzer hängt eine Datei an: sie wird in den Vault-Ordner „Workspace" gelegt
+   (wie ein Arbeitsordner) und ist danach über anhang_liste / anhang_ansehen für sie da.
+   Bilder, PDFs und Videos deutet Gemini (derselbe Key, den die App schon nutzt);
+   Text liest sie direkt. */
+const WORKSPACE = "Workspace";
+const ANHANG_MAX = 12 * 1024 * 1024;
+function groesseKurz(n){
+  const b = Number(n) || 0;
+  if(b > 1048576) return (b / 1048576).toFixed(1).replace(".", ",") + " MB";
+  if(b > 1024) return Math.round(b / 1024) + " KB";
+  return b + " B";
+}
+function anhangArt(mime, name){
+  const m = String(mime || ""), n = String(name || "");
+  if(/^image\//.test(m)) return "Bild";
+  if(/^video\//.test(m)) return "Video";
+  if(/^audio\//.test(m)) return "Ton";
+  if(/pdf/.test(m) || /\.pdf$/i.test(n)) return "PDF";
+  if(/^text\/|json|csv|markdown|\.(md|txt|csv|json|log)$/i.test(m + " " + n)) return "Text";
+  return "Datei";
+}
+function anhangMerken(meta){
+  try{
+    if(!Array.isArray(S.anhaenge)) S.anhaenge = [];
+    S.anhaenge.unshift(meta);
+    S.anhaenge = S.anhaenge.slice(0, 12);
+    save();
+  }catch(e){}
+}
+/* Datei hochladen: Metadaten anlegen, dann die Bytes schicken. */
+async function anhangHochladen(datei, still){
+  const name0 = String((datei && datei.name) || "datei").slice(0, 120);
+  const mime = String((datei && datei.type) || "") || "application/octet-stream";
+  const groesse = Number((datei && datei.size) || 0);
+  if(groesse > ANHANG_MAX){
+    return {fehler: "Die Datei ist zu groß (" + groesseKurz(groesse) + "). Bis "
+      + groesseKurz(ANHANG_MAX) + " geht es, alles darüber liest Drive nicht in einem Zug."};
+  }
+  if(!upDriveBereit() || !S.driveFolderId){
+    return {fehler: "Drive ist nicht verbunden – ich kann die Datei nicht ablegen. "
+      + "Melde dich in den Einstellungen an, dann hängt sie danach im Workspace-Ordner."};
+  }
+  let ordnerId = null;
+  try{ ordnerId = await driveUnterordner(WORKSPACE, S.driveFolderId, true); }catch(e){}
+  if(!ordnerId) return {fehler: "Den Ordner „" + WORKSPACE + "“ konnte ich nicht anlegen."};
+  /* Gleichnamige Dateien nicht überschreiben. */
+  let name = name0;
+  try{
+    const da = await driveDateiImOrdner(name, ordnerId);
+    if(da){
+      const stempel = new Date().toISOString().slice(11, 19).replace(/:/g, "");
+      const punkt = name.lastIndexOf(".");
+      name = punkt > 0 ? name.slice(0, punkt) + "_" + stempel + name.slice(punkt) : name + "_" + stempel;
+    }
+  }catch(e){}
+  try{
+    const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+      method: "POST",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+      body: JSON.stringify({name: name, parents: [ordnerId], mimeType: mime})
+    });
+    if(!r.ok) throw new Error("Anlegen " + r.status);
+    const j = await r.json();
+    const bytes = await (datei.arrayBuffer ? datei.arrayBuffer() : Promise.resolve(new ArrayBuffer(0)));
+    const up = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + j.id + "?uploadType=media", {
+      method: "PATCH",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": mime},
+      body: bytes
+    });
+    if(!up.ok) throw new Error("Hochladen " + up.status);
+    const meta = {name: name, id: j.id, mime: mime, groesse: groesse, art: anhangArt(mime, name),
+      zeit: new Date().toISOString()};
+    anhangMerken(meta);
+    if(!still){
+      try{ feed("ok", "Anhang: " + name + " (" + groesseKurz(groesse) + ")"); }catch(e){}
+      sicherungMelden("drive", "Anhang abgelegt: " + name);
+    }
+    return meta;
+  }catch(e){
+    return {fehler: "Hochladen hat nicht geklappt (" + (e && e.message || e) + ")."};
+  }
+}
+/* Alle Anhänge im Workspace – Grundlage für „was habe ich dir geschickt?" */
+async function anhangListe(){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden – ich kann den Workspace-Ordner nicht nachsehen.";
+  }
+  let ordnerId = null;
+  try{ ordnerId = await driveUnterordner(WORKSPACE, S.driveFolderId, false); }catch(e){}
+  if(!ordnerId) return "Es gibt noch keinen Ordner „" + WORKSPACE + "“ – also auch keine Anhänge.";
+  let dateien = [];
+  try{
+    const r = await driveApi("files", {
+      q: "'" + ordnerId + "' in parents and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "40",
+      orderBy: "modifiedTime desc", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    dateien = j.files || [];
+  }catch(e){
+    return "Den Workspace konnte ich nicht auflisten (" + (e && e.message || e) + ").";
+  }
+  if(!dateien.length) return "Im Workspace liegen noch keine Dateien.";
+  return "In deinem Workspace liegen " + dateien.length + " Dateien:\n"
+    + dateien.slice(0, 15).map(f => "• " + f.name + " (" + anhangArt(f.mimeType, f.name) + ", "
+      + groesseKurz(f.size) + ", " + datumKurz(f.modifiedTime) + ")").join("\n");
+}
+/* Einen Anhang wirklich ansehen: Bilder/PDFs/Videos deutet Gemini, Text liest sie direkt. */
+async function anhangAnsehen(name, frage){
+  const such = String(name || "").trim();
+  if(!such) return "Welche Datei soll ich mir ansehen? Frag mich \u201ewas liegt im Workspace\u201c, dann sage ich es dir.";
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden – ich komme an die Datei nicht heran.";
+  }
+  let ordnerId = null;
+  try{ ordnerId = await driveUnterordner(WORKSPACE, S.driveFolderId, false); }catch(e){}
+  if(!ordnerId) return "Es gibt noch keinen Workspace-Ordner.";
+  let dateien = [];
+  try{
+    const r = await driveApi("files", {
+      q: "'" + ordnerId + "' in parents and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "40", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    dateien = j.files || [];
+  }catch(e){
+    return "Die Dateien konnte ich nicht abrufen (" + (e && e.message || e) + ").";
+  }
+  const klein = textKlein(such);
+  const datei = dateien.find(f => textKlein(f.name || "").indexOf(klein) !== -1)
+    || dateien.find(f => /[<>]/.test("") === false && klein.split(" ").some(w => w.length > 3
+        && textKlein(f.name || "").indexOf(w) !== -1));
+  if(!datei){
+    return "Eine Datei mit „" + such + "“ liegt nicht im Workspace. Dort sind: "
+      + (dateien.length ? dateien.slice(0, 8).map(f => f.name).join(", ") : "noch keine Dateien") + ".";
+  }
+  const art = anhangArt(datei.mimeType, datei.name);
+  const fragen = String(frage || "").trim()
+    || "Beschreibe sachlich, was hier zu sehen ist, und lies alle Zahlen und Beschriftungen vor.";
+  if(art === "Text"){
+    let text = "";
+    try{ text = await driveDateiText(datei); }
+    catch(e){ return "Die Datei „" + datei.name + "“ konnte ich nicht lesen (" + (e && e.message || e) + ")."; }
+    if(!text) return "Die Datei „" + datei.name + "“ ist leer.";
+    const worte = woerterAus(frage || "");
+    if(worte.length){
+      const f = fundstellen(text, worte, 400);
+      if(f.stellen.length){
+        return "Datei „" + datei.name + "“ (" + text.length + " Zeichen) – die passenden Stellen:\n"
+          + f.stellen.slice(0, 6).map(x => "… " + x).join("\n");
+      }
+    }
+    return "Datei „" + datei.name + "“ (" + text.length + " Zeichen):\n" + text.slice(0, 6000)
+      + (text.length > 6000 ? "\n… (gekürzt)" : "");
+  }
+  if(!S.key){
+    return "Für Bilder und PDFs brauche ich den Gemini-Key, der in den Einstellungen steht – "
+      + "er fehlt gerade. Bei Textdateien komme ich auch ohne ihn an den Inhalt.";
+  }
+  if(Number(datei.size || 0) > ANHANG_MAX){
+    return "Die Datei „" + datei.name + "“ ist mit " + groesseKurz(datei.size) + " zu groß zum Deuten. "
+      + "Kleiner geht es, oder sag mir, welche Stelle im Text wichtig ist.";
+  }
+  try{
+    const gesehen = await bildAnsehen(datei.id, datei.mimeType, fragen);
+    if(/^image\//.test(String(datei.mimeType || "")) && gesehen && gesehen.dataUrl){
+      bildInDenChat(gesehen.dataUrl, datei.name);
+    }
+    return "Das ist in „" + datei.name + "“ (" + art + ", " + groesseKurz(datei.size) + ") zu sehen:\n"
+      + String(gesehen.text || "").slice(0, 3000);
+  }catch(e){
+    return "Die Datei \u201e" + datei.name + "\u201c konnte ich nicht deuten (" + (e && e.message || e) + ").";
+  }
+}
+/* Die Auswahl aus dem Anhang-Knopf abarbeiten. */
+async function anhaengeVerarbeiten(dateiListe){
+  const liste = Array.from(dateiListe || []);
+  if(!liste.length) return;
+  for(const d of liste){
+    try{ bubble("📎 " + d.name + " (" + groesseKurz(d.size) + ") wird abgelegt …", "me"); }catch(e){}
+    const meta = await anhangHochladen(d);
+    if(meta.fehler){
+      try{ bubble("📎 " + d.name + ": " + meta.fehler, "her"); }catch(e){}
+      continue;
+    }
+    try{ bubble("📎 " + meta.name + " → " + WORKSPACE + "/ (Link: https://drive.google.com/file/d/"
+      + meta.id + "/view)", "me"); }catch(e){}
+    if(/^image\//.test(meta.mime)){
+      try{
+        const url = await blobZuDataUrl(d);
+        bildInDenChat(url, meta.name);
+      }catch(e){}
+    }
+    /* Sie erfährt es sofort – so muss der Nutzer nicht erklären, was er geschickt hat. */
+    try{
+      if(live && ws && ws.readyState === 1){
+        ws.send(JSON.stringify({clientContent: {turns: [{role: "user", parts: [{text:
+          "Ich habe dir gerade die Datei \u201e" + meta.name + "\u201c geschickt (" + meta.art + ", "
+          + groesseKurz(meta.groesse) + "). Sie liegt in " + WORKSPACE + "/. Sieh sie dir mit "
+          + "anhang_ansehen an, wenn du sie brauchst."}]}], turnComplete: true}}));
+        rundeErlaubt = true;
+      }
+    }catch(e){}
+  }
+}
+
+/* ---------- Bilder erzeugen (v12.0) ---------- */
+/* Kostenlos und ohne Schlüssel: pollinations.ai liefert ein JPEG direkt im Browser (CORS offen).
+   Getestet 30.11.: 768×768 in ~5 s, HTTP 200, image/jpeg. Kleines Logo unten rechts gehört zur
+   kostenlosen Fassung – das sagen wir dem Nutzer auch. */
+function bildInDenChat(url, beschreibung){
+  try{
+    const d = document.createElement("div");
+    d.className = "bubble her";
+    const w = document.createElement("div"); w.className = "who"; w.textContent = "Mila";
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = beschreibung || "Bild";
+    img.loading = "lazy";
+    img.style.cssText = "max-width:100%;border-radius:10px;display:block";
+    d.appendChild(w); d.appendChild(img);
+    logEl.appendChild(d);
+    /* Damit das Bild nicht im Verborgenen hängt: in den Verlauf wechseln, wo es steht. */
+    try{ if(typeof ansicht !== "undefined" && ansicht !== "text" && typeof zeigeAnsicht === "function") zeigeAnsicht("text", true); }catch(e){}
+    /* Ist der getippte Chat offen, kommt es dort auch hin. */
+    try{
+      const fb = $("fbLog");
+      if(fb && fb.children.length) fb.appendChild(d.cloneNode(true));
+    }catch(e){}
+    try{ logEl.scrollTop = logEl.scrollHeight; }catch(e){}
+    return img;
+  }catch(e){ return null; }
+}
+async function blobZuDataUrl(blob){
+  const buf = await blob.arrayBuffer();
+  const u8 = new Uint8Array(buf);
+  let bin = "";
+  for(let i = 0; i < u8.length; i += 4096){
+    bin += String.fromCharCode.apply(null, u8.subarray(i, i + 4096));
+  }
+  return "data:" + (blob.type || "image/jpeg") + ";base64," + btoa(bin);
+}
+/* Das fertige Bild in 30_Assets ablegen – damit es nicht nur im Chat hängt. */
+async function bildInDrive(blob, beschreibung){
+  if(!upDriveBereit() || !S.driveFolderId) return null;
+  try{
+    const ordnerId = await driveUnterordner("30_Assets", S.driveFolderId, true);
+    if(!ordnerId) return null;
+    const stempel = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+    const name = "mila-bild_" + stempel + "_" + aufgabeKurz(beschreibung).slice(0, 36) + ".jpg";
+    const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+      method: "POST",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8"},
+      body: JSON.stringify({name: name, parents: [ordnerId], mimeType: "image/jpeg"})
+    });
+    if(!r.ok) throw new Error("Anlegen " + r.status);
+    const j = await r.json();
+    const up = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + j.id + "?uploadType=media", {
+      method: "PATCH",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": "image/jpeg"},
+      body: blob
+    });
+    if(!up.ok) throw new Error("Hochladen " + up.status);
+    return {name: name, id: j.id};
+  }catch(e){
+    return {fehler: String(e && e.message || e)};
+  }
+}
+/* Ein Bild erzeugen. Sie selbst sieht es nicht – das steht auch in der Antwort, damit sie nicht rät. */
+/* ---------- Selbstprüfung (v13.1): sie sieht, was sie gerade gemacht hat ----------
+   Vorher stand in jeder Antwort ehrlich: „Du SIEHST das Bild nicht selbst." Das war richtig – und
+   genau deshalb blieben Fehler (fehlender Sechskant, verzerrte Schrift, schiefe Perspektive) beim
+   Nutzer hängen. Jetzt schaut sie selbst hin, mit demselben Blick, mit dem sie seine Fotos deutet. */
+function pruefFrage(auftrag, was){
+  return "Du prüfst das Ergebnis eines Bildauftrags (Art: " + (was || "Bild") + "). "
+    + "Auftrag war: \"" + String(auftrag || "").slice(0, 400) + "\".\n"
+    + "Antworte auf Deutsch, sachlich, in höchstens drei Sätzen:\n"
+    + "1. Was ist wirklich zu sehen (nur was du siehst, nichts dazuerfinden)?\n"
+    + "2. Passt das zum Auftrag?\n"
+    + "3. Offensichtliche Fehler: fehlende Bauteile, verzerrte oder unlesbare Schrift, "
+    + "falsche Perspektive, unmögliche Formen, leere Flächen.\n"
+    + "Wenn alles passt, schreibe „passt“ an den Anfang.";
+}
+async function blobZuBild(blob){
+  const puffer = new Uint8Array(await blob.arrayBuffer());
+  const mime = /^image\//i.test(String(blob.type || "")) ? blob.type : "image/jpeg";
+  const b64 = b64encode(puffer);
+  return {mime: mime, b64: b64, dataUrl: "data:" + mime + ";base64," + b64};
+}
+/* Gibt einen kurzen Prüftext zurück – oder "" wenn sie gerade nicht prüfen kann/darf. */
+async function selbstPruefen(bild, auftrag, was){
+  if(!(typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key)) return "";
+  if(!bild || !bild.b64) return "";
+  try{
+    const text = await bildDeuten(bild, pruefFrage(auftrag, was));
+    return String(text || "").trim().slice(0, 700);
+  }catch(e){
+    return "";   /* Prüfung ist ein Extra – sie darf nie den Auftrag kaputtmachen */
+  }
+}
+/* ---------- Cloudflare-Bildbrücke (v12.5) ---------- */
+/* Cloudflare Workers AI gibt bis zu ~170 FLUX-Bilder pro Tag kostenlos – aber api.cloudflare.com
+   schickt keine CORS-Köpfe (OPTIONS = 405), ein Browser darf dort nicht hin. Deshalb läuft der
+   Aufruf über einen winzigen Worker des Nutzers (cloudflare-bildbruecke.js), der das Bild mit
+   CORS-Kopf zurückgibt. Der Token bleibt dort – nicht in der App. */
+/* Die Modelle, die die Brücke kennt (Fassung 2 des Workers) – Name und Kosten für die
+   ehrliche Meldung. „bilder" = grobe Zahl, die mit 10.000 Neuronen pro Tag möglich ist. */
+const CF_MODELLE = {
+  flux:        {name:"FLUX.1 schnell",        id:"@cf/black-forest-labs/flux-1-schnell",        bilder:"≈170"},   /* alt, aber billig */
+  flux2:       {name:"FLUX.2 klein 4B",       id:"@cf/black-forest-labs/flux-2-klein-4b",       bilder:"≈79"},
+  flux9b:      {name:"FLUX.2 klein 9B",       id:"@cf/black-forest-labs/flux-2-klein-9b",       bilder:"≈7"},
+  flux2dev:    {name:"FLUX.2 dev",            id:"@cf/black-forest-labs/flux-2-dev",            bilder:"≈11"},
+  phoenix:     {name:"Leonardo Phoenix 1.0",  id:"@cf/leonardo/phoenix-1.0",                    bilder:"≈4"},
+  lucid:       {name:"Leonardo Lucid Origin", id:"@cf/leonardo/lucid-origin",                   bilder:"≈4"},
+  /* DreamShaper 8 LCM, SDXL-Lightning und SDXL base 1.0 standen hier auch – Cloudflare hat sie
+     am 20.11.2026 abgeschaltet (Fehler 5028, am 01.12.2026 live geprüft). Deshalb nicht mehr drin. */
+};
+/* Freies Feld gewinnt gegen die Auswahl – aber nur, wenn es nach einer Modell-ID aussieht. */
+function cfModellId(modell){
+  const wahl = String(modell || S.cfModellFrei || "").trim().toLowerCase();
+  if(/^@cf\/[a-z0-9._-]+\/[a-z0-9._-]+$/.test(wahl)) return wahl;
+  const k = String(S.cfModell || "flux").toLowerCase();
+  return (CF_MODELLE[k] || CF_MODELLE.flux).id;
+}
+function cfModellName(m){
+  const k = String(m || "flux").toLowerCase();
+  if(/^@cf\//.test(k)){
+    const treffer = Object.keys(CF_MODELLE).find(x => CF_MODELLE[x].id === k);
+    return treffer ? CF_MODELLE[treffer].name : k;
+  }
+  return (CF_MODELLE[k] || CF_MODELLE.flux).name;
+}
+function cfKurz(m){
+  const k = String(m || "flux").toLowerCase();
+  if(CF_MODELLE[k]) return k;
+  const treffer = Object.keys(CF_MODELLE).find(x => CF_MODELLE[x].id === k);
+  return treffer || "flux";
+}
+async function bildUeberBruecke(prompt, breite, hoehe, modell){
+  const basis = String(S.cfUrl || "").trim().replace(/\/+$/, "");
+  if(!/^https:\/\//i.test(basis)) throw new Error("Keine Brücken-Adresse eingetragen");
+  const w = Math.max(256, Math.min(1536, parseInt(breite, 10) || 1024));
+  const h = Math.max(256, Math.min(1536, parseInt(hoehe, 10) || 1024));
+  /* Freie Modell-ID schlägt die Auswahl; sonst der Kurzname des gewählten Modells. */
+  const frei = String(S.cfModellFrei || "").trim().toLowerCase();
+  const gewaehlt = /^@cf\//.test(frei) ? frei : cfKurz(modell || S.cfModell);
+  const m = gewaehlt;
+  const url = basis + "/?prompt=" + encodeURIComponent(String(prompt || "").slice(0, 900))
+    + "&modell=" + encodeURIComponent(m)
+    + "&breite=" + w + "&hoehe=" + h + "&schritte=4";
+  const r = await fetch(url, {mode: "cors"});
+  if(!r.ok){
+    let grund = "HTTP " + r.status;
+    try{ const j = await r.json(); if(j && j.fehler) grund = String(j.fehler); }catch(e){}
+    throw new Error(grund);
+  }
+  let blob = null;
+  try{ blob = await r.blob(); }catch(e){ throw new Error("Antwort war kein Bild"); }
+  if(!blob || !blob.size) throw new Error("Es kam kein Bild zurück");
+  const art = String(blob.type || "");
+  if(art && !/^image\//.test(art)) throw new Error("Antwort war kein Bild (" + art + ")");
+  return blob;
+}
+/* Wie groß ist das Bild wirklich? (Schlägt es fehl, bleibt es beim gewünschten Maß.) */
+async function bildMasse(blob){
+  try{
+    if(typeof createImageBitmap !== "function" || !blob) return null;
+    const bm = await createImageBitmap(blob);
+    const masse = {b: bm.width, h: bm.height};
+    try{ bm.close(); }catch(e){}
+    return masse;
+  }catch(e){ return null; }
+}
+/* Der kostenlose Dienst ohne Schlüssel: ein Bild alle 45 Sekunden. Wartezeit aus Kopf,
+   JSON oder Text lesen und einmal abwarten, statt den Nutzer dreimal zu fragen. */
+async function bildUeberPollinations(p, b, h){
+  const seed = Math.floor(Math.random() * 1000000);
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(String(p || "").slice(0, 900))
+    + "?width=" + b + "&height=" + h + "&seed=" + seed + "&nologo=true&model=flux";
+  let hinweis = "";
+  for(let versuch = 1; versuch <= 2; versuch++){
+    try{
+      const r = await fetch(url, {mode: "cors"});
+      if(r.ok){
+        const blob = await r.blob();
+        if(!blob || !blob.size) throw new Error("Es kam kein Bild zurück");
+        return {blob: blob, hinweis: hinweis};
+      }
+      let grund = "Antwort " + r.status, warten = 0;
+      try{ const k = r.headers && r.headers.get ? Number(r.headers.get("retry-after")) : 0; if(k > 0) warten = k; }
+      catch(e){}
+      try{
+        const j = await r.json();
+        const f = (j && j.error) || {};
+        if(f.message) grund = String(f.message);
+        else if(f.code) grund = String(f.code);
+        const ausText = Number(f.retryAfterSeconds || (j && j.retryAfterSeconds) || 0);
+        if(ausText > 0) warten = ausText;
+      }catch(e){}
+      if(!warten){
+        const m = String(grund).match(/retry\s*after\s*(\d+)\s*s/i);
+        if(m) warten = Number(m[1]);
+      }
+      if(warten > 0 && warten <= 60 && versuch === 1){
+        hinweis = " Der kostenlose Dienst lässt ein Bild alle 45 Sekunden zu – ich habe "
+          + warten + " s gewartet und es dann geschafft.";
+        try{ feed("w", "Bilddienst: Limit – ich warte " + warten + " s"); }catch(e){}
+        await new Promise(r2 => setTimeout(r2, (warten + 1) * 1000));
+        continue;
+      }
+      if(warten > 60) return {fehler: "der kostenlose Dienst hat noch " + warten + " s Sperre drauf"};
+      return {fehler: grund + (warten ? " (in etwa " + warten + " s)" : "")};
+    }catch(e){
+      if(versuch === 2) return {fehler: String(e && e.message || e)};
+      await new Promise(r2 => setTimeout(r2, 2000));
+    }
+  }
+  return {fehler: "es kam kein Bild zurück"};
+}
+/* Wenn der Filter technische Motive ablehnt: Zusätze, die das Motiv sachlich und harmlos beschreiben.
+   Nichts wird verfälscht – es kommen nur neutrale Worte dazu (Studio, Katalog, weiße Fläche). */
+function ausweichPrompt(p){
+  const roh = String(p || "").replace(/\s+/g, " ").trim().replace(/[,;.]+$/, "");
+  if(!roh) return "technical illustration, neutral background";
+  return roh + ", plain product catalog photograph, clean studio lighting, neutral light-grey background, no people";
+}
+async function bildErzeugen(beschreibung, breite, hoehe, speichern){
+  const p = String(beschreibung || "").trim();
+  if(!p) return "Sag mir bitte, was auf dem Bild zu sehen sein soll.";
+  if(typeof navigator !== "undefined" && navigator.onLine === false){
+    return "Ohne Internet kann ich kein Bild erzeugen. Sobald du wieder online bist, mache ich es.";
+  }
+  let b = Math.max(256, Math.min(1024, parseInt(breite, 10) || 768));
+  let h = Math.max(256, Math.min(1024, parseInt(hoehe, 10) || 768));
+  /* Zwei Wege: eigene Cloudflare-Brücke (viele Bilder) oder der kostenlose Dienst (1 Bild / 45 s). */
+  let blob = null, warteHinweis = "", quelle = "", brueckeFehler = "";
+  const cf = String(S.cfUrl || "").trim();
+  if(/^https:\/\//i.test(cf)){
+    /* Cloudflares Filter lehnt technische Motive manchmal als „NSFW" ab (Fehlalarm, Kennung 8007).
+       Dann einmal mit einer ruhigeren Formulierung nachfassen, statt dem Nutzer einen Fehler zu zeigen. */
+    const versuche = [p, ausweichPrompt(p), ausweichPrompt(p) + ", technical documentation sheet, schematic, industrial reference"];
+    for(let i = 0; i < versuche.length; i++){
+      try{
+        blob = await bildUeberBruecke(versuche[i], breite, hoehe, S.cfModell);
+        quelle = "Cloudflare Workers AI (" + cfModellName(S.cfModell) + ", dein kostenloses Kontingent)";
+        if(i > 0){
+          warteHinweis += " Der erste Anlauf wurde von Cloudflares Inhaltsfilter abgelehnt (Fehlalarm bei "
+            + "technischen Motiven) – mit einer ruhigeren Formulierung ging es beim " + (i + 1) + ". Versuch.";
+          try{ feed("w", "Filter hat abgelehnt – mit Ausweichformulierung geklappt"); }catch(e){}
+        }else{
+          try{ feed("ok", "Bild über deine Cloudflare-Brücke"); }catch(e){}
+        }
+        break;
+      }catch(e3){
+        brueckeFehler = String(e3 && e3.message || e3);
+        const gefiltert = /nsfw|8007|safety|filter|blocked|unsafe/i.test(brueckeFehler);
+        if(!gefiltert){
+          try{ feed("w", "Cloudflare-Brücke ging nicht: " + brueckeFehler.slice(0, 90)); }catch(e){}
+          break;                          /* echter Fehler – Wiederholen hilft nicht */
+        }
+        try{ feed("w", "Cloudflare-Filter hat abgelehnt – ich versuche eine ruhigere Formulierung"); }catch(e){}
+      }
+    }
+  }
+  if(!blob){
+    const r = await bildUeberPollinations(p, b, h);
+    if(r.blob){ blob = r.blob; warteHinweis = r.hinweis || "";
+      quelle = "pollinations.ai (kostenlos, ohne Schlüssel, kleines Logo unten rechts)"; }
+    else if(brueckeFehler) return "Das Bild ging auf beiden Wegen nicht. Deine Cloudflare-Brücke meldete: "
+      + brueckeFehler + " – und der kostenlose Dienst sagte: " + r.fehler + ".";
+    else return "Das Bild konnte ich nicht erzeugen – der kostenlose Dienst sagte: " + r.fehler
+      + ". Er ist kostenlos und ohne Schlüssel, wird aber manchmal ausgebremst; "
+      + "sag es noch einmal, dann versuche ich es neu.";
+  }
+  /* Ehrlich bleiben: wenn sich die Maße messen lassen, die echten nennen – die Brücke
+     darf ihrerseits runden (FLUX rechnet in 512er-Kacheln). */
+  const masse = await bildMasse(blob);
+  if(masse && masse.b >= 64 && masse.h >= 64){ b = masse.b; h = masse.h; }
+  const dataUrl = await blobZuDataUrl(blob).catch(() => "");
+  bildInDenChat(dataUrl, p);
+  /* Sie schaut selbst hin – und sagt es, wenn es nicht passt (v13.1). */
+  let pruefung = "";
+  try{ pruefung = await selbstPruefen(await blobZuBild(blob), p, "Bild"); }catch(e){ pruefung = ""; }
+  let ort = "Es hängt jetzt sichtbar in unserem Chat.";
+  const willSpeichern = !(speichern === false || /^(nein|no|false|0)$/i.test(String(speichern == null ? "" : speichern)));
+  const weg = willSpeichern ? await bildInDrive(blob, p) : null;
+  if(weg && weg.id){
+    ort = "Es liegt auch in deinem Vault unter 30_Assets/" + weg.name + " (Link: https://drive.google.com/file/d/"
+      + weg.id + "/view).";
+  }else if(weg && weg.fehler){
+    ort = "Im Chat ist es zu sehen; im Vault konnte ich es nicht ablegen (" + weg.fehler + ").";
+  }
+  let selbst = "";
+  if(pruefung){
+    selbst = "\nSelbstprüfung – ich habe mir das Bild selbst angesehen: " + pruefung;
+    if(!/^passt/i.test(pruefung)){
+      selbst += "\nWenn das nicht reicht, sag „neu“ – dann zeichne ich es mit einer geänderten Beschreibung noch einmal.";
+    }
+  }else{
+    selbst = "\nWichtig für dich: Du hast das Bild diesmal NICHT selbst geprüft – behaupte also nicht, "
+      + "es sei in Ordnung, sondern beschreibe nur den Auftrag.";
+  }
+  return "Bild fertig: " + b + "×" + h + ", erzeugt von " + (quelle || "einem kostenlosen Dienst")
+    + ". Motiv: „" + p.slice(0, 200) + "“. " + ort
+    + warteHinweis + selbst;
+}
+
+/* Eine Datei aus dem Vault vollständig lesen – oder die passenden Stellen daraus. */
+async function notizLesen(name, frage){
+  if(!upDriveBereit()){
+    return "Drive ist gerade nicht verbunden – ich kann die Datei nicht lesen. "
+      + "Melde dich in den Einstellungen bei Google an, dann geht es sofort.";
+  }
+  const such = String(name || "").trim();
+  if(!such) return "Sag mir bitte, welche Datei ich lesen soll.";
+  let treffer = [];
+  try{
+    const r = await driveApi("files", {
+      q: "name contains '" + such.replace(/'/g, "").replace(/\s+/g, " ") + "' and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "10",
+      supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+    });
+    const j = await r.json();
+    treffer = (j.files || []).filter(f => dateiWert(f, {}) > -20);
+  }catch(e){
+    return "Die Suche nach der Datei ging schief (" + (e && e.message || e) + ").";
+  }
+  if(!treffer.length){
+    /* Zweiter Weg: Volltext – vielleicht ist der Name anders geschrieben. */
+    try{
+      const roh = woerterRoh(such);
+      const vt = await driveVolltext(roh);
+      treffer = vt.filter(f => dateiWert(f, {}) > -20);
+    }catch(e){}
+  }
+  if(!treffer.length) return "Eine Datei mit „" + such + "“ finde ich im Second Brain nicht. "
+    + "Nenne mir einen Teil des Namens, dann suche ich noch einmal.";
+  /* Der genaueste Namenstreffer zuerst. */
+  const klein = textKlein(such);
+  treffer.sort((a, b) => {
+    const sa = textKlein(a.name || "").indexOf(klein) !== -1 ? 0 : 1;
+    const sb = textKlein(b.name || "").indexOf(klein) !== -1 ? 0 : 1;
+    return sa - sb || String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || ""));
+  });
+  const datei = treffer[0];
+  let text = "";
+  try{ text = await driveDateiText(datei); }
+  catch(e){ return "Die Datei „" + datei.name + "“ konnte ich nicht lesen (" + (e && e.message || e) + ")."; }
+  if(!text) return "Die Datei „" + datei.name + "“ ist leer oder ein Format, das ich nicht lesen kann.";
+  const kopf = "Datei „" + datei.name + "“ (" + datumKurz(datei.modifiedTime) + ", " + text.length + " Zeichen)";
+  const andere = treffer.slice(1, 4).map(f => f.name);
+  const hinweis = andere.length ? "\n(Auch gefunden: " + andere.join(", ") + " – sag es, wenn ich die lesen soll.)" : "";
+  const worte = woerterAus(frage || "");
+  if(worte.length){
+    const f = fundstellen(text, worte, 400);
+    if(f.stellen.length){
+      return kopf + " – die passenden Stellen:\n" + f.stellen.slice(0, 6).map(x => "… " + x).join("\n")
+        + hinweis;
+    }
+  }
+  return kopf + ":\n" + text.slice(0, 8000)
+    + (text.length > 8000 ? "\n… (gekürzt – die Datei ist länger; frag nach einem Stichwort, dann suche ich gezielt)" : "")
+    + hinweis;
 }
 
 async function notizSpeichern(text, thema){
@@ -2210,10 +4815,31 @@ async function notizSpeichern(text, thema){
   }
 }
 
+/* v11.1: Google hat „aufgabe_list“ statt „aufgabe_liste“ geschickt – die Verteilung sagte nur
+   „gibt es nicht“. Jetzt wird ein fast richtiger Name dem richtigen Werkzeug zugeordnet. */
+function werkzeugNamenstreffer(roh){
+  const klein = String(roh || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const namen = TOOL_DECLS.map(t => t.name);
+  if(namen.indexOf(String(roh)) !== -1) return {name: roh, ersetzt: false};
+  const gleich = namen.find(n => n.toLowerCase().replace(/[^a-z0-9]/g, "") === klein);
+  if(gleich) return {name: gleich, ersetzt: false};
+  let best = null, laenge = 0;
+  for(const n of namen){
+    const k = n.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if(klein.length < 5) continue;
+    if(k.indexOf(klein) === 0 || klein.indexOf(k) === 0){
+      if(k.length > laenge){ best = n; laenge = k.length; }
+    }
+  }
+  return best ? {name: best, ersetzt: true} : {name: roh, ersetzt: false};
+}
+
 async function werkzeugAusfuehren(tc){
   const antworten = [];
   for(const aufruf of (tc.functionCalls || [])){
-    const name = aufruf.name, args = aufruf.args || {};
+    const treffer = werkzeugNamenstreffer(aufruf.name);
+    const name = treffer.name, args = aufruf.args || {};
+    if(treffer.ersetzt) feed("w", "Werkzeug „" + aufruf.name + "“ → als „" + name + "“ verstanden");
     let ergebnis = "";
     try{
       if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort, args.tag, args.tage);
@@ -2225,6 +4851,23 @@ async function werkzeugAusfuehren(tc){
       else if(name === "schnee")    ergebnis = await werkzeugSchnee(args.ort);
       else if(name === "route")     ergebnis = await werkzeugRoute(args.ziel, args.von);
       else if(name === "notizen_suchen")  ergebnis = await notizenSuchen(args.begriff, args.tiefe);
+      else if(name === "bild_zeichnen")   ergebnis = await bildZeichnen(args.svg, args.breite, args.hoehe, args.speichern, args.titel || args.art || "");
+      else if(name === "tabelle_zeichnen") ergebnis = await tabelleZeichnen(args.titel, args.spalten, args.zeilen, args.fussnote, args.quelle, args.speichern);
+      else if(name === "modell_3d")       ergebnis = await modellZeichnen(args.teile, args.blick, args.speichern);
+      else if(name === "technische_zeichnung") ergebnis = await technischZeichnen(args.art, args.titel, args.abschnitte, args.breite, args.hoehe, args.dicke, args.bohrungen, args.werkstoff, args.speichern);
+      else if(name === "pdf_erzeugen")    ergebnis = await pdfErzeugen(args.titel, args.inhalt, args.dateiname, args.zeichnung, args.speichern);
+      else if(name === "anhang_liste")    ergebnis = await anhangListe();
+      else if(name === "anhang_ansehen")  ergebnis = await anhangAnsehen(args.name, args.frage);
+      else if(name === "bild_erzeugen")   ergebnis = await bildErzeugen(args.beschreibung, args.breite, args.hoehe, args.speichern);
+      else if(name === "aufgabe_anlegen") ergebnis = await aufgabeAnlegen(args.titel, args.ziel, args.schritte);
+      else if(name === "aufgabe_weiter")  ergebnis = await aufgabeWeiter(args.pfad, args.ergebnis, args.status);
+      else if(name === "aufgabe_liste")   ergebnis = await aufgabeListe();
+      else if(name === "datei_schreiben") ergebnis = await dateiSchreiben(args.pfad, args.inhalt, args.modus, args.alt, args.neu);
+      else if(name === "code_ausfuehren") ergebnis = await codeAusfuehren(args.code, args.sprache);
+      else if(name === "skill_liste")    ergebnis = await skillListe();
+      else if(name === "skill_laden")    ergebnis = await skillLaden(args.name);
+      else if(name === "skill_speichern") ergebnis = await skillSpeichern(args.name, args.beschreibung, args.ablauf);
+      else if(name === "notiz_lesen")    ergebnis = await notizLesen(args.name, args.frage);
       else if(name === "notiz_speichern") ergebnis = await notizSpeichern(args.text, args.thema);
       else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
       else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
@@ -2239,18 +4882,73 @@ async function werkzeugAusfuehren(tc){
 }
 
 /* ---------- Bilder aus dem Gedächtnis ansehen ---------- */
+/* v9.11: Die Bildersuche war zu wörtlich – „Mila-Charakter-Design" gibt es als Dateinamen nicht.
+   Jetzt: jedes Wort einzeln suchen, den Ordner „Mila-Charakter" mitnehmen und als letzten Weg
+   einfach die neuesten Bilder zeigen. */
 async function bilderSuchen(such, nur){
   if(!upDriveBereit()) throw new Error("Nicht bei Drive angemeldet");
-  let q = (nur === "video" ? "mimeType contains 'video/'" : nur === "bild" ? "mimeType contains 'image/'"
+  const art = (nur === "video" ? "mimeType contains 'video/'" : nur === "bild" ? "mimeType contains 'image/'"
         : "(mimeType contains 'image/' or mimeType contains 'video/')") + " and trashed=false";
-  const w = String(such || "").trim();
-  if(w) q += " and name contains '" + w.replace(/'/g, "") + "'";
-  const r = await driveApi("files", {
-    q: q, orderBy: "modifiedTime desc", pageSize: "12",
-    fields: "files(id,name,mimeType,size,modifiedTime)"
-  });
-  const j = await r.json();
-  return j.files || [];
+  const worte = String(such || "").split(/[\s,_\-]+/).map(x => x.trim())
+    .filter(x => x.length >= 3).slice(0, 4);
+  const raus = [];
+  const dazu = f => { if(f && !raus.some(x => x.id === f.id)) raus.push(f); };
+
+  /* 1. Jedes Wort einzeln – so findet „Mila-Charakter-Design" wenigstens die Mila-Bilder. */
+  for(const w of worte){
+    try{
+      const r = await driveApi("files", {
+        q: art + " and name contains '" + w.replace(/'/g, "") + "'",
+        orderBy: "modifiedTime desc", pageSize: "10",
+        fields: "files(id,name,mimeType,size,modifiedTime)", supportsAllDrives: "true"
+      });
+      const j = await r.json();
+      for(const f of (j.files || [])) dazu(f);
+    }catch(e){}
+  }
+  /* 2. Der Ordner „Mila-Charakter" (dort liegt ihr Aussehen). */
+  try{
+    const r = await driveApi("files", {
+      q: "mimeType='application/vnd.google-apps.folder' and name='Mila-Charakter' and trashed=false",
+      fields: "files(id,name)", pageSize: "3"
+    });
+    const j = await r.json();
+    const ordner = (j.files || [])[0];
+    if(ordner){
+      const r2 = await driveApi("files", {
+        q: "'" + ordner.id + "' in parents and trashed=false and " + art,
+        orderBy: "modifiedTime desc", pageSize: "20",
+        fields: "files(id,name,mimeType,size,modifiedTime)"
+      });
+      const j2 = await r2.json();
+      const bilder = j2.files || [];
+      /* Gesicht/Portrait zuerst – das beschreibt sie am besten. */
+      bilder.sort((a, b) => punkteBild(b.name) - punkteBild(a.name));
+      for(const f of bilder) dazu(f);
+    }
+  }catch(e){}
+  /* 3. Immer noch nichts: die neuesten Bilder überhaupt. */
+  if(!raus.length){
+    try{
+      const r = await driveApi("files", {
+        q: art, orderBy: "modifiedTime desc", pageSize: "10",
+        fields: "files(id,name,mimeType,size,modifiedTime)"
+      });
+      const j = await r.json();
+      for(const f of (j.files || [])) dazu(f);
+    }catch(e){}
+  }
+  return raus;
+}
+function punkteBild(name){
+  const n = String(name || "").toLowerCase();
+  let p = 0;
+  if(/portrait|gesicht|face/.test(n)) p += 6;
+  if(/memoria/.test(n)) p += 4;
+  if(/3d_front|front_view/.test(n)) p += 3;
+  if(/referenz|sheet/.test(n)) p += 2;
+  if(/texture|skin|broll|outro/.test(n)) p -= 3;
+  return p;
 }
 function bildVerkleinern(dataUrl){
   return new Promise((res, rej) => {
@@ -2404,7 +5102,16 @@ async function werkzeugBild(suchwort, frage){
   let dateien = [];
   try{ dateien = await bilderSuchen(suchwort); }
   catch(e){ return "Die Bildersuche ging schief: " + (e.message || e); }
-  if(!dateien.length) return "Im Gedächtnis finde ich kein Bild" + (String(suchwort || "").trim() ? " mit „" + suchwort + "“" : "") + ".";
+  if(!dateien.length){
+    let gibt = "";
+    try{
+      const alle = await bilderSuchen("", "bild");
+      if(alle.length) gibt = " In deinem Gedächtnis liegen diese Bilder: "
+        + alle.slice(0, 6).map(f => f.name).join(", ") + ". Sag mir eines davon, dann sehe ich es an.";
+    }catch(e){}
+    return "Im Gedächtnis finde ich kein Bild" + (String(suchwort || "").trim() ? " mit „" + suchwort + "“" : "")
+      + "." + gibt;
+  }
   const d = dateien[0];
   const istVid = istVideo(d.mimeType);
   try{
@@ -2481,7 +5188,11 @@ let S = {
   gate:6, vadSens:"niedrig",
   upAuto:true, upSha:"",
   videoMb:14, videoGrossMb:100,      /* 14 MB direkt mitgeschickt, bis 100 MB über Googles Datei-Schnittstelle */
-  schlaf:false, zuletzt:"", erinnerung:"", erinnerungAn:true
+  schlaf:false, zuletzt:"", erinnerung:"", erinnerungAn:true,
+  cfUrl:"",           /* Cloudflare-Bildbrücke (Worker-Adresse), leer = nur pollinations */
+  cfModell:"flux2",   /* Standard seit v13.0: FLUX.2 klein 4B (bessere Bilder als FLUX.1) */
+  selbstpruefung:true, /* v13.1: sie sieht ihr eigenes Ergebnis an (Bild, Zeichnung, PDF) */
+  cfModellFrei:""     /* freie Modell-ID, z. B. @cf/black-forest-labs/flux-2-klein-9b */
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -2493,6 +5204,12 @@ function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,
     S.laengeNeu = true;
   }
   if(modelLooksDead(S.model)){ S.model = DEFAULT_MODEL; S.modelsChecked = false; modelFixed = true; }
+  /* v13.0: FLUX.2 klein 4B ist der neue Standard. Wer noch auf FLUX.1 stand (oder nichts gewählt
+     hatte), wird einmal umgestellt; eine bewusste andere Wahl (Phoenix, Lucid …) bleibt unangetastet. */
+  if(!S.cfModell13){
+    if(!S.cfModell || String(S.cfModell).toLowerCase() === "flux") S.cfModell = "flux2";
+    S.cfModell13 = true;
+  }
   if(!S.ttsModel || BAD_MODEL.test(String(S.ttsModel))){ S.ttsModel = TTS_CANDIDATES[0]; }
   if(typeof S.sil !== "number") S.sil = 2200;
   /* v4.1: alte, zu kurze Pause einmal anheben – sie fiel dem Nutzer ins Wort. */
@@ -3256,8 +5973,8 @@ function connectInnen(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + RUHE_RULE + laengeRegel()
-        + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE) + LANG_TAIL }] },
+      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + RUHE_RULE + laengeRegel()
+        + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE + FOKUS_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
          Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
       /* v9.4 – die Weiche: Google darf zuerst selbst suchen. Nimmt Google das nicht an
@@ -3407,6 +6124,14 @@ function connectInnen(frisch){
         clearTimeout(zeitTimer); reject(new Error(quotaText()));
         return;
       }
+      if(/session not found|session expired|not found or expired/i.test(roh)){
+        S.resum = ""; save();
+        feed("w", "Fortsetzung abgelaufen – ich baue ohne Handle neu auf");
+        try{ if(meine.readyState === 1) meine.close(1000, "handle-weg"); }catch(e){}
+        leitungWeg(meine); live = false;
+        setTimeout(() => { try{ reconnect("ohne Handle"); }catch(e){} }, 700);
+        return;
+      }
       if(/already connected/i.test(roh)){
         feed("w", "Google hält die alte Sitzung noch – ich warte 3 s und baue neu auf");
         toast("Kurz warten – die alte Sitzung wird erst freigegeben.", 7000);
@@ -3532,6 +6257,15 @@ function connectInnen(frisch){
       fehlerFertig(new Error("Google-Suche abgelehnt – eigene Quellen"));
       return;
     }
+    /* v12.2: „1008 · BidiGenerateContent session not found or expired" heißt NUR, dass das
+       Fortsetzungs-Handle zu alt ist – nicht, dass Key oder Modell falsch sind. Handle wegwerfen
+       und ohne Handle neu aufbauen; die Schleife darf dabei NICHT abbrechen. */
+    if(/session not found|session expired|not found or expired/i.test(e.reason || "")){
+      S.resum = ""; save();
+      feed("w", "Fortsetzung abgelaufen – ich baue ohne Handle neu auf");
+      fehlerFertig(new Error("Sitzungs-Handle abgelaufen"));
+      return;
+    }
     if(/already connected/i.test(e.reason || "")){
       if(!had){
         /* Wir waren noch beim Aufbau: den Versuch sauber beenden – der Aufrufer
@@ -3611,7 +6345,7 @@ function closeHint(code, reason){
     1000:"normal beendet",
     1006:"Netz weg oder Server hat abgebrochen (kein Handshake)",
     1007:"ungueltige Daten im Stream",
-    1008:"Key oder Modell abgelehnt – Modellname im Live-Modus pruefen",
+    1008:"Sitzung abgelehnt oder abgelaufen – ich baue ohne Fortsetzung neu auf",
     1011:"interner Serverfehler",
     1013:"Server ueberlastet, kurz warten"
   };
@@ -3755,6 +6489,8 @@ async function reconnect(why){
         mikroFehler = true;
         break;
       }
+      /* Abgelaufenes Handle und „alte Sitzung noch offen" sind Wartegründe, keine Abbruchgründe. */
+      if(/abgelaufen|already connected|alte Sitzung/i.test(m)) continue;
       if(/Kontingent|quota|abgelehnt|permission|API key|nicht freigeschaltet/i.test(m)) break;
       /* „already connected“ heißt nur: Google hält noch – weiter warten. */
     }
@@ -3848,6 +6584,11 @@ function fillCfg(){
   $("grace").value = Number(S.pttGrace) || 1600;
   $("gracev").textContent = ((Number(S.pttGrace) || 1600)/1000).toFixed(1).replace(".", ",");
   if($("sysvoice")) $("sysvoice").value = S.sysVoice || "";
+  if($("cfUrl")) $("cfUrl").value = S.cfUrl || "";
+  if($("cfModell")) $("cfModell").value = cfKurz(S.cfModell);
+  if($("cfModellFrei")) $("cfModellFrei").value = S.cfModellFrei || "";
+  cfFussSchreiben();
+  try{ cfStand(); }catch(e){}
 }
 function applyCfg(){
   S.key=$("key").value.trim();
@@ -4652,6 +7393,14 @@ if($("upQuelle")){
 if($("upAkt")) $("upAkt").textContent = VERSION;
 
 /* ---------- Bedienung der Werkzeuge ---------- */
+if($("selbstAn")){
+  $("selbstAn").checked = S.selbstpruefung !== false;
+  $("selbstAn").addEventListener("change", () => {
+    S.selbstpruefung = $("selbstAn").checked; save();
+    toast(S.selbstpruefung ? "Selbstprüfung an – sie schaut sich ihre Ergebnisse an."
+      : "Selbstprüfung aus – sie arbeitet wieder blind.", 4000);
+  });
+}
 if($("wzAn")){
   $("wzAn").checked = S.werkzeuge !== false;
   $("wzAn").addEventListener("change", () => { S.werkzeuge = $("wzAn").checked; save(); });
@@ -5940,13 +8689,20 @@ async function erinnerungHolen(){
   if(S.erinnerungAn === false) return "";
   if(!upDriveBereit()) return "";
   try{
+    /* Es dürfen NUR Textnotizen sein. Sonst landet ein erzeugtes Bild
+       („mila-bild_…") als „Erinnerung" im Kopf – genau das war im Protokoll zu sehen. */
     const r = await driveApi("files", {
       q: "name contains '_mila_' and trashed=false",
-      orderBy: "modifiedTime desc", pageSize: "1",
-      fields: "files(id,name,modifiedTime)"
+      orderBy: "modifiedTime desc", pageSize: "10",
+      fields: "files(id,name,mimeType,modifiedTime)"
     });
     const j = await r.json();
-    const f = (j.files || [])[0];
+    const f = (j.files || []).find(x => {
+      const n = String(x.name || ""), m = String(x.mimeType || "");
+      if(/^mila-bild|^mila_memoria|^mila-zeichnung/i.test(n)) return false;   /* Bilder sind keine Erinnerung */
+      if(m && !/^(text\/|application\/(json|markdown|octet-stream))/.test(m)) return false;
+      return /mila/i.test(n);
+    });
     if(!f) return "";
     const rr = await driveApi("files/" + encodeURIComponent(f.id), {alt: "media", supportsAllDrives: "true"});
     const txt = await rr.text();
@@ -6625,8 +9381,9 @@ async function startConversation(){
   }
   setState("connecting");
 
-  /* Wo waren wir? (nur wenn Drive ohnehin angemeldet ist – kein Pop-up) */
-  try{ await erinnerungHolen(); }catch(e){}
+  /* Wo waren wir? Läuft parallel zur Modell-Abfrage – so kostet die Drive-Runde keine Extra-Zeit
+     vor dem Aufbau, steht aber trotzdem im Starttext. */
+  const erinnLauf = erinnerungHolen().catch(() => "");
 
   /* Bei jedem Seitenaufruf einmal beim Key nachfragen, welche Modelle er darf.
      Gemerkte Namen koennen veraltet sein – dann laeuft sonst nichts. */
@@ -6640,6 +9397,7 @@ async function startConversation(){
       if(before !== S.model) toast("Modell automatisch korrigiert: " + before + " → " + S.model, 10000);
     }catch(err){ window.__discovered = false; }
   }
+  try{ await erinnLauf; }catch(e){}
 
   let err = null;
   for(let versuch = 1; versuch <= 3; versuch++){
@@ -7343,6 +10101,27 @@ $("forceDe").onclick = forceGerman;
 $("cfgBtn").onclick = openCfg;
 if($("textToggle")) $("textToggle").onclick = textUmschalten;
 if($("chatSend")) $("chatSend").onclick = sendeTextJetzt;
+/* Anhänge: derselbe Dateidialog für beide Eingabezeilen. */
+function anhangDialogOeffnen(){ const f = $("anhangDatei"); if(f){ f.value = ""; f.click(); } }
+if($("anhangBtn"))  $("anhangBtn").onclick  = anhangDialogOeffnen;
+if($("anhangBtn2")) $("anhangBtn2").onclick = anhangDialogOeffnen;
+if($("anhangDatei")) $("anhangDatei").addEventListener("change", async e => {
+  const liste = e.target.files;
+  if(liste && liste.length) await anhaengeVerarbeiten(liste);
+});
+/* Datei per Drag & Drop in den Verlauf ziehen. */
+(function(){
+  const zonen = [$("log"), $("fbLog")].filter(Boolean);
+  for(const z of zonen){
+    z.addEventListener("dragover", ev => { ev.preventDefault(); z.style.outline = "2px dashed #6d4fe0"; });
+    z.addEventListener("dragleave", () => { z.style.outline = ""; });
+    z.addEventListener("drop", async ev => {
+      ev.preventDefault(); z.style.outline = "";
+      const dateien = ev.dataTransfer && ev.dataTransfer.files;
+      if(dateien && dateien.length) await anhaengeVerarbeiten(dateien);
+    });
+  }
+})();
 if($("chatInput")) $("chatInput").addEventListener("keydown", e => {
   if(e.key === "Enter"){ e.preventDefault(); sendeTextJetzt(); }
 });
@@ -7373,7 +10152,86 @@ $("feedclear").onclick = () => { $("feed").innerHTML=""; $("feed").style.display
 $("closeCfg").onclick = closeCfg;
 $("cfg").addEventListener("click", e => { if(e.target.id === "cfg") closeCfg(); });
 $("save").onclick = () => { applyCfg(); closeCfg(); diagnose(); toast("Gespeichert."); };
+/* Modell-Menü der Bildbrücke (v12.6): Umschalten wirkt sofort, kein Speichern nötig. */
+/* Fußnote unter dem Menü: sagt, was das Modell kostet und wie viele Bilder drin sind. */
+function cfFussSchreiben(){
+  const f = $("cfModellFoot");
+  if(!f) return;
+  const frei = String(S.cfModellFrei || "").trim();
+  if(/^@cf\//.test(frei)){
+    f.textContent = "Eigene Modell-ID: " + frei + " – wie viele Bilder ins Tageskontingent passen, "
+      + "hängt am Modell; Mila sagt es dir, wenn es klemmt.";
+    return;
+  }
+  const texte = {
+    flux: "FLUX.1 schnell: 4 Schritte, 1024² kostet rund 58 Neuronen – mit 10.000 Neuronen pro Tag "
+      + "etwa 170 Bilder. Der schnellste Weg für Entwürfe und viele Varianten.",
+    flux2: "FLUX.2 klein 4B: der Standard seit v13.0 – deutlich bessere Bilder als FLUX.1 "
+      + "(Werkstatt, Technik, Schrift), 1024² kostet rund 126 Neuronen, also etwa 79 Bilder pro Tag.",
+    flux2dev: "FLUX.2 dev: das hochwertigste FLUX hier. Rund 900 Neuronen pro Bild – grob 11 Bilder "
+      + "pro Tag. Nimm es, wenn ein Bild richtig sitzen soll, nicht für Serien.",
+    phoenix: "Leonardo Phoenix 1.0: hält sich sehr genau an den Text, auch bei Schrift im Bild. "
+      + "Rund 2.100 Neuronen pro Bild – also nur wenige Bilder am Tag.",
+    lucid: "Leonardo Lucid Origin: gut für Grafik, Produkt-Mockups und lesbaren Text im Bild. "
+      + "Rund 2.500 Neuronen pro Bild – ein paar Bilder am Tag.",
+    flux9b: "FLUX.2 klein 9B: das größere der beiden neuen FLUX-Modelle – feinere Details, sauberer "
+      + "bei Händen und Schrift. Rund 1.360 Neuronen pro Bild, also etwa 7 Bilder pro Tag."
+  };
+  f.textContent = texte[cfKurz(S.cfModell)] || texte.flux;
+}
+if($("cfModell")){
+  $("cfModell").addEventListener("change", () => {
+    S.cfModell = cfKurz($("cfModell").value);
+    save(); cfFussSchreiben();
+    toast("Bildmodell: " + cfModellName(S.cfModell), 3000);
+  });
+}
+if($("cfModellFrei")){
+  $("cfModellFrei").addEventListener("input", () => {
+    S.cfModellFrei = $("cfModellFrei").value.trim(); save(); cfFussSchreiben();
+  });
+}
 $("key").addEventListener("input", () => { S.key = $("key").value.trim(); save(); diagnose(); });
+if($("cfUrl")){
+  $("cfUrl").addEventListener("input", () => { S.cfUrl = $("cfUrl").value.trim(); save(); cfStand(); });
+  $("cfUrl").addEventListener("change", () => { S.cfUrl = $("cfUrl").value.trim(); save(); cfStand(); });
+}
+async function cfStand(){
+  const e = $("cfStat");
+  if(!e) return;
+  const u = String(S.cfUrl || "").trim();
+  if(!u){ e.textContent = "Keine Brücke eingetragen – Mila nutzt den kostenlosen Dienst (ein Bild alle 45 Sekunden)."; return; }
+  if(!/^https:\/\//i.test(u)){ e.textContent = "Die Adresse muss mit https:// beginnen."; return; }
+  const frei = String(S.cfModellFrei || "").trim();
+  e.textContent = "Brücke eingetragen: " + u + " · Modell: "
+    + (/^@cf\//.test(frei) ? frei : cfModellName(S.cfModell))
+    + " – mit „Brücke prüfen“ siehst du, ob sie antwortet.";
+}
+if($("cfPruefen")) $("cfPruefen").addEventListener("click", async () => {
+  const e = $("cfStat");
+  const u = String(S.cfUrl || "").trim();
+  if(!/^https:\/\//i.test(u)){ if(e) e.textContent = "Bitte zuerst die Worker-Adresse eintragen (https://…)."; return; }
+  if(e) e.textContent = "Ich frage die Brücke …";
+  try{
+    const r = await fetch(u.replace(/\/+$/, "") + "?info=1", {mode: "cors"});
+    const j = await r.json().catch(() => ({}));
+    if(r.ok && j && (j.ok || j.modelle)){
+      const liste = (j.modelle || []).map(x => String(x).toLowerCase());
+      const da = liste.map(cfModellName);
+      const frei = String(S.cfModellFrei || "").trim();
+      const such = /^@cf\//.test(frei) ? frei : cfKurz(S.cfModell);
+      const fehlt = liste.length && !/^@cf\//.test(such) && !liste.some(x => cfKurz(x) === cfKurz(such));
+      e.textContent = "Brücke steht ✔ – Modelle: " + da.join(", ")
+        + (j.ai === false ? " · Achtung: die KI-Bindung „AI“ fehlt im Worker." : "")
+        + (fehlt ? " · Im Worker läuft noch die alte Fassung – für diese Auswahl braucht er den neuen Code "
+          + "(cloudflare-bruecke-2.js)." : "");
+    }
+    else e.textContent = "Die Brücke antwortet, meldet aber: " + ((j && j.fehler) || ("HTTP " + r.status));
+  }catch(err){
+    e.textContent = "Die Brücke war nicht erreichbar (" + (err && err.message || err) + "). Stimmt die Adresse, "
+      + "und ist der Worker veröffentlicht?";
+  }
+});
 $("key").addEventListener("change", () => { S.key = $("key").value.trim(); save(); diagnose(); });
 $("exportBtn").onclick = exportMd;
 $("clearBtn").onclick = () => { logEl.innerHTML=""; S.log=[]; save(); };
