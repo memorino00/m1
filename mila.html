@@ -144,6 +144,118 @@
   #cfg{position:fixed;inset:0;background:rgba(5,4,9,.75);display:none;z-index:30;
     align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
   #cfg.open{display:flex}
+  #aufPanel{position:fixed;inset:0;background:rgba(5,4,9,.78);display:none;z-index:34;
+    align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
+  #aufPanel.open{display:flex}
+  #aufEdit{position:fixed;inset:0;background:rgba(5,4,9,.85);display:none;z-index:36;
+    align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
+  #aufEdit.open{display:flex}
+  #aufPanel .card{max-height:92vh}
+  .aufKopf{display:flex;align-items:flex-start;gap:8px}
+  .aufKopf b{flex:1;font-size:14.5px;line-height:1.3}
+  .aufMenue{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .aufMenue button{height:34px;padding:0 10px;border-radius:9px;font-size:12.5px;width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .aufZeile.abgelegt{opacity:.5}
+  .aufZeile.ignoriert{opacity:.45;border-style:dashed}
+  .aufZeile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--panel2)}
+  .aufZeile b{font-size:14px}
+  .aufBalken{height:6px;border-radius:4px;background:#241f36;overflow:hidden;margin:7px 0}
+  .aufBalken i{display:block;height:100%;background:linear-gradient(90deg,#8b6cf6,#b3a1ff)}
+  .aufNext{font-size:12.5px;color:#cfc9ff;margin:2px 0 8px}
+  .aufZeile .row{margin:0}
+  .aufZeile button{flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;font-size:13px}
+  /* Nachtarbeit (v13.7, umgebaut in v13.12) */
+  #arbPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:38;
+    align-items:center;justify-content:center;padding:10px}
+  #arbPanel.open{display:flex}
+  .arbCard{width:100%;max-height:94vh;display:flex;flex-direction:column;padding:14px 14px 12px}
+  .arbKopf{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+  .arbX{width:36px;height:36px;padding:0;font-size:15px;flex:0 0 auto}
+  .arbHilfe{margin:6px 0 2px}
+  .arbHilfe summary{font-size:12.5px;color:#a99bff;cursor:pointer;list-style:none}
+  .arbHilfe summary::-webkit-details-marker{display:none}
+  .arbHilfe summary::before{content:"▸ ";font-size:11px}
+  .arbHilfe[open] summary::before{content:"▾ "}
+  .arbHilfe div{font-size:12.5px;line-height:1.45;color:#b9b1cd;margin:6px 0 2px}
+  .arbTabs{display:flex;gap:6px;margin:8px 0 8px;background:#141020;border:1px solid var(--line);
+    border-radius:11px;padding:3px}
+  .arbTab{flex:1;height:32px;border:none;border-radius:8px;background:transparent;color:#a99bb8;
+    font-size:12.5px;font-family:inherit;cursor:pointer}
+  .arbTab.on{background:#2a2340;color:#fff}
+  .arbSeite{flex:1;min-height:0;display:flex;flex-direction:column}
+  .arbLeiste{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-bottom:6px}
+  .chipbtn{height:26px;padding:0 9px;border-radius:8px;font-size:11.5px;background:#1d1730;
+    border:1px solid var(--line);color:#b9b1cd;font-family:inherit;cursor:pointer;white-space:nowrap}
+  .chipbtn:active{background:#282044}
+  .arbZaehl{font-size:11.5px;color:#8f87a8;margin-left:auto;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;min-width:0}
+  .arbListe{flex:1;min-height:0;overflow:auto;padding-right:2px}
+  .arbFussLeiste{display:flex;align-items:center;gap:6px;margin-top:10px}
+  .arbFussLeiste button{height:42px;padding:0 12px;border-radius:11px;font-size:13.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arbFussLeiste #arbLos{flex:1 1 auto;min-width:0}
+  .arbFussLeiste #arbStopp, .arbFussLeiste #arbKopie{flex:0 0 auto;min-width:max-content}
+  .arbKopieFeld{display:none;width:100%;margin-top:8px;padding:8px;border-radius:10px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    font:12px/1.4 ui-monospace,Menlo,monospace}
+  .arbKleinKnopf{height:28px;font-size:11.5px;margin-top:6px;padding:0 10px;align-self:flex-start;
+    border-radius:8px;color:#a99bff;white-space:nowrap}
+  .arbBlock{margin:6px 0}
+  .arbZeile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;
+    padding:12px 12px;margin:0;background:var(--panel2);min-height:52px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none}
+  .arbZeile:active{background:#221c33}
+  .arbHaken{flex:0 0 24px;width:24px;height:24px;border-radius:7px;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;color:#0b0912;
+    background:transparent}
+  .arbZeile.an .arbHaken{background:#b9a6ff;border-color:#b9a6ff}
+  .arbMitte{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .arbMitte b{font-size:13.5px;font-weight:600;line-height:1.25}
+  .arbKlein{font-size:11.5px;color:#9d95b8}
+  .arbPfeil{flex:0 0 18px;text-align:center;color:#9d95b8;font-size:13px}
+  .arbHaken.halb{background:transparent;border-color:#b9a6ff;color:#b9a6ff}
+  .arbSteps{border:1px solid var(--line);border-top:none;border-radius:0 0 12px 12px;
+    background:#161225;margin:-2px 0 0;padding:6px 10px 8px}
+  .arbStep{display:flex;gap:9px;align-items:flex-start;padding:9px 4px;font-size:13px;line-height:1.3;
+    cursor:pointer;border-radius:8px}
+  .arbStep:active{background:#221c33}
+  .arbStep.alle{color:#b9a6ff;font-size:12.5px;padding:6px 4px;border-bottom:1px dashed rgba(255,255,255,.07)}
+  .arbStep.zu{color:#7d7593;cursor:default}
+  .arbStepK{flex:0 0 18px;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:11px;color:#0b0912}
+  .arbStep.an .arbStepK{background:#b9a6ff;border-color:#b9a6ff}
+  .arbStep.zu .arbStepK{border-style:dashed;color:#9d95b8}
+  .arbStepT{flex:1}
+  .arbLog{font:11.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow:auto;
+    background:#0b0912;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;
+    flex:1;min-height:64px}
+  .arbLog.klein{max-height:84px;flex:0 0 auto}
+  .arbStand{display:flex;align-items:center;gap:8px;margin:0;font-size:12.5px}
+  .arbPunkt{width:9px;height:9px;border-radius:50%;background:#6b6480;flex:0 0 auto}
+  .arbPunkt.laeuft{background:#7ee0a0;box-shadow:0 0 0 4px rgba(126,224,160,.18)}
+  /* Aufgabe ansehen (v13.11) */
+  #aufSehen{position:fixed;inset:0;background:rgba(5,4,9,.85);display:none;z-index:39;
+    align-items:center;justify-content:center;padding:12px}
+  #aufSehen.open{display:flex}
+  #aufSehen .card{width:100%}
+  .sehenBox{overflow:auto;flex:1;min-height:120px;border:1px solid var(--line);border-radius:12px;
+    padding:10px 12px;background:var(--panel2)}
+  .sehenKap{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#a99bff;
+    margin:12px 0 6px;font-weight:600}
+  .sehenStep{display:flex;gap:9px;align-items:flex-start;padding:7px 0;font-size:14px;line-height:1.35;
+    border-bottom:1px dashed rgba(255,255,255,.06)}
+  .sehenStep .sehenIc{flex:0 0 18px;text-align:center;opacity:.9}
+  .sehenStep.fer{color:#cfc7e6}
+  .sehenStep.fer .sehenIc{color:#7ee0a0}
+  .sehenStep.off .sehenIc{color:#a99bff}
+  .sehenStep.pro .sehenIc{color:#ffb4a2}
+  .sehenStep.pro{color:#ffd9d0}
+  .sehenZeile{font-size:13px;line-height:1.4;opacity:.85;margin:4px 0}
+  .sehenErgZeile{border-left:2px solid rgba(150,120,255,.5);padding:2px 0 2px 9px;margin:8px 0}
+  .sehenErgZeile.frage{border-left-color:#ffb4a2}
+  .sehenZeit{font-size:11px;color:#9d95b8;margin-bottom:2px}
+  .sehenErg{font-size:13.5px;line-height:1.4}
   .card{width:100%;max-width:680px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
   .card h2{margin:0 0 4px;font-size:18px}
   .card .d{font-size:13px;color:var(--muted);margin-bottom:10px}
@@ -340,6 +452,8 @@
     <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
     <div class="wegZeile" id="wegZeile" style="display:none"></div>
     <div class="wischhinweis" id="wishHint">nach links wischen → Text · nochmal → Protokoll</div>
+    <!-- v13.6: Aufgaben sitzen hier am Verlauf, nicht mehr gequetscht in der Kopfleiste -->
+    <button id="aufBtn" class="hchip" style="display:none">📋 <span id="aufZahl">0</span> <span id="aufWort">offene Aufgabe</span> – <u>antippen</u></button>
   </div>
 </div>
 
@@ -399,6 +513,91 @@ window.addEventListener("unhandledrejection", function(e){
 });
 </script>
 
+<!-- Aufgaben-Panel (v13.4): was offen ist, wie weit, und ein Knopf „Weiter" -->
+<div id="aufPanel">
+  <div class="card" style="display:flex;flex-direction:column;max-height:92vh">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h2 style="flex:1;margin:0">📋 Aufgaben</h2>
+      <button id="aufNeu" class="ghost" title="Neu laden" style="width:38px;padding:0;font-size:15px">↻</button>
+      <button id="aufZu" class="ghost" title="Schließen" style="width:38px;padding:0;font-size:15px">✕</button>
+    </div>
+    <div class="d" style="margin:6px 0 8px">Fortschritt, nächster Schritt – und alles, was du selbst anlegen,
+      ändern, ablegen oder wegwerfen willst.</div>
+    <div class="row" style="margin:0 0 8px;gap:6px">
+      <button id="aufAnlegen" class="prim" style="flex:1">＋ Neue Aufgabe</button>
+      <button id="aufAlle" class="ghost" style="flex:0 0 auto;white-space:nowrap">Alle</button>
+      <button id="aufNacht" class="ghost" title="Nachtarbeit – ich arbeite allein weiter" style="flex:0 0 auto;white-space:nowrap">🌙</button>
+    </div>
+    <div id="aufListe" class="foot" style="color:var(--txt);overflow:auto;flex:1;padding-right:2px">Lade …</div>
+    <div class="foot" id="aufFuss" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- Aufgaben-Editor: anlegen oder ändern -->
+<div id="aufEdit">
+  <div class="card">
+    <h2 id="aufEditTitel">Aufgabe anlegen</h2>
+    <label class="lb">Titel</label>
+    <input id="aufTitel" type="text" autocomplete="off" placeholder="z. B. Vergaser reinigen">
+    <label class="lb">Schritte – einer pro Zeile (Reihenfolge zählt)</label>
+    <textarea id="aufSchritte" rows="7" style="width:100%;padding:10px;border-radius:10px;background:var(--panel2);
+      border:1px solid var(--line);color:var(--txt);font:inherit"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="aufSpeichern" class="prim" style="flex:1">Speichern</button>
+      <button id="aufAbbrechen" class="ghost">Abbrechen</button>
+    </div>
+    <div class="foot" id="aufEditStat"></div>
+  </div>
+</div>
+
+<!-- Nachtarbeit (v13.7): sie arbeitet allein weiter, während er schläft -->
+<div id="arbPanel">
+  <div class="card arbCard">
+    <div class="arbKopf">
+      <h2 style="margin:0;flex:1">🌙 Nachtarbeit</h2>
+      <button id="arbZu" class="ghost arbX" title="Schließen">✕</button>
+    </div>
+
+    <!-- v13.12: der lange Text steht jetzt zusammengeklappt da – Platz für die Liste -->
+    <details class="arbHilfe">
+      <summary>Was macht sie hier?</summary>
+      <div>Du bist nicht da: Ich arbeite die gewählten Aufgaben Schritt für Schritt ab, schreibe jedes
+        Ergebnis in die Datei und lasse Fragen für dich liegen – ich wecke dich nicht.
+        Bildschirm bleibt an, Handy ans Ladegerät.</div>
+    </details>
+
+    <div class="arbTabs">
+      <button class="arbTab on" data-seite="wahl">Auswählen</button>
+      <button class="arbTab" data-seite="lauf">Lauf</button>
+    </div>
+
+    <div id="arbSeiteWahl" class="arbSeite">
+      <div class="arbLeiste">
+        <button id="arbAlle" class="chipbtn">alle</button>
+        <button id="arbKeine" class="chipbtn" style="display:none">keine</button>
+        <button id="arbNotizen" class="chipbtn" title="Dateien ohne „# Aufgabe:“ sind Notizen und keine Arbeitsaufträge">nur Aufträge</button>
+        <button id="arbNurWahl" class="chipbtn" style="display:none">nur Auswahl</button>
+        <span id="arbFuss" class="arbZaehl"></span>
+      </div>
+      <div id="arbListe" class="arbListe">Lade …</div>
+    </div>
+
+    <div id="arbSeiteLauf" class="arbSeite" style="display:none">
+      <div class="arbStand"><span id="arbPunkt" class="arbPunkt"></span><span id="arbStand">bereit</span></div>
+      <div id="arbLog" class="arbLog klein">– noch nichts gelaufen –</div>
+      <button id="arbLogGross" class="ghost arbKleinKnopf">Verlauf größer</button>
+    </div>
+
+    <div class="arbFussLeiste">
+      <button id="arbLos" class="prim">Los, ich bin weg</button>
+      <button id="arbStopp" class="ghost" style="display:none">Stopp</button>
+      <button id="arbKopie" class="ghost" style="display:none"
+        title="Nachtbericht in die Zwischenablage – zum Weiterschicken">📋 Bericht</button>
+    </div>
+    <textarea id="arbKopieFeld" rows="4" class="arbKopieFeld"></textarea>
+  </div>
+</div>
+
 <div id="cfg">
   <div class="card">
     <h2>Einstellungen</h2>
@@ -410,6 +609,12 @@ window.addEventListener("unhandledrejection", function(e){
       Ehrlich dazu: im kostenlosen Kontingent darf Google die Gespräche zum Verbessern seiner Produkte verwenden.
     </div>
     <div class="d">Der Key bleibt lokal im Browser. Er geht nur an Google, während das Gespräch läuft.</div>
+
+    <!-- v13.9: der Weg zu Aufgaben und Nachtarbeit ist immer da, auch wenn nichts offen ist -->
+    <div class="row" style="margin:2px 0 10px">
+      <button id="setAufgaben" class="ghost" style="flex:1">📋 Aufgaben</button>
+      <button id="setNacht" class="ghost" style="flex:1">🌙 Nachtarbeit</button>
+    </div>
 
     <div class="mtabs" id="setTabs">
       <button class="mtab on" data-tab="allg">⚙ Einstellungen</button>
@@ -897,7 +1102,20 @@ window.addEventListener("unhandledrejection", function(e){
           schaut sie selbst hin und sagt ehrlich, was sie sieht und was fehlt – statt es dir zu überlassen.
           Aus = spart eine Anfrage, aber sie arbeitet dann wieder blind.
           <br><span style="opacity:.75">Nach dem Schreiben von Code gilt dasselbe ohne Bild: sie führt ihn aus
-          und liest die echte Ausgabe; eine geschriebene Datei liest sie zurück.</span></div>
+          und liest die echte Ausgabe; eine geschriebene Datei liest sie zurück.</span>
+          <div class="row" style="margin-top:8px">
+            <button id="pruefTest" class="ghost">Selbstprüfung jetzt testen</button>
+          </div>
+          <div class="hint" id="pruefStat">Zeichnet ein kleines Testbild und lässt es von ihr ansehen –
+            damit siehst du sofort, ob der Seh-Weg mit deinem Schlüssel klappt.</div></div>
+
+        <label class="lb" style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <input type="checkbox" id="aufAn" style="width:auto">
+          <span>Beim Start an offene Aufgaben erinnern</span>
+        </label>
+        <div class="foot">An (Standard): Hat sie eine angefangene Aufgabe im Ordner 50_Tasks, fragt sie zu
+          Beginn einmal kurz, ob sie dort weitermachen soll. Der 📋-Knopf oben zeigt jederzeit die Liste mit
+          „Weiter“.</div>
 
         <label class="lb">Mein Ort fürs Wetter</label>
         <div class="row">
@@ -1098,7 +1316,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.1";
+const VERSION = "v13.12";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -1202,22 +1420,48 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "BILDER: Will der Nutzer ein Foto, eine Szene oder eine Illustration, nimm „bild_erzeugen“ mit einer "
   + "ausführlichen englischen Beschreibung – Motiv, Stil, Licht, Perspektive, Details in einem Satz; "
   + "ohne diese Angaben werden die Bilder matschig. Ist eine Cloudflare-Brücke eingerichtet, sind viele Bilder möglich; sonst lässt der kostenlose Dienst nur ein Bild alle 45 Sekunden zu – dann also einzeln anfragen und die Wartezeit ehrlich ansagen. "
-  + "Du bekommst nach jedem Bild eine Selbstprüfung mitgeliefert (was wirklich zu sehen ist und was "
-  + "fehlt) – nutze sie, sage offen, wenn etwas nicht stimmt, und biete an, es neu zu zeichnen. "
-  + "Danach sag ehrlich, was du in Auftrag gegeben hast – du siehst "
-  + "das Ergebnis selbst nicht, also behaupte nie, du hättest es geprüft. "
+  + "Du bekommst dein eigenes Bild zusätzlich als Bild in dieses Gespräch geschickt – du kannst es also "
+  + "wirklich ansehen. Wenn der Nutzer fragt „wie findest du das“, „was hältst du davon“ oder „ist das gut "
+  + "geworden“, dann antworte mit dem, was du siehst und was die Selbstprüfung sagt. Sage NIE, du könntest "
+  + "das Bild nicht sehen, sobald du es selbst erzeugt hast. "
+  + "SELBSTPRÜFUNG (gilt für alles, was du herstellst): Steht im Werkzeug-Ergebnis eine Zeile "
+  + "„Selbstprüfung – …“, dann hast du dein Ergebnis wirklich selbst angesehen. Sage dann in einem Satz, "
+  + "was du gesehen hast, und nenne offen jeden Fehler, den die Prüfung nennt; biete an, es zu "
+  + "verbessern („sag neu“). Steht dort „Selbstprüfung nicht möglich (<Grund>)“, dann sage genau das – "
+  + "dann hast du NICHT geprüft und darfst auch nicht behaupten, es sei in Ordnung. "
+  + "Nie behaupten, du hättest geprüft, wenn keine solche Zeile da ist. "
+  + "Dasselbe ohne Bild: geschriebenen Code führst du mit „code_ausfuehren“ aus und liest die echte "
+  + "Ausgabe, geschriebene Dateien liest du zurück (Lesewerkzeug), Text mit „notiz_lesen“ – erst dann gilt etwas als fertig. "
   + "MEHRERE SCHRITTE: Braucht ein Auftrag mehr als einen Schritt (suchen + prüfen + schreiben usw.), "
   + "leg mit „aufgabe_anlegen“ eine Aufgabe an und arbeite dann Schritt für Schritt: ein Schritt, ein "
   + "Werkzeug, dann „aufgabe_weiter“ mit dem echten Ergebnis. Erst den nächsten Schritt, wenn der "
   + "vorige wirklich erledigt ist. Nach einem Verbindungsabbruch oder bei „mach weiter“: „aufgabe_liste“ "
   + "und dort weitermachen. Nichts als erledigt eintragen, was nicht erledigt ist. "
+  + "AUFGABEN: Steht oben eine OFFENE AUFGABE, dann frage zu Beginn des Gesprächs EINMAL kurz, ob du dort "
+  + "Will er die Liste ändern („streich das“, „leg das weg“, „nimm einen Schritt auf“, „das brauche ich "
+  + "nicht mehr“), nimm „aufgabe_verwalten“ – ablegen heißt: bleibt erhalten, kommt aber aus dem Weg; "
+  + "ignorieren heißt: nie wieder vorschlagen; löschen heißt: Papierkorb. "
+  + "weitermachen sollst. Sagt er „weiter“ oder „mach weiter“, ohne etwas anderes zu nennen, setzt du genau "
+  + "diese Aufgabe fort (nächster Schritt, dann „aufgabe_weiter“ mit dem echten Ergebnis). "
   + "DATEIEN: Du darfst im Vault schreiben – „datei_schreiben“ mit Pfad relativ zum SecondBrain "
   + "(z. B. 10_Wissen/Motorenteile.md): Modus neu, anhaengen, ersetzen oder tauschen. "
   + "Regel: Bevor du eine BESTEHENDE Datei ganz ersetzt, lies sie mit „notiz_lesen“ – ohne Okay "
   + "nur anhängen, nie blind überschreiben. "
   + "PROGRAMMIEREN: Rechnen, Sortieren, Umformen und eigene Programme prüfst du mit „code_ausfuehren“ "
   + "(JavaScript, console.log + return). Gib NICHT aus dem Kopf eine Ausgabe an, die du nicht gesehen hast – "
-  + "nimm, was wirklich zurückkommt. Ganze Programme für den Nutzer schreibst du mit „datei_schreiben“ in eine Datei. "
+  + "nimm, was wirklich zurückkommt. "
+  + "3D: Will er ein Modell, ein Bauteil räumlich oder etwas zum Drehen, nimm „modell_3d_datei“ – NICHT "
+  + "selbst geschriebenen Code. Du gibst nur die Szene als JSON an (form: wuerfel, platte, zylinder, kugel, "
+  + "kegel; x/y/z als Lage, y = Höhe; breite/hoehe/tiefe oder radius; farbe als #hex). Baue von unten nach oben: "
+  + "erst eine Platte oder den Körper bei negativem y, dann die Teile darüber; jedes Teil muss das darunter "
+  + "BERÜHREN, nicht hineinragen. Du bekommst ein Vorschaubild und siehst selbst hin – nenne offen, was "
+  + "verrutscht ist, und bessere die Szene aus. Bilder oder Zeichnungen dazu nur, wenn er danach fragt. "
+  + "Will der Nutzer ein Programm, ein Spiel, eine Seite oder eine Datei, dann baust du sie mit "
+  + "„datei_erzeugen“ (Name mit Endung, der GANZE Inhalt). Quellcode im Chat allein ist NICHT das Ergebnis – "
+  + "er will die Datei antippen können. Danach sagst du den Dateinamen und nennst die Selbstprüfung; "
+  + "nennt sie Mängel, besserst du sie aus und erzeugst die Datei neu. "
+  + "Bei einem Spiel als .html: alles in EINER Datei (HTML, CSS, JavaScript zusammen), Steuerung per "
+  + "Tasten UND per Wischen/Tippen fürs Handy, keine externen Dateien. "
   + "SKILLS: Deine Fähigkeiten liegen als Markdown-Dateien im Vault-Ordner „skills“. "
   + "Sagt der Nutzer „Nutze Skill …“ oder passt eine Aufgabe genau auf einen Skill, ruf „skill_laden“ "
   + "(und davor höchstens einmal „skill_liste“) und arbeite dann nach dessen Ablauf – das gilt als "
@@ -1496,7 +1740,8 @@ const TOOL_DECLS = [
       properties: {
         pfad:     {type: "STRING", description: "Datei der Aufgabe, z. B. 50_Tasks/2026-11-30_reifenwechsel.md"},
         ergebnis: {type: "STRING", description: "Was bei diesem Schritt herauskam – kurz, mit Zahlen/Fakten."},
-        status:   {type: "STRING", description: "ok (Standard) oder problem, wenn der Schritt nicht ging."}
+        status:   {type: "STRING", description: "ok (Standard) oder problem, wenn der Schritt nicht ging."},
+        nummer:   {type: "INTEGER", description: "Optional: genau dieser Schritt (1 = erster). Ohne Angabe der nächste offene."}
       },
       required: ["pfad"]
     }
@@ -1506,6 +1751,23 @@ const TOOL_DECLS = [
     description: "Zeigt die offenen Aufgaben mit Fortschritt und dem jeweils nächsten Schritt. Nimm es bei "
       + "„was steht noch an“ oder wenn der Nutzer mit einer alten Aufgabe weitermachen will.",
     parameters: {type: "OBJECT", properties: {}, required: []}
+  },
+  {
+    name: "aufgabe_verwalten",
+    description: "Pflegt eine Aufgabe in 50_Tasks: umbenennen, Schritt ergänzen, Schritt streichen, "
+      + "ablegen (aus dem Weg, bleibt erhalten), ignorieren (nie wieder vorschlagen), zurückholen oder "
+      + "löschen (Drive-Papierkorb). Nimm es, wenn der Nutzer die Aufgabenliste ändern will.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        aktion:  {type: "STRING", description: "umbenennen · schritt_hinzufuegen · schritt_entfernen · ablegen · ignorieren · zurueckholen · loeschen · liste"},
+        pfad:    {type: "STRING", description: "Datei der Aufgabe, z. B. 50_Tasks/2026-12-01_vergaser.md"},
+        titel:   {type: "STRING", description: "Nur bei umbenennen: der neue Titel."},
+        schritt: {type: "STRING", description: "Nur bei schritt_hinzufuegen: der Text des neuen Schritts."},
+        nummer:  {type: "STRING", description: "Nur bei schritt_entfernen: welche Nummer (1 = erster)."}
+      },
+      required: ["aktion"]
+    }
   },
   {
     name: "datei_schreiben",
@@ -1522,6 +1784,40 @@ const TOOL_DECLS = [
         neu:    {type: "STRING", description: "Nur bei tauschen: was stattdessen dort stehen soll."}
       },
       required: ["pfad", "inhalt"]
+    }
+  },
+  {
+    name: "modell_3d_datei",
+    description: "Baut ein echtes 3D-Modell als fertige .html-Datei, die der Nutzer auf dem Handy mit dem "
+      + "Finger drehen kann (dazu kommt ein Vorschaubild in den Chat). Nimm es, sobald es um 3D, ein Bauteil "
+      + "zum Anschauen, ein Modell oder einen räumlichen Aufbau geht. Die Szene ist JSON mit Feld „teile“; "
+      + "jedes Teil: {form: wuerfel|platte|zylinder|kugel|kegel, x, y, z, breite, hoehe, tiefe, radius, farbe, name}. "
+      + "y ist die Höhe (0 = Mitte, negative Werte unten).",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel:  {type: "STRING", description: "Name des Modells, z. B. Zündkerze (vereinfacht)"},
+        szene:  {type: "STRING", description: "JSON: {\"teile\":[{\"form\":\"wuerfel\",\"x\":0,\"y\":0,\"z\":0,\"breite\":2,\"hoehe\":1,\"tiefe\":2,\"farbe\":\"#b0bec5\"}]}"},
+        name:   {type: "STRING", description: "Dateiname, z. B. zuendkerze.html (sonst aus dem Titel)"},
+        beschreibung: {type: "STRING", description: "Ein Satz, was das Modell zeigt – für die Selbstprüfung"}
+      },
+      required: ["titel", "szene"]
+    }
+  },
+  {
+    name: "datei_erzeugen",
+    description: "Baut eine ECHTE Datei zum Herunterladen (z. B. ein fertiges Spiel als .html, ein Skript "
+      + "als .js, eine Tabelle als .csv): legt sie als Knopf in den Chat und zusätzlich in den Vault und "
+      + "prüft sie (html vollständig, JavaScript ohne Syntaxfehler). Nimm es IMMER, wenn der Nutzer ein "
+      + "Programm, ein Spiel, eine Seite oder eine Datei haben will – Quellcode im Chat allein reicht nicht.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        name:    {type: "STRING", description: "Dateiname mit Endung, z. B. snake.html oder rechner.js"},
+        inhalt:  {type: "STRING", description: "Der VOLLSTÄNDIGE Inhalt der Datei, von der ersten bis zur letzten Zeile."},
+        beschreibung: {type: "STRING", description: "Ein Satz, was die Datei tut (steht am Knopf)."}
+      },
+      required: ["name", "inhalt"]
     }
   },
   {
@@ -3059,6 +3355,1452 @@ async function codeAusfuehren(code, sprache){
   return teile.length ? teile.join("\n\n").slice(0, 6000) : "Der Code ist ohne Fehler durchgelaufen, aber ohne Ausgabe.";
 }
 
+/* ---------- Aufgaben-Panel (v13.4) ----------
+   Sein Wunsch aus der Wunschliste: eine Liste der Aufgaben mit einem „Weiter"-Knopf, und beim
+   Start die Frage „hier war ich stehengeblieben". Die Daten sind dieselben Dateien in 50_Tasks. */
+let aufgabenOffen = [];        /* zuletzt gelesene offene Aufgaben – auch für den Gesprächsbeginn */
+let aufgabenStand = "";        /* kurze Meldung für das Panel */
+
+/* v13.6: eine Aufgabe kann „abgelegt" (aus dem Weg, bleibt erhalten) oder „ignoriert" sein
+   (wird nie wieder vorgeschlagen). Gemerkt wird das in den Einstellungen, nicht in der Datei –
+   so bleibt die Datei im Vault unangetastet. */
+function aufZustand(name){
+  const a = S.aufgabenAus || {};
+  return a[name] || "";
+}
+function aufZustandSetzen(name, wert){
+  const a = Object.assign({}, S.aufgabenAus || {});
+  if(wert) a[name] = wert; else delete a[name];
+  S.aufgabenAus = a; save();
+}
+async function aufgabenDaten(){
+  if(!upDriveBereit()){
+    aufgabenStand = "Drive ist gerade nicht verbunden – Aufgaben kann ich nicht nachsehen.";
+    aufgabenOffen = [];
+    return [];
+  }
+  let ordnerId = S.driveFolderId;
+  try{ ordnerId = await driveUnterordner(TASK_ORDNER, S.driveFolderId, false); }catch(e){}
+  if(!ordnerId){ aufgabenStand = "Es gibt noch keinen Ordner „" + TASK_ORDNER + "“ – also keine Aufgaben."; aufgabenOffen = []; return []; }
+  let dateien = [];
+  try{
+    const r = await driveApi("files", {
+      q: "'" + ordnerId + "' in parents and trashed=false",
+      fields: "files(id,name,mimeType,modifiedTime)", pageSize: "40", supportsAllDrives: "true"
+    });
+    const j = await r.json();
+    dateien = (j.files || []).filter(f => /\.(md|markdown|txt)$/i.test(f.name || ""))
+      .sort((a, b) => String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || "")));
+  }catch(e){
+    aufgabenStand = "Die Aufgaben konnte ich nicht abrufen (" + (e && e.message || e) + ").";
+    return [];
+  }
+  const raus = [];
+  for(const f of dateien.slice(0, 12)){
+    let text = "";
+    try{ text = await driveDateiText(f); }catch(e){ continue; }
+    const zeilen = String(text).split("\n");
+    const offen = zeilen.filter(z => /^\s*- \[ \]/.test(z));
+    const alle = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z)).length;
+    const titel = (String(text).match(/^#\s+Aufgabe:\s*(.+)$/m) || [])[1]
+      || f.name.replace(/\.(md|markdown|txt)$/i, "");
+    const schritte = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z))
+      .map(z => z.replace(/^\s*- \[[ xX!\-]\]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim());
+    const schrittListe = [];
+    zeilen.forEach(z => {
+      const m = z.match(/^\s*- \[([ xX!\-])\]\s*(.*)$/);
+      if(m) schrittListe.push({nr: schrittListe.length + 1, art: m[1],
+        text: m[2].replace(/^\s*\d+[.)]\s*/, "").trim()});
+    });
+    raus.push({
+      zustand: aufZustand(f.name),
+      schritte: schritte,
+      schrittListe: schrittListe,
+      titel: titel.trim(),
+      name: f.name,
+      pfad: TASK_ORDNER + "/" + f.name,
+      gesamt: alle,
+      erledigt: Math.max(0, alle - offen.length),
+      naechste: offen.length ? offen[0].replace(/^\s*- \[ \]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim() : "",
+      fertig: offen.length === 0,
+      echte: !!((String(text).match(/^#\s+Aufgabe:/m)))
+    });
+  }
+  /* Für den Gesprächsbeginn zählt nur, was weder abgelegt noch ignoriert ist. */
+  aufgabenAnzahl = raus.length;
+  aufgabenOffen = raus.filter(a => !a.fertig && !a.zustand);
+  aufgabenStand = raus.length ? "" : "Im Ordner " + TASK_ORDNER + " liegt noch keine Aufgabe.";
+  return raus;
+}
+
+/* Nur die offenen, kurz – für den Gesprächsbeginn. */
+function aufgabenKurzText(){
+  if(!aufgabenOffen.length) return "";
+  const a = aufgabenOffen[0];
+  return "\n\nOFFENE AUFGABE (aus " + TASK_ORDNER + ", das ist wirklich abgelegt): „" + a.titel + "“ – "
+    + a.erledigt + " von " + a.gesamt + " Schritten erledigt." + (a.naechste ? " Als Nächstes: „" + a.naechste + "“." : "")
+    + " Datei: " + a.pfad + ". Wenn der Nutzer nicht etwas anderes will, frage EINMAL kurz, ob du hier "
+      + "weitermachen sollst („soll ich bei … weitermachen?“), und mach dann mit „aufgabe_weiter“ genau "
+      + "diesen Schritt. Wenn er „weiter“ sagt, ohne etwas zu nennen, meint er diese Aufgabe.";
+}
+function aufZahlAktualisieren(){
+  const z = $("aufZahl"), k = $("aufBtn");
+  const n = aufgabenOffen.length;
+  if(z) z.textContent = n > 9 ? "9+" : String(n);
+  const w = $("aufWort");
+  if(w) w.textContent = n === 1 ? "offene Aufgabe" : "offene Aufgaben";
+  /* v13.9: Er hat den Knopf nicht mehr gefunden, als nichts offen war. Darum:
+     bei offenen Aufgaben die Zahl, sonst ein schlichter Weg hinein – aber nur,
+     wenn Drive verbunden ist und es etwas zu sehen gibt. */
+  let zeigen = !!n;
+  if(!n && aufgabenAnzahl > 0){
+    zeigen = true;                      /* es gibt Aufgaben, nur keine offenen */
+    if(z) z.textContent = "";
+    if(w) w.textContent = "Aufgaben";
+  }
+  if(k) k.style.display = zeigen ? "flex" : "none";
+}
+async function aufgabenVorladen(){
+  try{
+    const alle = await aufgabenDaten();
+    aufZahlAktualisieren();
+    if(alle.length) feed("ok", "Aufgaben: " + aufgabenOffen.length + " offen von " + alle.length);
+    return alle;
+  }catch(e){ return []; }
+}
+let aufgabenAnzahl = 0;   /* v13.9: wie viele Aufgabendateien es überhaupt gibt */
+let aufAlleZeigen = false;
+async function aufPanelFuellen(){
+  const box = $("aufListe");
+  if(!box) return;
+  box.innerHTML = "<span style=\"opacity:.7\">Lade …</span>";
+  const alle = await aufgabenDaten();
+  aufZahlAktualisieren();
+  if(!alle.length){
+    box.innerHTML = "<div style='opacity:.8'>" + (aufgabenStand || "Keine Aufgaben gefunden.") + "</div>";
+    if(!upDriveBereit()){
+      const b = document.createElement("button");
+      b.className = "ghost";
+      b.style.marginTop = "8px";
+      b.textContent = "Mit Google verbinden";
+      b.onclick = async () => {
+        try{ await driveSicherstellen(); }catch(e){}
+        await aufPanelFuellen();
+        try{ aufgabenVorladen(); }catch(e){}
+      };
+      box.appendChild(b);
+    }
+    if($("aufFuss")) $("aufFuss").textContent = "";
+    return;
+  }
+  box.innerHTML = "";
+  const sichtbar = alle.filter(a => aufAlleZeigen || !a.zustand || (!a.fertig && a.zustand !== "ignoriert" && false));
+  const zuZeigen = aufAlleZeigen ? alle : alle.filter(a => !a.zustand);
+  if(!zuZeigen.length){
+    box.innerHTML = "<div style='opacity:.8'>Nichts offen. " + (alle.length ? "Tippe „Alle“ für abgelegte und fertige." : "") + "</div>";
+  }
+  for(const a of zuZeigen){
+    const d = document.createElement("div");
+    d.className = "aufZeile" + (a.zustand ? " " + a.zustand : "");
+    const proz = a.gesamt ? Math.round(100 * a.erledigt / a.gesamt) : 0;
+    const marke = a.zustand === "abgelegt" ? " · abgelegt" : a.zustand === "ignoriert" ? " · ignoriert" : "";
+    const kopf = document.createElement("div");
+    kopf.className = "aufKopf";
+    const t = document.createElement("b");
+    t.textContent = a.titel + (a.fertig ? " · fertig" : "") + marke;
+    kopf.appendChild(t);
+    d.appendChild(kopf);
+    const balken = document.createElement("div");
+    balken.className = "aufBalken";
+    balken.innerHTML = "<i style='width:" + proz + "%'></i>";
+    d.appendChild(balken);
+    const info = document.createElement("div");
+    info.className = "foot";
+    info.style.margin = "0";
+    info.textContent = a.erledigt + " von " + a.gesamt + " Schritten" + (a.echte ? "" : " · eigene Liste");
+    d.appendChild(info);
+    if(a.naechste){
+      const nx = document.createElement("div");
+      nx.className = "aufNext";
+      nx.textContent = "Nächstes: " + a.naechste;
+      d.appendChild(nx);
+    }
+    const menue = document.createElement("div");
+    menue.className = "aufMenue";
+    const knopf = (text, art, tun) => {
+      const b = document.createElement("button");
+      b.textContent = text;
+      if(art) b.className = art;
+      b.onclick = tun;
+      menue.appendChild(b);
+      return b;
+    };
+    if(!a.fertig && !a.zustand){
+      knopf("Weiter ▸", "", () => aufgabeFortsetzen(a));
+      knopf("Ansehen", "ghost", () => aufSehen(a.pfad));
+    }
+    knopf("Ändern", "ghost", () => aufEditorOeffnen(a));
+    if(a.zustand) knopf("Zurückholen", "ghost", async () => { aufZustandSetzen(a.name, ""); await aufPanelFuellen(); });
+    else{
+      knopf("Ablegen", "ghost", async () => { aufZustandSetzen(a.name, "abgelegt"); await aufPanelFuellen(); });
+      knopf("Ignorieren", "ghost", async () => { aufZustandSetzen(a.name, "ignoriert"); await aufPanelFuellen(); });
+    }
+    knopf("Löschen", "ghost", () => aufLoeschenFragen(a));
+    d.appendChild(menue);
+    box.appendChild(d);
+  }
+  if($("aufFuss")) $("aufFuss").textContent = aufgabenOffen.length
+    ? "Offen: " + aufgabenOffen.length + " · „Weiter“ setzt genau beim nächsten Schritt an."
+    : (alle.length ? "Nichts offen – abgelegte und fertige stehen unter „Alle“." : "");
+}
+
+/* --- Neu anlegen / ändern --- */
+let aufEditPfad = "";
+function aufEditorOeffnen(a){
+  aufEditPfad = a && a.pfad ? a.pfad : "";
+  if($("aufEditTitel")) $("aufEditTitel").textContent = a ? "Aufgabe ändern" : "Neue Aufgabe";
+  if($("aufTitel")) $("aufTitel").value = a ? a.titel : "";
+  if($("aufSchritte")){
+    $("aufSchritte").value = a ? (a.schritte || []).map((x, i) => (i + 1) + ". " + x).join("\n") : "";
+  }
+  if($("aufEditStat")) $("aufEditStat").textContent = a ? a.pfad : "Wird als Datei in " + TASK_ORDNER + " abgelegt.";
+  const e = $("aufEdit"); if(e) e.classList.add("open");
+  setTimeout(() => { const f = $("aufTitel"); if(f) f.focus(); }, 120);
+}
+function aufEditorZu(){ const e = $("aufEdit"); if(e) e.classList.remove("open"); }
+async function aufEditorSpeichern(){
+  const st = $("aufEditStat");
+  const titel = ($("aufTitel") && $("aufTitel").value || "").trim();
+  const roh = ($("aufSchritte") && $("aufSchritte").value || "");
+  const schritte = roh.split("\n").map(z => z.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+  if(!titel){ if(st) st.textContent = "Es fehlt der Titel."; return; }
+  if(!schritte.length){ if(st) st.textContent = "Mindestens ein Schritt – einer pro Zeile."; return; }
+  if(!upDriveBereit()){ if(st) st.textContent = "Drive ist nicht verbunden – dann kann ich nichts ablegen."; return; }
+  if(st) st.textContent = "Speichere …";
+  let text = "## Schritte\n\n";
+  schritte.forEach((x, i) => { text += "- [ ] " + (i + 1) + ". " + x + "\n"; });
+  if(!aufEditPfad){
+    const r = await aufgabeAnlegen(titel, "", schritte);
+    if(st) st.textContent = /Aufgabe angelegt/.test(r) ? "Angelegt." : r;
+    if(/Aufgabe angelegt/.test(r)){ aufEditorZu(); await aufPanelFuellen(); }
+    return;
+  }
+  /* Ändern: Titel und Schritte neu schreiben, Verlauf bleibt erhalten. */
+  try{
+    const datei = await dateiHolen(aufEditPfad);
+    const alt = String(datei.text || "");
+    const verlaufAb = alt.indexOf("## Verlauf");
+    const verlauf = verlaufAb === -1 ? "" : alt.slice(verlaufAb);
+    const neuText = "# Aufgabe: " + titel + "\n\n"
+      + "Angelegt: " + new Date().toLocaleString("de-DE", {hour12: false}) + " · geändert\n\n"
+      + text + "\n" + (verlauf || "## Verlauf\n\n");
+    await driveUpload("files/" + datei.datei.id, neuText);
+    if(st) st.textContent = "Gespeichert.";
+    aufEditorZu();
+    await aufPanelFuellen();
+  }catch(e){ if(st) st.textContent = "Ging nicht: " + (e && e.message || e); }
+}
+function aufLoeschenFragen(a){
+  const d = document.createElement("div");
+  d.className = "aufZeile";
+  d.innerHTML = "<b>Wirklich löschen?</b><div class='foot' style='margin:4px 0 8px'>„"
+    + a.titel.replace(/</g, "&lt;") + "“ kommt in den Papierkorb von Drive (dort wiederherstellbar).</div>";
+  const row = document.createElement("div");
+  row.className = "aufMenue";
+  const ja = document.createElement("button"); ja.textContent = "Ja, löschen";
+  ja.onclick = async () => { d.remove(); await aufLoeschen(a); };
+  const nein = document.createElement("button"); nein.className = "ghost"; nein.textContent = "Lieber nicht";
+  nein.onclick = () => d.remove();
+  row.appendChild(ja); row.appendChild(nein);
+  d.appendChild(row);
+  if($("aufListe")) $("aufListe").prepend(d);
+}
+async function aufLoeschen(a){
+  try{
+    const datei = await dateiHolen(a.pfad);
+    const r = await driveApi("files/" + datei.datei.id + "/trash", {supportsAllDrives: "true"});
+    if(!r.ok && r.status !== 200) throw new Error("Drive " + r.status);
+    aufZustandSetzen(a.name, "");
+    feed("ok", "Aufgabe in den Papierkorb: " + a.name);
+    await aufPanelFuellen();
+  }catch(e){ feed("e", "Löschen ging nicht: " + (e && e.message || e)); }
+}
+/* =====================================================================
+   v13.7 – Nachtarbeit („Arbeiter-Modus")
+   Bis v13.6 gab es Werkzeuge NUR in der Live-Sitzung. Für die Nachtarbeit
+   braucht sie einen eigenen Weg: normale Text-Anfrage, aber mit Werkzeugen,
+   mehreren Runden und ohne Zuhörer. Dieselbe Schleife ist später der Kern
+   des Wolken-Arbeiters – darum steht sie hier getrennt und prüfbar.
+   ===================================================================== */
+
+/* Welche Modelle sie nachts nimmt – das erste, das antwortet. */
+const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+function arbKontingent(roh){
+  return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit/i.test(String(roh || ""));
+}
+function arbBody(systemText, verlauf, opt){
+  const body = {
+    systemInstruction: { parts: [{ text: String(systemText || "") }] },
+    contents: verlauf,
+    generationConfig: {
+      temperature: opt && opt.temp != null ? Number(opt.temp) : 0.5,
+      maxOutputTokens: opt && opt.max ? Number(opt.max) : 4096
+    }
+  };
+  if(S.werkzeuge !== false) body.tools = [{ functionDeclarations: TOOL_DECLS }];
+  return body;
+}
+async function arbAnfrage(modell, systemText, verlauf, opt){
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
+    + ":generateContent?key=" + encodeURIComponent(S.key);
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(arbBody(systemText, verlauf, opt)) });
+  let j = null;
+  try{ j = await res.json(); }catch(e){ throw new Error("Antwort nicht lesbar (HTTP " + (res && res.status) + ")"); }
+  if(j && j.error){
+    const roh = j.error.message || "API-Fehler";
+    if(arbKontingent(roh)) throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
+      + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
+    throw new Error(roh);
+  }
+  return j;
+}
+/* Eine ganze Runde: Modell fragen, Werkzeuge ausführen, wieder fragen –
+   bis sie nichts mehr aufruft. Gibt den Text und die benutzten Werkzeuge zurück. */
+async function textMitWerkzeugen(systemText, turns, opt){
+  opt = opt || {};
+  const runden = Math.max(1, Number(opt.runden) || 6);
+  const lauf = opt.werkzeug || werkzeugEinzeln;
+  const verlauf = (turns || []).slice();
+  const spuren = [];
+  const kette = opt.modell ? [opt.modell].concat(ARBEIT_MODELLE) : ARBEIT_MODELLE.slice();
+  let modell = null, letzter = null;
+  for(let r = 0; r < runden; r++){
+    let j = null;
+    if(!modell){
+      for(const k of kette){
+        try{ j = await arbAnfrage(k, systemText, verlauf, opt); modell = k; break; }
+        catch(e){
+          letzter = e;
+          if(/KONTINGENT/.test(e.message || "")) throw e;   /* Kontingent: kein Modell hilft */
+          feed("w", "Nachtarbeit: Modell „" + k + "“ geht nicht (" + (e.message || e) + ") – nächstes");
+        }
+      }
+      if(!j) throw letzter || new Error("Kein Modell hat geantwortet.");
+    }else{
+      j = await arbAnfrage(modell, systemText, verlauf, opt);
+    }
+    const kandidat = (j.candidates || [])[0] || {};
+    const teile = (kandidat.content && kandidat.content.parts) || [];
+    const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
+    const text = teile.map(t => (t && t.text) || "").join("").trim();
+    if(!calls.length) return {text: text, spuren: spuren, modell: modell};
+    verlauf.push({role: "model", parts: teile});
+    const antworten = [];
+    for(const c of calls){
+      const treffer = werkzeugNamenstreffer(c.name);
+      let ergebnis;
+      /* Ein kaputtes Werkzeug darf die Nacht nicht beenden – sie erfährt es und macht weiter. */
+      try{ ergebnis = await lauf(treffer.name, c.args || {}); }
+      catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e && e.message || e); }
+      spuren.push(treffer.name);
+      antworten.push({functionResponse: {name: treffer.name,
+        response: {result: String(ergebnis == null ? "" : ergebnis).slice(0, 4000)}}});
+    }
+    verlauf.push({role: "user", parts: antworten});
+  }
+  return {text: "(mehr als " + runden + " Werkzeug-Runden – ich halte hier an)", spuren: spuren, modell: modell};
+}
+
+/* ---------- Auswahl: welche Aufgaben nimmt sie mit in die Nacht ---------- */
+function arbMarkiert(name){
+  return (S.aufNacht || []).indexOf(String(name || "")) !== -1;
+}
+function arbMarkieren(name, an){
+  const liste = (S.aufNacht || []).filter(n => n !== name);
+  if(an) liste.push(name);
+  S.aufNacht = liste;
+  save();
+}
+/* Was kommt überhaupt in Frage? Notizen ohne „# Aufgabe:" sind keine Arbeitsaufträge –
+   er hatte solche in der Liste, die Mila nie abarbeiten kann (v13.11). */
+function arbSichtbar(alle){
+  return (alle || []).filter(a => a && !a.fertig && a.zustand !== "ignoriert" && a.zustand !== "abgelegt"
+    && (S.arbAuchNotizen || a.echte));
+}
+/* Markiert sie welche (ganz oder einzelne Schritte), nimmt sie nur die. Sonst alle offenen. */
+function arbReihe(alle){
+  const offen = arbSichtbar(alle);
+  const mark = offen.filter(a => arbMarkiert(a.name) || arbWahl(a.name).length);
+  return mark.length ? mark : offen;
+}
+/* ---------- Einzelne Schritte auswählen (v13.11) ---------- */
+function arbWahl(name){
+  const w = (S.arbWahl || {})[name];
+  return Array.isArray(w) ? w.slice() : [];
+}
+function arbWahlSetzen(name, nr, an){
+  const liste = arbWahl(name).filter(x => x !== nr);
+  if(an) liste.push(nr);
+  liste.sort((a, b) => a - b);
+  const karte = Object.assign({}, S.arbWahl || {});
+  if(liste.length) karte[name] = liste; else delete karte[name];
+  S.arbWahl = karte;
+  save();
+}
+function arbWahlLeeren(name){
+  const karte = Object.assign({}, S.arbWahl || {});
+  delete karte[name];
+  S.arbWahl = karte;
+  save();
+}
+/* Haken der Zeile: ✓ = ganze Aufgabe, – = nur einzelne Schritte, leer = nichts. */
+function arbHakenText(name){
+  if(arbMarkiert(name)) return "✓";
+  return arbWahl(name).length ? "–" : "";
+}
+function arbSchrittText(zeile){
+  return String(zeile || "").replace(/^\s*- \[ \]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim();
+}
+function arbOffenZahl(text){
+  return String(text || "").split("\n").filter(z => /^\s*- \[ \]/.test(z)).length;
+}
+function arbSystem(){
+  return (S.briefing || "") + "\n\n" + [
+    "NACHTARBEIT. Es ist Nacht, der Nutzer schläft und ist nicht da. Du arbeitest allein.",
+    "Es gibt keinen Gesprächspartner: stelle ihm keine Rückfragen, du bekommst jetzt keine Antwort.",
+    "Du machst genau EINEN Schritt nach dem anderen und trägst jedes Ergebnis mit dem Werkzeug",
+    "„aufgabe_weiter“ in die Aufgabendatei ein (pfad, ergebnis = kurz und konkret, status = fertig).",
+    "Wenn ein Schritt ohne seine Entscheidung nicht weitergeht: trage ihn ebenfalls mit",
+    "„aufgabe_weiter“ ein, aber status = problem und ergebnis = die Frage in einem Satz.",
+    "Erfinde nichts. Wenn ein Werkzeug nicht geht oder du etwas nicht prüfen kannst, schreib genau das",
+    "als Problem hinein – lieber eine offene Frage als ein erfundenes Ergebnis.",
+    "Arbeite mit deinen Werkzeugen (web_suche, seite_lesen, datei_schreiben, rechnen, notizen_suchen …),",
+    "wenn der Schritt Recherche oder Rechnen verlangt. ",
+    "Verlangt ein Schritt einen Bericht, eine Zusammenfassung, eine Liste oder eine Anleitung, dann schreib",
+    "das Ergebnis als WIRKLICHE Datei mit „datei_schreiben“ (z. B. 10_Wissen/… oder 40_Berichte/…) und nenne",
+    "den Pfad im Ergebnis – ein Satz im Verlauf ist dann zu wenig. ",
+    "Am Ende antworte in einem Satz, was du getan hast."
+  ].join(" ");
+}
+function arbAuftrag(a, text, schritt, nummer){
+  const inhalt = String(text || "").slice(0, 4000);
+  return "AUFGABE: " + a.titel + "\nDATEI: " + a.pfad + "\n\n"
+    + "Der Schritt, den du JETZT machst (nur diesen einen, Nummer " + (nummer || 1) + "):\n«" + schritt + "»\n\n"
+    + "So steht die Datei gerade:\n---\n" + inhalt + "\n---\n\n"
+    + "Mach diesen Schritt jetzt wirklich (Werkzeuge benutzen, wenn nötig) und trage das Ergebnis mit "
+    + "aufgabe_weiter ein – pfad = \"" + a.pfad + "\", nummer = " + (nummer || 1)
+    + ", ergebnis = was dabei herauskam, status = \"fertig\". "
+    + "Geht es nicht ohne ihn: status = \"problem\" und die Frage als ergebnis.";
+}
+/* Ihre Frage bleibt nicht nur im Fenster: sie steht danach in der Aufgabendatei,
+   das Kästchen bleibt offen – so geht der Schritt nicht verloren. */
+async function arbFrageFesthalten(pfad, schritt, frage){
+  try{
+    const datei = await dateiHolen(pfad);
+    const stempel = new Date().toLocaleString("de-DE", {hour12: false});
+    const text = String(datei.text || "").replace(/\s*$/, "\n");
+    const zeile = "- [" + stempel + "] **Frage:** " + String(schritt || "") + " → "
+      + String(frage || "").replace(/\s+/g, " ").slice(0, 400) + "\n";
+    await driveUpload("files/" + datei.datei.id, text + zeile);
+    return true;
+  }catch(e){ return false; }
+}
+let ARB = {laeuft: false, stopp: false, reihe: [], i: 0, schritte: 0, fragen: [], results: [], start: 0, log: []};
+function arbLog(zeile){
+  const zeit = new Date().toLocaleTimeString("de-DE", {hour12: false});
+  ARB.log.push(zeit + " · " + zeile);
+  if(ARB.log.length > 300) ARB.log.shift();
+  const box = $("arbLog");
+  if(box){ box.textContent = ARB.log.join("\n"); box.scrollTop = box.scrollHeight; }
+  feed("", "Nachtarbeit · " + zeile);
+}
+function arbStandText(t){
+  const el = $("arbStand"); if(el) el.textContent = t;
+  feed("ok", "Nachtarbeit: " + t);
+}
+function arbPunkt(an){
+  const p = $("arbPunkt"); if(p) p.className = "arbPunkt" + (an ? " laeuft" : "");
+  /* Läuft sie, soll man das auf einen Blick sehen (seine Rückmeldung: „zu präsent, aber ich will wissen, dass sie arbeitet"). */
+  const st = $("arbStand");
+  if(st){ st.style.color = an ? "#e9e4ff" : ""; st.style.fontWeight = an ? "600" : ""; }
+}
+/* v13.12 – zwei Seiten statt einer überfüllten: „Auswählen" und „Lauf".
+   Wischen nach links = Lauf, nach rechts = Auswahl. */
+function arbTabZeigen(seite){
+  const s2 = seite === "lauf" ? "lauf" : "wahl";
+  document.querySelectorAll(".arbTab").forEach(b => b.classList.toggle("on", b.dataset.seite === s2));
+  if($("arbSeiteWahl")) $("arbSeiteWahl").style.display = s2 === "wahl" ? "" : "none";
+  if($("arbSeiteLauf")) $("arbSeiteLauf").style.display = s2 === "lauf" ? "" : "none";
+}
+function arbWischBinden(){
+  const karte = document.querySelector(".arbCard");
+  if(!karte || karte.dataset.wisch) return;
+  karte.dataset.wisch = "1";
+  let x0 = null, y0 = null;
+  karte.addEventListener("touchstart", e => {
+    const t = e.touches && e.touches[0]; if(!t) return;
+    x0 = t.clientX; y0 = t.clientY;
+  }, {passive: true});
+  karte.addEventListener("touchend", e => {
+    if(x0 == null) return;
+    const t = e.changedTouches && e.changedTouches[0]; if(!t) return;
+    const dx = t.clientX - x0, dy = t.clientY - y0;
+    x0 = null;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6) arbTabZeigen(dx < 0 ? "lauf" : "wahl");
+  }, {passive: true});
+}
+async function arbPanelAuf(){
+  const p = $("arbPanel"); if(p) p.classList.add("open");
+  arbWischBinden();
+  arbTabZeigen(ARB.laeuft ? "lauf" : "wahl");
+  arbPunkt(ARB.laeuft);
+  /* v13.8: den letzten Bericht auch nach einem Neustart noch anbieten */
+  if($("arbKopie")) $("arbKopie").style.display = (S.arbLetzter && S.arbLetzter.text) ? "" : "none";
+  if($("arbNotizen")) $("arbNotizen").textContent = S.arbAuchNotizen ? "alle Dateien" : "nur Aufträge";
+  if($("arbKopieFeld")) $("arbKopieFeld").style.display = "none";
+  if($("arbLog") && !ARB.log.length) $("arbLog").textContent = "– noch nichts gelaufen –";
+  await arbListeFuellen();
+}
+function arbPanelZu(){ const p = $("arbPanel"); if(p) p.classList.remove("open"); }
+let arbOffenName = "";   /* v13.12: welche Aufgabe aufgeklappt ist – übersteht das Neuzeichnen */
+async function arbListeFuellen(){
+  const box = $("arbListe");
+  if(!box) return;
+  box.innerHTML = "<span style='opacity:.7'>Lade …</span>";
+  const alle = await aufgabenDaten();
+  const offen = arbSichtbar(alle);
+  if(!offen.length){
+    box.innerHTML = "<div style='opacity:.8'>" + (aufgabenStand || "Nichts offen – dann gibt es nichts zu tun.") + "</div>";
+    if($("arbFuss")) $("arbFuss").textContent = "";
+    if($("arbLos")) $("arbLos").disabled = true;
+    if($("arbAlle")) $("arbAlle").style.display = "none";
+    if($("arbKeine")) $("arbKeine").style.display = "none";
+    return;
+  }
+  box.innerHTML = "";
+  /* v13.12: sobald etwas gewählt ist, verschwindet der Rest hinter einer Zeile. */
+  const gewaehlt = offen.filter(a => arbMarkiert(a.name) || arbWahl(a.name).length);
+  const zusammen = gewaehlt.length > 0 && !S.arbZeigAlle;
+  const zeigeListe = zusammen ? gewaehlt : offen;
+  const versteckt = offen.length - zeigeListe.length;
+  for(const a of zeigeListe){
+    const block = document.createElement("div");
+    block.className = "arbBlock";
+    const d = document.createElement("div");
+    d.className = "arbZeile" + ((arbMarkiert(a.name) || arbWahl(a.name).length) ? " an" : "");
+    d.dataset.name = a.name;
+    const haken = document.createElement("span");
+    haken.className = "arbHaken" + (arbWahl(a.name).length ? " halb" : "");
+    haken.textContent = arbHakenText(a.name);
+    haken.onclick = (ev) => {
+      ev.stopPropagation();
+      const an = !arbMarkiert(a.name);
+      arbMarkieren(a.name, an);
+      if(an) arbWahlLeeren(a.name);
+      arbListeFuellen();      /* damit der Rest zusammenklappt bzw. wieder auftaucht */
+    };
+    const mitte = document.createElement("div");
+    mitte.className = "arbMitte";
+    const b = document.createElement("b");
+    b.textContent = a.titel;
+    const klein = document.createElement("span");
+    klein.className = "arbKlein";
+    klein.textContent = a.erledigt + "/" + a.gesamt + (a.echte ? "" : " · Notiz") 
+      + (arbWahl(a.name).length ? " · " + arbWahl(a.name).length + " Schritt(e)" : "");
+    mitte.appendChild(b); mitte.appendChild(klein);
+    const pfeil = document.createElement("span");
+    pfeil.className = "arbPfeil";
+    pfeil.textContent = "▸";
+    d.appendChild(haken); d.appendChild(mitte); d.appendChild(pfeil);
+    /* Die Zeile klappt die Schritte auf – dort wählt er aus, was gemacht werden soll. */
+    const stepsBox = document.createElement("div");
+    stepsBox.className = "arbSteps";
+    stepsBox.style.display = arbOffenName === a.name ? "" : "none";
+    if(arbOffenName === a.name) pfeil.textContent = "▾";
+    const bauen = () => {
+      stepsBox.innerHTML = "";
+      const liste = a.schrittListe || [];
+      const offene = liste.filter(x => x.art === " ");
+      if(!offene.length){
+        stepsBox.innerHTML = "<div class='arbStepNotiz'>Nichts offen.</div>";
+        return;
+      }
+      const ganz = document.createElement("div");
+      ganz.className = "arbStep alle";
+      ganz.textContent = "Ganze Aufgabe (" + offene.length + " offene Schritte)";
+      ganz.onclick = () => { const an = !arbMarkiert(a.name); arbMarkieren(a.name, an);
+        if(an) arbWahlLeeren(a.name);
+        arbListeFuellen(); };
+      stepsBox.appendChild(ganz);
+      for(const st of liste){
+        const zeile = document.createElement("div");
+        const zu = st.art !== " ";
+        const gewaehlt = arbWahl(a.name).indexOf(st.nr) !== -1;
+        zeile.className = "arbStep" + (zu ? " zu" : "") + (gewaehlt ? " an" : "");
+        const k = document.createElement("span");
+        k.className = "arbStepK";
+        k.textContent = zu ? (st.art === "!" ? "⚠" : "✓") : (gewaehlt ? "✓" : "");
+        const t = document.createElement("span");
+        t.className = "arbStepT";
+        t.textContent = st.nr + ". " + st.text;
+        zeile.appendChild(k); zeile.appendChild(t);
+        if(!zu) zeile.onclick = () => {
+          arbWahlSetzen(a.name, st.nr, !gewaehlt);
+          arbListeFuellen();
+        };
+        stepsBox.appendChild(zeile);
+      }
+    };
+    d.onclick = () => {
+      const auf = arbOffenName !== a.name;
+      arbOffenName = auf ? a.name : "";
+      if(auf) bauen();
+      stepsBox.style.display = auf ? "" : "none";
+      pfeil.textContent = auf ? "▾" : "▸";
+    };
+    if(arbOffenName === a.name) bauen();
+    block.appendChild(d); block.appendChild(stepsBox);
+    box.appendChild(block);
+  }
+  if(versteckt > 0){
+    const mehr = document.createElement("button");
+    mehr.className = "ghost";
+    mehr.style.cssText = "width:100%;height:36px;margin-top:8px;border-radius:10px;font-size:12.5px;color:#a99bff";
+    mehr.textContent = "＋ " + versteckt + " weitere Aufgabe(n) anzeigen";
+    mehr.onclick = () => { S.arbZeigAlle = true; save(); arbListeFuellen(); };
+    box.appendChild(mehr);
+  }
+  arbFussAktualisieren();
+}
+/* Zählt nur die Beschriftung neu – die Liste selbst bleibt stehen (kein Springen). */
+function arbFussAktualisieren(anzahl){
+  const anzahlDa = (typeof anzahl === "number") ? anzahl : document.querySelectorAll("#arbListe .arbZeile").length;
+  const markZahl = document.querySelectorAll("#arbListe .arbZeile.an").length;
+  const f = $("arbFuss");
+  if(f) f.textContent = markZahl ? markZahl + " / " + anzahlDa + " gewählt" : anzahlDa + " offen";
+  const alleK = $("arbAlle");
+  if(alleK) alleK.style.display = anzahlDa ? "" : "none";
+  const keine = $("arbKeine");
+  if(keine) keine.style.display = markZahl ? "" : "none";
+  const nur = $("arbNurWahl");
+  if(nur){
+    nur.style.display = markZahl ? "" : "none";
+    nur.textContent = S.arbZeigAlle ? "weniger" : "alle zeigen";
+  }
+  if($("arbLos")) $("arbLos").disabled = !anzahlDa;
+}
+/* Alle auf einmal – das war der eigentliche Fummelpunkt. */
+function arbAlleWaehlen(an){
+  document.querySelectorAll("#arbListe .arbZeile").forEach(z => {
+    const name = z.dataset.name;
+    arbMarkieren(name, an);
+    if(an) arbWahlLeeren(name);
+  });
+  arbListeFuellen();
+}
+
+/* Eine Aufgabe abarbeiten: Schritt für Schritt, aber immer nur so weit,
+   wie sie ohne ihn weiterkommt. */
+async function arbAufgabe(a){
+  const maxSchritte = Math.max(1, Number(S.arbSchritte) || 6);
+  /* v13.11: Hat er einzelne Schritte gewählt, macht sie nur die. Sonst alle offenen. */
+  const erlaubt = arbMarkiert(a.name) ? null : (arbWahl(a.name).length ? arbWahl(a.name) : null);
+  arbLog("▸ " + a.titel + (erlaubt ? " (Schritte " + erlaubt.join(", ") + ")" : ""));
+  for(let n = 1; n <= maxSchritte; n++){
+    if(ARB.stopp) return;
+    if(ARB.start && (Date.now() - ARB.start) > Math.max(5, Number(S.arbMaxMin) || 240) * 60000){
+      ARB.stopp = true;
+      arbLog("⏹ Zeit ist um – ich höre für heute Nacht auf.");
+      return;
+    }
+    let datei = null;
+    try{ datei = await dateiHolen(a.pfad); }
+    catch(e){ arbLog("  Datei nicht lesbar: " + (e && e.message || e)); return; }
+    const zeilen = String(datei.text || "").split("\n");
+    const schrittZeilen = aufgabeSchrittZeilen(zeilen);
+    const kandidaten = [];
+    schrittZeilen.forEach((o, idx) => {
+      if(!/^\s*- \[ \]/.test(o.z)) return;
+      if(erlaubt && erlaubt.indexOf(idx + 1) === -1) return;
+      kandidaten.push({nr: idx + 1, text: arbSchrittText(o.z)});
+    });
+    if(!kandidaten.length){
+      if(!erlaubt){
+        const wie = aufgabeWiederholung(datei.text);
+        if(wie){
+          const r = await aufgabeWiederholen(a.pfad);
+          arbLog("  🔁 " + r.replace(/\s+/g, " "));
+        }else{
+          arbLog("  alles erledigt – nichts mehr offen");
+        }
+      }else{
+        arbLog("  die gewählten Schritte sind erledigt");
+      }
+      return;
+    }
+    const ziel = kandidaten[0];
+    arbStandText("Aufgabe " + (ARB.i + 1) + " von " + ARB.reihe.length + ": " + a.titel + " – " + ziel.text);
+    arbLog("  Schritt " + ziel.nr + ": " + ziel.text);
+    let antwort = "";
+    try{
+      const r = await textMitWerkzeugen(arbSystem(),
+        [{role: "user", parts: [{text: arbAuftrag(a, datei.text, ziel.text, ziel.nr)}]}],
+        {runden: 8, max: 4096});
+      antwort = r.text || "";
+      if(r.modell) ARB.modell = r.modell;
+      if(r.spuren.length) arbLog("  Werkzeuge: " + r.spuren.join(", "));
+    }catch(e){
+      const m = e && e.message || String(e);
+      arbLog("  Fehler: " + m);
+      if(/KONTINGENT/.test(m)){ ARB.stopp = true; ARB.kontingent = true; return; }
+      ARB.fragen.push({titel: a.titel, pfad: a.pfad, frage: "Der Schritt „" + ziel.text + "“ ist gescheitert: " + m});
+      return;
+    }
+    /* Kontrolle in der Datei – nicht im Gerede: ist genau dieser Schritt zu? */
+    let nach = "";
+    try{ nach = (await dateiHolen(a.pfad)).text || ""; }catch(e){}
+    const nachZeilen = aufgabeSchrittZeilen(String(nach).split("\n"));
+    const zielNach = nachZeilen[ziel.nr - 1];
+    const geschlossen = !!zielNach && !/^\s*- \[ \]/.test(zielNach.z);
+    if(!geschlossen){
+      const problem = (String(nach).match(/\*\*Problem:\*\*\s*(.+)/) || [])[1];
+      const frage = (problem || antwort || "Sie ist hier nicht weitergekommen.").replace(/\s+/g, " ").slice(0, 400);
+      if(!problem && await arbFrageFesthalten(a.pfad, ziel.text, frage)) arbLog("  Frage in der Datei vermerkt");
+      ARB.fragen.push({titel: a.titel, pfad: a.pfad, frage: frage});
+      arbLog("  ⏸ liegen gelassen, du wirst gefragt: " + frage.slice(0, 120));
+      return;
+    }
+    ARB.schritte++;
+    const erg = verlaufErgebnis(nach, ziel.text);
+    if(erg){
+      ARB.results.push({titel: a.titel, schritt: ziel.text, ergebnis: erg});
+      arbLog("  ↳ " + erg.slice(0, 160));
+    }
+    arbLog("  ✓ erledigt");
+    const rest = arbOffenZahl(nach);
+    if(!rest){ arbLog("  das war der letzte Schritt – Aufgabe fertig"); return; }
+  }
+  arbLog("  (Feierabend für diese Aufgabe – " + maxSchritte + " Schritte sind für eine Nacht genug)");
+}
+/* Was bei einem Schritt wirklich herauskam – aus der Verlaufszeile der Datei. */
+function verlaufErgebnis(text, schritt){
+  const zeilen = String(text || "").split("\n").filter(z => /^-\s*\[[^\]]{2,}\]/.test(z.trim()));
+  for(let i = zeilen.length - 1; i >= 0; i--){
+    const z = zeilen[i];
+    if(schritt && z.indexOf(schritt) === -1) continue;
+    const pfeil = z.indexOf("→");
+    if(pfeil === -1) continue;
+    const erg = z.slice(pfeil + 1).replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+    if(erg) return erg;
+  }
+  return "";
+}
+
+/* Der Bericht als Text – derselbe Wortlaut für die Datei in Drive und fürs Kopieren.
+   v13.8: damit kann er mir den Lauf schicken, ohne etwas abzutippen. */
+function arbBerichtInhalt(){
+  const d = new Date();
+  const wahl = (S.aufNacht || []).length
+    ? "markiert (" + (S.aufNacht || []).length + ")" : "alle offenen";
+  const kopf = "# Nachtarbeit " + VERSION + " · " + d.toLocaleString("de-DE", {hour12: false}) + "\n"
+    + "Aufgaben: " + ARB.reihe.length + " · Auswahl: " + wahl
+    + " · Schritte erledigt: " + ARB.schritte
+    + " · Fragen: " + ARB.fragen.length + "\n"
+    + "Modell: " + (ARB.modell || "–") + " · Anschluss: " + (upDriveBereit() ? "Drive verbunden" : "kein Drive")
+    + (ARB.stopp ? " · vorzeitig beendet" : "") + "\n\n"
+    + "Das habe ich gemacht:\n\n";
+  const ergebnisse = (ARB.results || []).length
+    ? "\nErgebnisse:\n" + ARB.results.map((e, i) => (i + 1) + ". " + e.titel + " · " + e.schritt + "\n   " + e.ergebnis).join("\n") + "\n"
+    : "";
+  const fragen = ARB.fragen.length
+    ? "\nFragen an dich:\n" + ARB.fragen.map((f, i) => (i + 1) + ". " + f.titel + " (" + f.pfad + ")\n   " + f.frage).join("\n") + "\n"
+    : "\nKeine Fragen offen.\n";
+  return kopf + ARB.log.map(z => "- " + z).join("\n") + "\n" + ergebnisse + fragen;
+}
+async function arbNachtbericht(){
+  if(!S.driveFolderId) return "";
+  const d = new Date();
+  const zwei = n => String(n).padStart(2, "0");
+  const pfad = TASK_ORDNER + "/_Nacht-" + d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate()) + ".md";
+  const inhalt = arbBerichtInhalt()
+    + "\n## Am Morgen\n\nAntworte einfach im Gespräch – ich lese die Datei und mache weiter.\n";
+  try{
+    const r = await dateiSchreiben(pfad, inhalt, "neu");
+    return /Link:/.test(String(r)) ? pfad : "";
+  }catch(e){ return ""; }
+}
+async function arbStart(){
+  if(ARB.laeuft) return "Es läuft schon.";
+  if(!S.key) return "Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.";
+  if(!upDriveBereit()){
+    try{ await driveSicherstellen(); }catch(e){}
+    if(!upDriveBereit()) return "Ohne Drive kann ich nichts fortschreiben. Bitte einmal anmelden.";
+  }
+  const alle = await aufgabenDaten();
+  const reihe = arbReihe(alle);
+  if(!reihe.length) return "Nichts zu tun – es ist keine Aufgabe offen.";
+  ARB = {laeuft: true, stopp: false, reihe: reihe, i: 0, schritte: 0, fragen: [], results: [],
+    start: Date.now(), log: []};
+  arbPunkt(true);
+  if($("arbLos")) $("arbLos").style.display = "none";
+  if($("arbStopp")) $("arbStopp").style.display = "";
+  try{ await requestWake(); }catch(e){}
+  arbTabZeigen("lauf");
+  arbLog("Gute Nacht. " + reihe.length + " Aufgabe(n), Bildschirm bleibt an.");
+  const wach = ("wakeLock" in navigator);
+  if($("arbFuss")) $("arbFuss").textContent = wach
+    ? "Bildschirm bleibt an, solange die App im Vordergrund ist. Handy ans Ladegerät."
+    : "Dieser Browser kann den Bildschirm nicht wachhalten – dann bitte in den Einstellungen „Bildschirm nie aus“.";
+  for(ARB.i = 0; ARB.i < ARB.reihe.length; ARB.i++){
+    if(ARB.stopp) break;
+    await arbAufgabe(ARB.reihe[ARB.i]);
+  }
+  ARB.laeuft = false;
+  arbPunkt(false);
+  if($("arbLos")) $("arbLos").style.display = "";
+  if($("arbStopp")) $("arbStopp").style.display = "none";
+  const bericht = await arbNachtbericht();
+  /* v13.8: den Bericht aufheben – auch nach einem Neuladen der Seite. */
+  try{ S.arbLetzter = {wann: Date.now(), text: arbBerichtInhalt().slice(0, 6000)}; save(); }catch(e){}
+  if($("arbKopie")) $("arbKopie").style.display = "";
+  const ende = ARB.stopp
+    ? (ARB.kontingent ? "Kontingent aufgebraucht – ich habe angehalten." : "Angehalten.")
+    : "Fertig für heute Nacht.";
+  arbStandText(ende);
+  const zeilen = [ende + " " + ARB.schritte + " Schritt(e) erledigt"
+    + (ARB.fragen.length ? ", " + ARB.fragen.length + " Frage(n) liegen für dich." : ", keine Fragen.")];
+  /* v13.11: er wollte sehen, WAS dabei herauskam – nicht nur „ich bin fertig". */
+  if((ARB.results || []).length){
+    zeilen.push("", "Was dabei herauskam:");
+    ARB.results.slice(0, 12).forEach((e, i) => zeilen.push((i + 1) + ". " + e.schritt + " – " + e.ergebnis.slice(0, 220)));
+  }
+  if(ARB.fragen.length){
+    zeilen.push("");
+    ARB.fragen.forEach((f, i) => zeilen.push((i + 1) + ". " + f.titel + ": " + f.frage));
+  }
+  if(bericht) zeilen.push("", "Alles nachzulesen in " + bericht + ".");
+  zeilen.push("", "Handy darf jetzt wieder schlafen.");
+  try{ bubble(zeilen.join("\n"), "her"); }catch(e){}
+  try{ toast(ende, 10000); }catch(e){}
+  /* v13.11: die Liste zeigte nach dem Lauf noch „0/4" – jetzt wird sie frisch geholt. */
+  try{ await aufgabenVorladen(); }catch(e){}
+  try{ if($("arbPanel") && $("arbPanel").classList.contains("open")) await arbListeFuellen(); }catch(e){}
+  try{ if($("aufPanel") && $("aufPanel").classList.contains("open")) await aufPanelFuellen(); }catch(e){}
+  return zeilen.join("\n");
+}
+/* Bericht in die Zwischenablage – das ist der Zettel, den er mir schicken kann. */
+async function arbKopieren(){
+  const t = (S.arbLetzter && S.arbLetzter.text) || arbBerichtInhalt();
+  const feld = $("arbKopieFeld");
+  try{
+    await navigator.clipboard.writeText(t);
+    toast("Nachtbericht kopiert (" + t.length + " Zeichen) – jetzt einfügen, wo du willst.", 5000);
+    if(feld) feld.style.display = "none";
+    return t;
+  }catch(e){
+    if(feld){
+      feld.value = t; feld.style.display = "block";
+      try{ feld.select(); }catch(e2){}
+      toast("Kopieren ging nicht automatisch – der Text steht im Feld, lange drücken und kopieren.", 9000);
+    }
+    return t;
+  }
+}
+function arbStopp(){
+  ARB.stopp = true;
+  arbLog("⏹ Stopp von dir – ich höre nach dem laufenden Schritt auf.");
+}
+
+/* v13.11 – „man muss in die Aufgaben reingucken können": Datei lesbar anzeigen,
+   Schritte mit Haken, darunter der Verlauf mit den echten Ergebnissen. */
+function aufSehenHtml(text){
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const raus = [];
+  let kopf = [], imVerlauf = false;
+  for(const roh of String(text || "").split("\n")){
+    const z = roh.trim();
+    if(!z) continue;
+    if(/^#\s+Aufgabe:/.test(z)) continue;
+    if(/^##\s+Verlauf/i.test(z)){ raus.push("<div class='sehenKap'>Verlauf – was dabei herauskam</div>"); imVerlauf = true; continue; }
+    if(/^##\s+Schritte/i.test(z)){ raus.push("<div class='sehenKap'>Schritte</div>"); imVerlauf = false; continue; }
+    if(/^##\s+/.test(z)){ raus.push("<div class='sehenKap'>" + esc(z.replace(/^##\s+/, "")) + "</div>"); imVerlauf = false; continue; }
+    if(!imVerlauf){
+      const st = z.match(/^-\s*\[([ xX!\-])\]\s*(.*)$/);
+      if(st){
+        const ik = st[1] === " " ? "☐" : st[1] === "!" ? "⚠" : "✓";
+        const kl = st[1] === " " ? "off" : st[1] === "!" ? "pro" : "fer";
+        raus.push("<div class='sehenStep " + kl + "'><span class='sehenIc'>" + ik + "</span><span>"
+          + esc(st[2].replace(/^\s*\d+[.)]\s*/, "")) + "</span></div>");
+        continue;
+      }
+      if(/^\*\*/.test(z)){ raus.push("<div class='sehenZeile'>" + esc(z.replace(/\*\*/g, "")) + "</div>"); continue; }
+      kopf.push(z);
+      continue;
+    }
+    const v = z.match(/^-\s*\[([^\]]{2,})\]\s*(.*)$/);
+    if(v){
+      const st = String(v[1]).split(",");
+      const stempel = st.length > 1 ? st[1].trim() : st[0].trim();
+      let rest = v[2];
+      const pfeil = rest.indexOf("→");
+      let was = pfeil === -1 ? "" : rest.slice(0, pfeil).trim();
+      let erg = pfeil === -1 ? rest : rest.slice(pfeil + 1).trim();
+      const frage = /\*\*Frage:\*\*/.test(erg) || /\*\*Problem:\*\*/.test(erg);
+      raus.push("<div class='sehenErgZeile" + (frage ? " frage" : "") + "'>"
+        + "<div class='sehenZeit'>" + esc(stempel) + (was ? " · " + esc(was) : "") + "</div>"
+        + "<div class='sehenErg'>" + esc(erg.replace(/\*\*/g, "")) + "</div></div>");
+      continue;
+    }
+    raus.push("<div class='sehenZeile'>" + esc(z) + "</div>");
+  }
+  const oben = aufgabeWiederholung(text)
+    ? "<div class='sehenZeile'>Wiederholung: " + esc(aufgabeWiederholung(text)) + "</div>" : "";
+  return (kopf.length ? "<div class='sehenZeile'>" + kopf.map(esc).join(" · ") + "</div>" : "")
+    + oben + raus.join("");
+}
+let aufSehenPfad = "";
+async function aufSehen(pfad){
+  aufSehenPfad = String(pfad || "");
+  const f = $("aufSehen"), t = $("aufSehenTitel"), box = $("aufSehenText"), kopf = $("aufSehenKopf");
+  if(!f) return;
+  f.classList.add("open");
+  if(t) t.textContent = aufSehenPfad.split("/").pop() || "Aufgabe";
+  if(kopf) kopf.textContent = aufSehenPfad;
+  if(box) box.innerHTML = "<span style='opacity:.7'>Lade …</span>";
+  try{
+    const datei = await dateiHolen(aufSehenPfad);
+    const titel = (String(datei.text).match(/^#\s+Aufgabe:\s*(.+)$/m) || [])[1];
+    if(titel && t) t.textContent = titel.trim();
+    if(box) box.innerHTML = aufSehenHtml(datei.text);
+    if($("aufSehenWieder")) $("aufSehenWieder").style.display =
+      aufgabeWiederholung(datei.text) || /- \[[xX!\-]\]/.test(datei.text) ? "" : "none";
+  }catch(e){
+    if(box) box.innerHTML = "<div style='opacity:.85'>Die Aufgabe konnte ich nicht lesen ("
+      + String(e && e.message || e).replace(/</g, "&lt;") + ").</div>";
+  }
+}
+function aufSehenZu(){ const f = $("aufSehen"); if(f) f.classList.remove("open"); }
+async function aufSehenWeiter(){
+  const a = (aufgabenOffen || []).find(x => x.pfad === aufSehenPfad);
+  aufSehenZu();
+  if(a) aufgabeFortsetzen(a);
+  else toast("Diese Aufgabe ist nicht mehr offen – ich habe sie nur angezeigt.", 6000);
+}
+async function aufSehenWiederholen(){
+  const r = await aufgabeWiederholen(aufSehenPfad);
+  toast(r, 8000);
+  await aufSehen(aufSehenPfad);
+  try{ aufPanelFuellen(); }catch(e){}
+}
+function aufPanelAuf(){ const p = $("aufPanel"); if(p) p.classList.add("open"); aufPanelFuellen(); }
+function aufPanelZu(){ const p = $("aufPanel"); if(p) p.classList.remove("open"); }
+
+/* „Weiter" – sie macht genau dort weiter, wo sie stehengeblieben ist. */
+function aufgabeFortsetzen(a){
+  aufPanelZu();
+  const satz = "Mach bei der Aufgabe „" + a.titel + "“ weiter"
+    + (a.naechste ? " – als Nächstes: " + a.naechste : "")
+    + ". Nimm die Datei " + a.pfad + " und trag das Ergebnis mit aufgabe_weiter ein, wenn der Schritt fertig ist.";
+  try{
+    if(live && ws && ws.readyState === 1){
+      ws.send(JSON.stringify({clientContent: {turns: [{role: "user", parts: [{text: satz}]}], turnComplete: true}}));
+      feed("ok", "Aufgabe fortgesetzt: " + a.titel);
+      toast("Sie macht bei „" + a.titel + "“ weiter.", 4000);
+      try{ bubble("▶ " + satz, "me"); }catch(e){}
+      return true;
+    }
+  }catch(e){}
+  /* Kein laufendes Gespräch: den Satz in die Schreibzeile legen, damit er nur noch senden muss. */
+  const feld = $("chatIn") || document.querySelector("#textIn, textarea");
+  if(feld){ feld.value = satz; feld.focus(); }
+  toast("Gespräch starten – der Satz liegt schon in der Schreibzeile.", 6000);
+  return false;
+}
+
+/* ================= 3D (v13.5) ================= */
+/* =====================================================================
+   3D-Motor (v13.5) – kleine, eigene Rechnung, kein fremdes Paket.
+   Eine Szene besteht aus einfachen Teilen (Würfel, Zylinder, Kugel, Kegel).
+   Dieselbe Funktion zeichnet das Vorschaubild in der App UND wird als Text
+   in die erzeugte HTML-Datei eingebettet – so gibt es nur eine Wahrheit.
+   ===================================================================== */
+const S3_FORMEN = {
+  wuerfel:  {name: "Würfel/Quader"},
+  zylinder: {name: "Zylinder"},
+  kugel:    {name: "Kugel"},
+  kegel:    {name: "Kegel"},
+  platte:   {name: "Platte"}
+};
+function s3NormSzene(szene){
+  let roh = szene;
+  if(typeof roh === "string"){
+    try{ roh = JSON.parse(roh); }catch(e){ return {fehler: "Die Szene ist kein gültiges JSON (" + (e.message || e) + ")."}; }
+  }
+  if(!roh || typeof roh !== "object") return {fehler: "Es kam keine Szene an."};
+  const teile = Array.isArray(roh.teile) ? roh.teile : (Array.isArray(roh.parts) ? roh.parts : []);
+  if(!teile.length) return {fehler: "Die Szene hat keine Teile (Feld „teile“)."};
+  const raus = [], maengel = [];
+  const zahl = (v, std) => (isFinite(parseFloat(v)) ? parseFloat(v) : std);
+  teile.slice(0, 40).forEach((t, i) => {
+    const formRoh = String((t && (t.form || t.form_ || t.art)) || "").toLowerCase().trim();
+    const form = /w(ü|ue|u)rfel|box|quader|kubus/.test(formRoh) ? "wuerfel"
+      : /zylinder|rolle|rohr|walze/.test(formRoh) ? "zylinder"
+      : /kugel|sphere/.test(formRoh) ? "kugel"
+      : /kegel|cone/.test(formRoh) ? "kegel"
+      : /platte|scheibe|board/.test(formRoh) ? "platte" : "";
+    if(!form){ maengel.push("Teil " + (i + 1) + ": Form „" + (formRoh || "leer") + "“ kenne ich nicht (wuerfel, zylinder, kugel, kegel, platte)"); return; }
+    const groesse = zahl(t.groesse != null ? t.groesse : t.size, 0);
+    const p = {
+      form: form,
+      x: zahl(t.x, 0), y: zahl(t.y, 0), z: zahl(t.z, 0),
+      a: Math.max(0.05, zahl(t.breite != null ? t.breite : (t.a != null ? t.a : groesse), form === "platte" ? 3 : 1)),
+      b: Math.max(0.05, zahl(t.hoehe != null ? t.hoehe : (t.b != null ? t.b : groesse), form === "platte" ? 0.25 : 1)),
+      c: Math.max(0.05, zahl(t.tiefe != null ? t.tiefe : (t.c != null ? t.c : groesse), form === "platte" ? 3 : 1)),
+      r: Math.max(0.05, zahl(t.radius != null ? t.radius : (t.r != null ? t.r : groesse), 0.5)),
+      farbe: String(t.farbe || t.color || "#8b6cf6"),
+      name: String(t.name || t.bezeichnung || "").slice(0, 40)
+    };
+    raus.push(p);
+  });
+  if(!raus.length) return {fehler: "Kein Teil war verwendbar. " + maengel.join(" · ")};
+  const titel = String(roh.titel || roh.title || "").slice(0, 80);
+  return {teile: raus, titel: titel, maengel: maengel};
+}
+/* Alle Eckpunkte und Flächen eines Teils bauen (Reihenfolge: gegen den Uhrzeigersinn von außen). */
+function s3Flaechen(t){
+  const F = [];
+  /* GANZ WICHTIG: jedes Teil sitzt an seiner Stelle. Ohne diesen Versatz liegen alle Teile
+     übereinander im Ursprung – und das vorderste verdeckt alle anderen (Fehler bis v13.4). */
+  const dx = t.x || 0, dy = t.y || 0, dz = t.z || 0;
+  const add = (punkte) => F.push(punkte.map(p => [p[0] + dx, p[1] + dy, p[2] + dz]));
+  if(t.form === "wuerfel" || t.form === "platte"){
+    const x = t.a / 2, y = t.b / 2, z = t.c / 2;
+    const p = [[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+    const q = [[0,3,2,1],[4,5,6,7],[0,1,5,4],[3,7,6,2],[0,4,7,3],[1,2,6,5]];
+    q.forEach(f => add(f.map(i => p[i])));
+  }else if(t.form === "zylinder"){
+    const n = 24, r = t.r, h = t.b / 2;
+    for(let i = 0; i < n; i++){
+      const a1 = (i / n) * Math.PI * 2, a2 = ((i + 1) / n) * Math.PI * 2;
+      const x1 = Math.cos(a1) * r, z1 = Math.sin(a1) * r, x2 = Math.cos(a2) * r, z2 = Math.sin(a2) * r;
+      add([[x1,-h,z1],[x2,-h,z2],[x2,h,z2],[x1,h,z1]]);
+    }
+    const oben = [], unten = [];
+    for(let i = 0; i < n; i++){
+      const a = (i / n) * Math.PI * 2;
+      oben.push([Math.cos(a) * r, h, Math.sin(a) * r]);
+      unten.push([Math.cos(-a) * r, -h, Math.sin(-a) * r]);
+    }
+    add(oben); add(unten);
+  }else if(t.form === "kegel"){
+    const n = 24, r = t.r, h = t.b;
+    for(let i = 0; i < n; i++){
+      const a1 = (i / n) * Math.PI * 2, a2 = ((i + 1) / n) * Math.PI * 2;
+      add([[Math.cos(a1) * r, -h / 2, Math.sin(a1) * r],[Math.cos(a2) * r, -h / 2, Math.sin(a2) * r],[0, h / 2, 0]]);
+    }
+    const boden = [];
+    for(let i = 0; i < n; i++){
+      const a = (i / n) * Math.PI * 2;
+      boden.push([Math.cos(-a) * r, -h / 2, Math.sin(-a) * r]);
+    }
+    add(boden);
+  }else if(t.form === "kugel"){
+    const rings = 12, seg = 20, r = t.r;
+    for(let i = 0; i < rings; i++){
+      const p1 = (i / rings) * Math.PI, p2 = ((i + 1) / rings) * Math.PI;
+      for(let j = 0; j < seg; j++){
+        const t1 = (j / seg) * Math.PI * 2, t2 = ((j + 1) / seg) * Math.PI * 2;
+        add([
+          [r * Math.sin(p1) * Math.cos(t1), r * Math.cos(p1), r * Math.sin(p1) * Math.sin(t1)],
+          [r * Math.sin(p2) * Math.cos(t1), r * Math.cos(p2), r * Math.sin(p2) * Math.sin(t1)],
+          [r * Math.sin(p2) * Math.cos(t2), r * Math.cos(p2), r * Math.sin(p2) * Math.sin(t2)],
+          [r * Math.sin(p1) * Math.cos(t2), r * Math.cos(p1), r * Math.sin(p1) * Math.sin(t2)]
+        ]);
+      }
+    }
+  }
+  return F;
+}
+/* Zeichnet die Szene mit echter Tiefenprüfung (Z-Puffer) – so verdecken sich Teile richtig.
+   rx/ry in Bogenmaß. opt: {hintergrund, titel, ueberabtastung (1 oder 2)} */
+function s3Blick(szene, rx, ry, W, H, zoom){
+  const teile = szene.teile || [];
+  const alleF = [];
+  teile.forEach(t => s3Flaechen(t).forEach(f => alleF.push({f: f, t: t})));
+  let minX = 1e9, minY = 1e9, minZ = 1e9, maxX = -1e9, maxY = -1e9, maxZ = -1e9, n = 0;
+  alleF.forEach(o2 => o2.f.forEach(p => {
+    n++;
+    if(p[0] < minX) minX = p[0]; if(p[0] > maxX) maxX = p[0];
+    if(p[1] < minY) minY = p[1]; if(p[1] > maxY) maxY = p[1];
+    if(p[2] < minZ) minZ = p[2]; if(p[2] > maxZ) maxZ = p[2];
+  }));
+  if(!n) return null;
+  const mx = (minX + maxX) / 2, my = (minY + maxY) / 2, mz = (minZ + maxZ) / 2;
+  const cosY = Math.cos(ry), sinY = Math.sin(ry), cosX = Math.cos(rx), sinX = Math.sin(rx);
+  const dreh = (p) => {
+    const x0 = p[0] - mx, y0 = p[1] - my, z0 = p[2] - mz;
+    const x1 = x0 * cosY - z0 * sinY, z1 = x0 * sinY + z0 * cosY;
+    const y2 = y0 * cosX - z1 * sinX, z2 = y0 * sinX + z1 * cosX;
+    return [x1, y2, z2];
+  };
+  let gross = 0.001;
+  alleF.forEach(o2 => o2.f.forEach(p => {
+    const d = dreh(p);
+    gross = Math.max(gross, Math.abs(d[0]), Math.abs(d[1]), Math.abs(d[2]));
+  }));
+  const skala = ((Math.min(W, H) * 0.36) / gross) * (zoom > 0 ? zoom : 1);
+  const kamera = gross * 3.2;
+  const projekt = (p) => {
+    const d = dreh(p);
+    const z = kamera + d[2];
+    const f = (kamera / Math.max(0.001, z)) * skala;
+    return [W / 2 + d[0] * f, H / 2 - d[1] * f, z];
+  };
+  return {alleF: alleF, dreh: dreh, projekt: projekt, gross: gross, skala: skala, kamera: kamera,
+          mitte: [mx, my, mz]};
+}
+function s3Zeichnen(ctx, breite, hoehe, szene, rx, ry, opt){
+  const o = opt || {};
+  const ss = Math.max(1, Math.min(2, o.ueberabtastung || 1));
+  const W = Math.round(breite * ss), H = Math.round(hoehe * ss);
+  const blick = s3Blick(szene, rx, ry, W, H, o.zoom);
+  if(!blick) return false;
+  const alleF = blick.alleF, dreh = blick.dreh, projekt = blick.projekt;
+  /* Flächen vorbereiten: Farbe und Dreiecke bilden. */
+  const tris = [];
+  alleF.forEach(o2 => {
+    const f = o2.f;
+    const a = dreh(f[0]), b = dreh(f[1]), c = dreh(f[2]);
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const nrm = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const laenge = Math.hypot(nrm[0], nrm[1], nrm[2]) || 1;
+    let nx = nrm[0] / laenge, ny = nrm[1] / laenge, nz2 = nrm[2] / laenge;
+    if(nz2 > 0){ nx = -nx; ny = -ny; nz2 = -nz2; }
+    const lampe = [-0.42, 0.72, -0.55];
+    const ll = Math.hypot(lampe[0], lampe[1], lampe[2]);
+    const punkt = Math.max(0, (nx * lampe[0] + ny * lampe[1] + nz2 * lampe[2]) / ll);
+    const licht = 0.42 + 0.62 * punkt;
+    const farbe = s3Farbe(o2.t.farbe, licht);
+    const p3 = f.map(projekt);
+    for(let i = 1; i < p3.length - 1; i++){
+      tris.push([p3[0], p3[i], p3[i + 1], farbe, o2.t.name || o2.t.form]);
+    }
+  });
+  /* Bild aufbauen */
+  const hg = s3Farbe(o.hintergrund || "#0f0d18", 1);
+  const bild = ctx.createImageData(W, H);
+  const d = bild.data;
+  for(let i = 0; i < W * H; i++){
+    d[i * 4] = hg[0]; d[i * 4 + 1] = hg[1]; d[i * 4 + 2] = hg[2]; d[i * 4 + 3] = 255;
+  }
+  if(o.stat){ o.stat.tris = tris.length; o.stat.pixel = 0; o.stat.geprueft = 0; }
+  const zpu = new Float32Array(W * H).fill(1e9);
+  for(const tr of tris){
+    const [p0, p1, p2, col, wer] = tr;
+    const minx = Math.max(0, Math.floor(Math.min(p0[0], p1[0], p2[0])));
+    const maxx = Math.min(W - 1, Math.ceil(Math.max(p0[0], p1[0], p2[0])));
+    const miny = Math.max(0, Math.floor(Math.min(p0[1], p1[1], p2[1])));
+    const maxy = Math.min(H - 1, Math.ceil(Math.max(p0[1], p1[1], p2[1])));
+    if(o.stat){ o.stat.skip = o.stat.skip || {bounds:0, den:0, bary:0, z:0, nan:0}; }
+    if(!isFinite(minx) || !isFinite(maxx) || !isFinite(miny) || !isFinite(maxy)){ if(o.stat) o.stat.skip.nan++; continue; }
+    if(maxx < minx || maxy < miny){ if(o.stat) o.stat.skip.bounds++; continue; }
+    const den = (p1[1] - p2[1]) * (p0[0] - p2[0]) + (p2[0] - p1[0]) * (p0[1] - p2[1]);
+    if(Math.abs(den) < 1e-9){ if(o.stat) o.stat.skip.den++; continue; }
+    for(let y = miny; y <= maxy; y++){
+      for(let x = minx; x <= maxx; x++){
+        const px = x + 0.5, py = y + 0.5;
+        const w0 = ((p1[1] - p2[1]) * (px - p2[0]) + (p2[0] - p1[0]) * (py - p2[1])) / den;
+        const w1 = ((p2[1] - p0[1]) * (px - p2[0]) + (p0[0] - p2[0]) * (py - p2[1])) / den;
+        const w2 = 1 - w0 - w1;
+        if(w0 < 0 || w1 < 0 || w2 < 0){ if(o.stat) o.stat.skip.bary++; continue; }
+        if(o.stat) o.stat.geprueft = (o.stat.geprueft || 0) + 1;
+        const z = w0 * p0[2] + w1 * p1[2] + w2 * p2[2];
+        const idx = y * W + x;
+        if(z >= zpu[idx]){
+          if(o.stat){ o.stat.skip.z++; o.stat.zwer = o.stat.zwer || {}; o.stat.zwer[wer] = (o.stat.zwer[wer] || 0) + 1; }
+          continue;
+        }
+        zpu[idx] = z;
+        if(o.stat){
+          o.stat.pixel = (o.stat.pixel || 0) + 1;
+          o.stat.wer = o.stat.wer || {};
+          o.stat.wer[wer] = (o.stat.wer[wer] || 0) + 1;
+        }
+        d[idx * 4] = col[0]; d[idx * 4 + 1] = col[1]; d[idx * 4 + 2] = col[2];
+      }
+    }
+  }
+  if(ss > 1){
+    /* Zwischenbild in voller Größe malen und weich auf die Zielgröße rechnen */
+    const tmp = document.createElement("canvas");
+    tmp.width = W; tmp.height = H;
+    tmp.getContext("2d").putImageData(bild, 0, 0);
+    ctx.clearRect(0, 0, breite, hoehe);
+    ctx.drawImage(tmp, 0, 0, breite, hoehe);
+  }else{
+    ctx.putImageData(bild, 0, 0);
+  }
+  if(o.titel){
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.font = "600 " + Math.round(breite / 24) + "px system-ui, sans-serif";
+    ctx.fillText(o.titel, 16, 30);
+  }
+  return true;
+}
+/* Farbe aufhellen/abdunkeln – gibt [r,g,b] zurück */
+function s3Farbe(hex, licht){
+  let h = String(hex || "#8b6cf6").replace("#", "");
+  if(h.length === 3) h = h.split("").map(c => c + c).join("");
+  const nr = parseInt(h.slice(0, 2), 16), ng = parseInt(h.slice(2, 4), 16), nb = parseInt(h.slice(4, 6), 16);
+  const r = isFinite(nr) ? nr : 139, g = isFinite(ng) ? ng : 108, b = isFinite(nb) ? nb : 246;
+  const f = Math.max(0.25, Math.min(1.15, licht));
+  const m = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+  return [m(r), m(g), m(b)];
+}
+/* Alte Notiz: s3Misch bleibt als Name erhalten, falls etwas sie aufruft. */
+function s3Misch(hex, licht){ const c = s3Farbe(hex, licht); return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+/* Farbe aufhellen/abdunkeln: licht 0 = fast schwarz, 1 = Originalfarbe hell */
+function s3Misch(hex, licht){
+  let h = String(hex || "#8b6cf6").replace("#", "");
+  if(h.length === 3) h = h.split("").map(c => c + c).join("");
+  const nr = parseInt(h.slice(0, 2), 16), ng = parseInt(h.slice(2, 4), 16), nb = parseInt(h.slice(4, 6), 16);
+  const r = isFinite(nr) ? nr : 139, g = isFinite(ng) ? ng : 108, b = isFinite(nb) ? nb : 246;
+  const f = Math.max(0.22, Math.min(1.25, licht * 1.15));
+  const m = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+  return "rgb(" + m(r) + "," + m(g) + "," + m(b) + ")";
+}
+
+/* =====================================================================
+   3D-Datei (v13.5): aus einer einfachen Szene wird eine echte HTML-Datei,
+   die er auf dem Handy mit dem Finger dreht. Kein fremdes Paket, kein Netz.
+   ===================================================================== */
+async function szene3dBild(szene, breite, hoehe, rx, ry){
+  const c = document.createElement("canvas");
+  c.width = breite || 900; c.height = hoehe || 900;
+  const g = c.getContext("2d");
+  const blickOk = s3Zeichnen(g, c.width, c.height, szene, (rx == null ? -0.34 : rx), (ry == null ? 0.62 : ry),
+    {hintergrund: "#12101c", ueberabtastung: 2});
+  if(!blickOk) return null;
+  const du = c.toDataURL("image/png");
+  const b64 = String(du).split(",")[1] || "";
+  return {mime: "image/png", b64: b64, dataUrl: du};
+}
+function szene3dHtml(szene, titel){
+  const teile = szene.teile;
+  const name = titel || szene.titel || "3D-Modell";
+  const motor = [s3NormSzene, s3Flaechen, s3Farbe, s3Blick, s3Zeichnen].map(f => f.toString()).join("\n\n");
+  return "<!DOCTYPE html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
+    + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no\">\n"
+    + "<title>" + name.replace(/[<>&]/g, "") + "</title>\n"
+    + "<style>\n"
+    + "  *{box-sizing:border-box} html,body{margin:0;height:100%;background:#12101c;color:#ece9f7;"
+    + "font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;"
+    + "-webkit-user-select:none;user-select:none;touch-action:none}\n"
+    + "  #c{display:block;width:100%;height:100%;touch-action:none}\n"
+    + "  #kopf{position:fixed;left:0;right:0;top:0;padding:12px 14px;display:flex;gap:8px;align-items:center;"
+    + "background:linear-gradient(#12101ce6,#12101c00)}\n"
+    + "  #kopf b{flex:1;font-size:16px}\n"
+    + "  #fuss{position:fixed;left:0;right:0;bottom:0;padding:10px 14px 16px;display:flex;gap:8px;flex-wrap:wrap;"
+    + "justify-content:center;background:linear-gradient(#12101c00,#12101ce6)}\n"
+    + "  button{font:inherit;font-size:13px;color:#ece9f7;background:#241f36;border:1px solid #3b3355;"
+    + "border-radius:10px;padding:9px 12px}\n"
+    + "  #tipp{position:fixed;left:0;right:0;top:52%;text-align:center;font-size:13px;color:#9a93b8;"
+    + "pointer-events:none;transition:opacity .6s}\n"
+    + "</style>\n</head>\n<body>\n<canvas id=\"c\"></canvas>\n"
+    + "<div id=\"kopf\"><b>" + name + "</b></div>\n"
+    + "<div id=\"tipp\">mit dem Finger drehen · zwei Finger = größer</div>\n"
+    + "<div id=\"fuss\">\n"
+    + "  <button id=\"auto\">Drehen: an</button>\n"
+    + "  <button id=\"vorn\">von vorn</button>\n"
+    + "  <button id=\"seite\">von der Seite</button>\n"
+    + "  <button id=\"oben\">von oben</button>\n"
+    + "  <button id=\"reset\">zurück</button>\n"
+    + "</div>\n<script>\n"
+    + motor + "\n\n"
+    + "const SZENE = " + JSON.stringify({teile: teile, titel: name}) + ";\n"
+    + "const c = document.getElementById('c'), g = c.getContext('2d');\n"
+    + "let rx = -0.34, ry = 0.62, zoom = 1, auto = true, letzte = 0;\n"
+    + "function groesse(){ const d = Math.min(window.devicePixelRatio || 1, 2);\n"
+    + "  c.width = Math.round(c.clientWidth * d); c.height = Math.round(c.clientHeight * d); }\n"
+    + "function zeichne(){ s3Zeichnen(g, c.width, c.height, SZENE, rx, ry, {hintergrund:'#12101c', ueberabtastung:1, zoom: zoom}); }\n"
+    + "function schleife(t){ if(auto){ if(letzte){ ry += (t - letzte) * 0.00035; } letzte = t; zeichne(); }\n"
+    + "  else { letzte = 0; } requestAnimationFrame(schleife); }\n"
+    + "groesse(); zeichne(); requestAnimationFrame(schleife);\n"
+    + "window.addEventListener('resize', () => { groesse(); zeichne(); });\n"
+    + "let zieht = false, lx = 0, ly = 0, pinch = 0;\n"
+    + "function naehe(e){ return Array.from(e.touches || []).map(function(t){ return Math.hypot(t.clientX - (e.touches[0]||t).clientX, t.clientY - (e.touches[0]||t).clientY); }); }\n"
+    + "c.addEventListener('pointerdown', function(e){ zieht = true; lx = e.clientX; ly = e.clientY; auto = false; setzeAutoText(); tippAus(); });\n"
+    + "c.addEventListener('pointermove', function(e){ if(!zieht) return;\n"
+    + "  ry += (e.clientX - lx) * 0.011; rx += (e.clientY - ly) * 0.011;\n"
+    + "  rx = Math.max(-1.45, Math.min(1.45, rx)); lx = e.clientX; ly = e.clientY; zeichne(); });\n"
+    + "['pointerup','pointercancel','pointerleave'].forEach(function(n){ c.addEventListener(n, function(){ zieht = false; }); });\n"
+    + "c.addEventListener('wheel', function(e){ e.preventDefault(); zoom = Math.max(0.4, Math.min(3, zoom * (e.deltaY < 0 ? 1.08 : 0.93))); zeichne(); }, {passive:false});\n"
+    + "let abstand = 0;\n"
+    + "c.addEventListener('touchstart', function(e){ if(e.touches.length === 2){ abstand = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); auto = false; setzeAutoText(); } }, {passive:true});\n"
+    + "c.addEventListener('touchmove', function(e){ if(e.touches.length === 2){\n"
+    + "  const a = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);\n"
+    + "  if(abstand) { zoom = Math.max(0.4, Math.min(3, zoom * (a / abstand))); zeichne(); }\n"
+    + "  abstand = a; e.preventDefault(); } }, {passive:false});\n"
+    + "function setzeAutoText(){ document.getElementById('auto').textContent = 'Drehen: ' + (auto ? 'an' : 'aus'); }\n"
+    + "function tippAus(){ const t = document.getElementById('tipp'); if(t) t.style.opacity = 0; }\n"
+    + "document.getElementById('auto').onclick = function(){ auto = !auto; letzte = 0; setzeAutoText(); if(auto) requestAnimationFrame(schleife); };\n"
+    + "document.getElementById('vorn').onclick = function(){ auto = false; setzeAutoText(); rx = 0; ry = 0; zeichne(); };\n"
+    + "document.getElementById('seite').onclick = function(){ auto = false; setzeAutoText(); rx = 0; ry = Math.PI / 2; zeichne(); };\n"
+    + "document.getElementById('oben').onclick = function(){ auto = false; setzeAutoText(); rx = -1.4; ry = 0; zeichne(); };\n"
+    + "document.getElementById('reset').onclick = function(){ auto = true; setzeAutoText(); rx = -0.34; ry = 0.62; zoom = 1; zeichne(); };\n"
+    + "setTimeout(tippAus, 6000);\n"
+    + "<\/script>\n</body>\n</html>\n";
+}
+/* Das Werkzeug: Szene prüfen, Vorschaubild zeigen, Datei bauen, alles prüfen. */
+async function modell3dDatei(titel, szeneRoh, nameRoh, beschreibung){
+  const szene = s3NormSzene(szeneRoh);
+  if(szene.fehler) return "Das Modell konnte ich nicht bauen: " + szene.fehler
+    + " Schick mir die Szene als JSON mit Feld „teile“, je Teil {form, x, y, z, breite/hoehe/tiefe/radius, farbe}.";
+  const titel3 = String(titel || szene.titel || "3D-Modell").slice(0, 60);
+  const dateiName = dateiSaubererName(nameRoh || titel3.toLowerCase().replace(/[^a-z0-9]+/g, "-"), ".html");
+  /* 1. Vorschaubild – das ist zugleich ihre Selbstprüfung und sein erster Blick */
+  const bild = await szene3dBild(szene, 900, 900);
+  if(!bild) return "Die Szene ergab kein Bild – bitte prüfe die Zahlen (Positionen und Größen).";
+  try{ bildInDenChat(bild.dataUrl, titel3 + " · Vorschau"); }catch(e){}
+  /* 2. Die echte Datei */
+  const html = szene3dHtml(szene, titel3);
+  const blob = new Blob([html], {type: "text/html;charset=utf-8"});
+  const kb = Math.max(1, Math.round(html.length / 1024));
+  try{ dateiInDenChat(blob, dateiName, dateiName + " · " + kb + " KB · zum Drehen"); }catch(e){}
+  let ort = "Der Knopf zum Öffnen steht im Chat.";
+  if(typeof upDriveBereit === "function" && upDriveBereit() && typeof anhangHochladen === "function"){
+    try{
+      const meta = await anhangHochladen(new File([blob], dateiName, {type: "text/html"}), true);
+      if(meta && meta.id) ort = "Sie liegt auch im Vault unter " + WORKSPACE + "/" + meta.name
+        + " (Link: https://drive.google.com/file/d/" + meta.id + "/view).";
+    }catch(e){}
+  }
+  /* 3. Selbstprüfung: Zahlen und Blick */
+  const maengel = dateiPruefen(dateiName, html).slice();
+  const formen = {};
+  szene.teile.forEach(t => { formen[t.form] = (formen[t.form] || 0) + 1; });
+  const teileText = Object.keys(formen).map(k => formen[k] + "× " + (S3_FORMEN[k] ? S3_FORMEN[k].name : k)).join(", ");
+  (szene.maengel || []).forEach(m => maengel.push(m));
+  let pinfo = {text: "", grund: "kein Bild"};
+  try{ pinfo = await selbstPruefenInfo(bild, beschreibung || titel3, "3D-Modell"); }catch(e){}
+  try{ if(typeof zeigePruefung === "function") zeigePruefung("3D-Modell", pinfo); }catch(e){}
+  setTimeout(() => { try{ ihrZeigen(bild, "3D-Modell"); }catch(e){} }, 2500);
+  const pr = pinfo.text
+    ? "\nSelbstprüfung – ich habe mir das Modell selbst angesehen: " + pinfo.text
+    : "\nGeprüft habe ich es nur rechnerisch, nicht mit eigenen Augen (" + (pinfo.grund || "kein Bild") + "): "
+      + (maengel.length ? maengel.join(" · ") : "alle Teile liegen im Bild, keine Lücke in der Datei.");
+  return "3D-Modell fertig: " + dateiName + " · " + kb + " KB · " + szene.teile.length + " Teile ("
+    + teileText + "). " + ort
+    + "\nZum Drehen: Datei antippen, dann mit dem Finger drehen; zwei Finger = größer, Knöpfe unten für "
+    + "vorn/seite/oben." + pr
+    + (maengel.length ? "\nAchtung, gefunden: " + maengel.join(" · ") : "");
+}
+
+/* ================= Ende 3D ================= */
+
+/* ---------- Echte Datei für den Nutzer (v13.3) ----------
+   Sein Befund: „da kommt nur Quellcode aber keine richtige Datei". Dieses Werkzeug baut aus dem
+   Inhalt eine WIRKLICHE Datei (Blob), legt sie als Download in den Chat und zusätzlich in den Vault –
+   und prüft sie vorher so weit, wie es ohne Server geht. */
+function dateiEnde(name){
+  const m = String(name || "").toLowerCase().match(/\.[a-z0-9]{1,6}$/);
+  return m ? m[0] : "";
+}
+/* Ohne Endung: aus dem Inhalt raten – HTML bleibt HTML, ein Skript bleibt ein Skript. */
+function dateiEndeErraten(text){
+  const t = String(text || "").trim();
+  if(/^<!doctype html|^<html/i.test(t)) return ".html";
+  if(/^[[{]/.test(t) && /[}\]]\s*$/.test(t)) return ".json";
+  if(/^\s*(?:import |export |function |const |let |class )/.test(t)) return ".js";
+  if(/^#{1,3} |^- /m.test(t)) return ".md";
+  return ".txt";
+}
+function dateiSaubererName(name, ende){
+  let n = String(name || "").trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, "-");
+  n = n.replace(/^-+|-+$/g, "").slice(0, 60);
+  if(!n) n = "mila-datei";
+  if(!dateiEnde(n) && ende) n += (/^\./.test(ende) ? ende : "." + ende);
+  return n;
+}
+/* Prüft, was sich ohne Browser-Vorschau prüfen lässt: Endung, Aufbau, Klammern, JS-Syntax. */
+function dateiPruefen(name, inhalt){
+  const text = String(inhalt || "");
+  const ende = dateiEnde(name);
+  const maengel = [];
+  if(!text.trim()) maengel.push("die Datei ist leer");
+  if(/^\.html?$/.test(ende)){
+    if(!/<html/i.test(text)) maengel.push("kein <html> gefunden");
+    if(!/<\/html>/i.test(text)) maengel.push("</html> fehlt – die Datei ist wahrscheinlich abgeschnitten");
+    if(/<script/i.test(text) && !/<\/script>/i.test(text)) maengel.push("<\/script> fehlt – der Block ist offen");
+    const auf = (text.match(/<script/gi) || []).length, zu = (text.match(/<\/script>/gi) || []).length;
+    if(auf !== zu) maengel.push("Script-Blöcke ungleich: " + auf + " auf, " + zu + " zu");
+    /* JavaScript in den Script-Blöcken wirklich übersetzen lassen */
+    const bloecke = text.match(/<script[^>]*>([\s\S]*?)<\/script>/gi) || [];
+    bloecke.forEach((b, i) => {
+      const code = b.replace(/^<script[^>]*>/i, "").replace(/<\/script>$/i, "");
+      if(!code.trim() || /\bsrc\s*=/.test(b.slice(0, 200))) return;
+      try{ new Function(code); }
+      catch(e){ maengel.push("JavaScript im Block " + (i + 1) + " hat einen Fehler: " + (e.message || e)); }
+    });
+  }else if(/\.js$/.test(ende)){
+    try{ new Function(text); }catch(e){ maengel.push("JavaScript-Fehler: " + (e.message || e)); }
+  }else if(/\.css$/.test(ende)){
+    const auf = (text.match(/{/g) || []).length, zu = (text.match(/}/g) || []).length;
+    if(auf !== zu) maengel.push("geschweifte Klammern ungleich: " + auf + " auf, " + zu + " zu");
+  }else if(/\.(md|txt|csv)$/.test(ende)){
+    if(!text.trim()) maengel.push("kein Inhalt");
+  }
+  return maengel;
+}
+async function dateiErzeugen(name, inhalt, beschreibung){
+  const text = String(inhalt == null ? "" : inhalt);
+  if(!text.trim()) return "Es war kein Inhalt dabei – ich habe keine Datei gebaut. "
+    + "Schreib den ganzen Inhalt ins Feld „inhalt“ und ruf mich noch einmal.";
+  const ende = dateiEnde(name) || dateiEndeErraten(text);
+  const dateiName = dateiSaubererName(name, ende);
+  const typ = /\.html?$/.test(ende) ? "text/html;charset=utf-8"
+    : /\.css$/.test(ende) ? "text/css;charset=utf-8"
+    : /\.js$/.test(ende) ? "text/javascript;charset=utf-8"
+    : /\.json$/.test(ende) ? "application/json"
+    : /\.csv$/.test(ende) ? "text/csv;charset=utf-8"
+    : /\.svg$/.test(ende) ? "image/svg+xml"
+    : "text/plain;charset=utf-8";
+  const blob = new Blob([text], {type: typ});
+  const kb = Math.max(1, Math.round(text.length / 1024));
+  /* 1. Download-Knopf in den Chat – das ist die „richtige Datei", die er antippen kann. */
+  try{ dateiInDenChat(blob, dateiName, dateiName + " · " + kb + " KB"); }catch(e){}
+  /* 2. Ablegen im Vault, wenn Drive da ist. */
+  let ort = "Der Knopf zum Öffnen steht im Chat.";
+  if(typeof upDriveBereit === "function" && upDriveBereit() && typeof anhangHochladen === "function"){
+    try{
+      const meta = await anhangHochladen(new File([blob], dateiName, {type: typ}), true);
+      if(meta && meta.id) ort = "Sie liegt auch im Vault unter " + WORKSPACE + "/" + meta.name
+        + " (Link: https://drive.google.com/file/d/" + meta.id + "/view).";
+      else if(meta && meta.fehler) ort = "Im Chat ist sie da; ablegen ging nicht (" + meta.fehler + ").";
+    }catch(e){ ort = "Im Chat ist sie da (ablegen ging nicht: " + (e && e.message || e) + ")."; }
+  }
+  /* 3. Selbstprüfung, soweit sie hier möglich ist. */
+  const maengel = dateiPruefen(dateiName, text);
+  try{
+    if(typeof feed === "function"){
+      feed(maengel.length ? "w" : "ok", "Selbstprüfung Datei " + dateiName + ": "
+        + (maengel.length ? maengel.join(" · ") : "Aufbau in Ordnung"));
+    }
+  }catch(e){}
+  const pruef = maengel.length
+    ? "\nSelbstprüfung – ich habe die Datei durchgesehen und Folgendes gefunden: " + maengel.join(" · ")
+      + "\nSage das offen und bessere es aus, bevor du sie als fertig bezeichnest."
+    : "\nSelbstprüfung – ich habe die Datei durchgesehen: Aufbau in Ordnung ("
+      + (/\.html?$/.test(ende) ? "html/head/body und Script-Blöcke vollständig, JavaScript ohne Syntaxfehler"
+        : /\.js$/.test(ende) ? "JavaScript ohne Syntaxfehler"
+        : "Inhalt vollständig") + ").";
+  return "Datei fertig: " + dateiName + " · " + kb + " KB · " + String(inhalt).split("\n").length
+    + " Zeilen. " + ort + pruef
+    + "\nSage dem Nutzer den Dateinamen und dass er sie im Chat antippen kann.";
+}
+
 /* ---------- Mehrschritt-Aufträge (v11.0) ---------- */
 /* Eine Aufgabe ist eine Datei in 50_Tasks: Ziel oben, Schritte als Kästchen. So überlebt der
    Fortschritt auch einen Verbindungsabbruch – beim nächsten Mal liest sie einfach weiter. */
@@ -3117,15 +4859,40 @@ async function aufgabeAnlegen(titel, ziel, schritte){
     + liste.map((s, i) => (i + 1) + ". " + s).join("\n")
     + "\n\nIch arbeite jetzt Schritt 1 ab und trage das Ergebnis in die Datei ein.";
 }
+/* Alle Schritt-Zeilen mit ihrer Nummer (1-basiert, in Dateireihenfolge).
+   v13.11: er wollte einzelne Schritte auswählen – dafür braucht es Nummern. */
+function aufgabeSchrittZeilen(zeilen){
+  const raus = [];
+  (zeilen || []).forEach((z, i) => { if(/^\s*- \[[ xX!\-]\]/.test(z)) raus.push({z: z, i: i}); });
+  return raus;
+}
+/* Welche Zeile ist gemeint? Ohne Nummer die erste offene, mit Nummer genau die.
+   -1 = nichts offen, -2 = der genannte Schritt ist schon zu. */
+function aufgabeZielZeile(zeilen, nummer){
+  const alle = aufgabeSchrittZeilen(zeilen);
+  const nr = parseInt(nummer, 10);
+  if(nr >= 1 && nr <= alle.length){
+    return /^\s*- \[ \]/.test(alle[nr - 1].z) ? alle[nr - 1].i : -2;
+  }
+  const erst = alle.find(o => /^\s*- \[ \]/.test(o.z));
+  return erst ? erst.i : -1;
+}
 /* Den nächsten offenen Schritt abhaken und das Ergebnis festhalten. */
-async function aufgabeWeiter(pfad, ergebnis, status){
+async function aufgabeWeiter(pfad, ergebnis, status, nummer){
   const weg = String(pfad || "").trim();
   if(!weg) return "Welche Aufgabe? Frag mich „welche Aufgaben sind offen“, dann sage ich es dir.";
   let datei;
   try{ datei = await dateiHolen(weg); }
   catch(e){ return "Die Aufgabe finde ich nicht (" + (e && e.message || e) + ")."; }
   const zeilen = String(datei.text || "").split("\n");
-  const offen = zeilen.findIndex(z => /^\s*- \[ \]/.test(z));
+  const offen = aufgabeZielZeile(zeilen, nummer);
+  if(offen === -2){
+    const alle2 = aufgabeSchrittZeilen(zeilen);
+    const nr = parseInt(nummer, 10);
+    const rest = alle2.filter(o => /^\s*- \[ \]/.test(o.z))
+      .map(o => String(o.z).replace(/^\s*- \[ \]\s*/, "").replace(/^\s*\d+[.)]\s*/, "").trim());
+    return "Schritt " + nr + " ist schon zu. Offen ist noch: " + (rest.length ? rest.join(" · ") : "nichts") + ".";
+  }
   const gesamt = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z)).length;
   const erledigt = zeilen.filter(z => /^\s*- \[[xX!\-]\]/.test(z)).length;
   const befund = String(ergebnis || "").trim().replace(/\s+/g, " ").slice(0, 600);
@@ -3158,7 +4925,95 @@ async function aufgabeWeiter(pfad, ergebnis, status){
       ? "\nNächster Schritt: " + naechster + "\nSag „weiter“, oder ich mache gleich damit weiter."
       : "\nDas war der letzte Schritt – die Aufgabe ist fertig.");
 }
+/* v13.11: wiederkehrende Aufgaben – alle Schritte zurück auf „offen“, der Verlauf bleibt.
+   Steht im Kopf „**Wiederholung:** täglich“, macht die Nachtarbeit das nach dem letzten Schritt selbst. */
+function aufgabeWiederholung(text){
+  return (String(text || "").match(/^\*\*Wiederholung:\*\*\s*(.+)$/m) || [])[1] || "";
+}
+async function aufgabeWiederholen(pfad){
+  const weg = String(pfad || "").trim();
+  if(!weg) return "Welche Aufgabe soll ich wiederholen?";
+  let datei;
+  try{ datei = await dateiHolen(weg); }
+  catch(e){ return "Die Aufgabe finde ich nicht (" + (e && e.message || e) + ")."; }
+  const text = String(datei.text || "");
+  const zeilen = text.split("\n");
+  const alle = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z)).length;
+  const offen = zeilen.filter(z => /^\s*- \[ \]/.test(z)).length;
+  if(alle > 0 && offen === alle) return "Diese Aufgabe ist noch offen – es gibt nichts zurückzusetzen.";
+  const neu = zeilen.map(z => z.replace(/^(\s*- )\[[xX!\-]\]/, "$1[ ]"));
+  const stempel = new Date().toLocaleString("de-DE", {hour12: false});
+  const wie = aufgabeWiederholung(text);
+  const neuText = neu.join("\n").replace(/\s*$/, "\n")
+    + "\n- [" + stempel + "] **wiederholt** – alle Schritte stehen wieder auf offen"
+    + (wie ? " (Rhythmus: " + wie + ")" : "") + ".\n";
+  try{ await driveUpload("files/" + datei.datei.id, neuText); }
+  catch(e){ return "Ich konnte die Aufgabe nicht zurücksetzen (" + (e && e.message || e) + ")."; }
+  try{ aufgabenVorladen(); }catch(e){}
+  return "Wiederholbar: „" + weg.split("/").pop() + "“ – alle Schritte sind wieder offen, der Verlauf bleibt.";
+}
+
 /* Welche Aufgaben sind offen – und wo steht jede? */
+/* v13.6: sie darf die Liste auch selbst pflegen – Schritte ergänzen, umbenennen, ablegen, löschen.
+   Sein Wunsch: „da hätte ich gerne noch ein paar Werkzeuge". */
+async function aufgabeVerwalten(aktion, pfad, titel, schritt, nummer){
+  const art = String(aktion || "").toLowerCase().trim();
+  const weg = String(pfad || "").trim();
+  const merke = () => { try{ aufgabenVorladen(); }catch(e){} };
+  if(/^(liste|zeigen|ansehen)$/.test(art)) return await aufgabeListe();
+  if(!weg) return "Sag mir bitte die Aufgabe (Datei, z. B. 50_Tasks/2026-12-01_vergaser.md) – "
+    + "mit „aufgabe_liste“ siehst du alle.";
+  let datei;
+  try{ datei = await dateiHolen(weg); }
+  catch(e){ return "Die Aufgabe finde ich nicht (" + (e && e.message || e) + ")."; }
+  const name = weg.split("/").pop();
+  const text = String(datei.text || "");
+  const zeilen = text.split("\n");
+  const schreiben = async (neuText, meldung) => {
+    try{ await driveUpload("files/" + datei.datei.id, neuText); merke(); return meldung; }
+    catch(e){ return "Schreiben ging nicht (" + (e && e.message || e) + ")."; }
+  };
+  if(/^(umbenennen|titel)$/.test(art)){
+    const neu = String(titel || "").trim();
+    if(!neu) return "Wie soll die Aufgabe heißen?";
+    const neuText = text.replace(/^#\s+Aufgabe:.*$/m, "# Aufgabe: " + neu);
+    return await schreiben(neuText, "Umbenannt in „" + neu + "“ (" + name + ").");
+  }
+  if(/^(schritt|schritt_hinzufuegen|ergaenzen|hinzufuegen)$/.test(art)){
+    const was = String(schritt || "").trim();
+    if(!was) return "Welchen Schritt soll ich ergänzen?";
+    const pos = text.indexOf("## Verlauf");
+    const liste = zeilen.filter(z => /^\s*- \[[ xX!\-]\]/.test(z));
+    const neuText = text.slice(0, pos === -1 ? text.length : pos).replace(/\s*$/, "\n")
+      + "- [ ] " + (liste.length + 1) + ". " + was + "\n\n" + (pos === -1 ? "" : text.slice(pos));
+    return await schreiben(neuText, "Schritt " + (liste.length + 1) + " ergänzt: „" + was + "“.");
+  }
+  if(/^(schritt_entfernen|streichen|weg)$/.test(art)){
+    const nr = parseInt(nummer, 10);
+    const offene = zeilen.map((z, i) => ({z: z, i: i})).filter(o => /^\s*- \[[ xX!\-]\]/.test(o.z));
+    if(!offene.length) return "Diese Aufgabe hat keine Schritte.";
+    const ziel = nr >= 1 && nr <= offene.length ? offene[nr - 1] : offene[offene.length - 1];
+    zeilen.splice(ziel.i, 1);
+    return await schreiben(zeilen.join("\n"), "Schritt gestrichen (" + name + "). Jetzt "
+      + (offene.length - 1) + " Schritte.");
+  }
+  if(/^(ablegen|abgelegt|spaeter)$/.test(art)){ aufZustandSetzen(name, "abgelegt"); merke();
+    return "Abgelegt: „" + name + "“ ist aus dem Weg, bleibt aber erhalten (im Panel unter „Alle“)."; }
+  if(/^(ignorieren|ignoriert)$/.test(art)){ aufZustandSetzen(name, "ignoriert"); merke();
+    return "Ignoriert: „" + name + "“ schlage ich nicht mehr vor. Zurückholen geht im Panel."; }
+  if(/^(zurueckholen|aktivieren|wieder)$/.test(art)){ aufZustandSetzen(name, ""); merke();
+    return "„" + name + "“ ist wieder aktiv."; }
+  if(/^(loeschen|entfernen|wegwerfen)$/.test(art)){
+    try{
+      const r = await driveApi("files/" + datei.datei.id + "/trash", {supportsAllDrives: "true"});
+      if(r && r.ok === false) throw new Error("Drive " + r.status);
+      aufZustandSetzen(name, ""); merke();
+      return "„" + name + "“ liegt jetzt im Papierkorb von Drive (30 Tage wiederherstellbar).";
+    }catch(e){ return "Löschen ging nicht (" + (e && e.message || e) + ")."; }
+  }
+  return "Diese Aktion kenne ich nicht. Möglich: umbenennen · schritt_hinzufuegen · schritt_entfernen · "
+    + "ablegen · ignorieren · zurueckholen · loeschen.";
+}
 async function aufgabeListe(){
   if(!upDriveBereit()){
     return "Drive ist gerade nicht verbunden – ich kann die Aufgaben nicht nachsehen.";
@@ -3285,17 +5140,22 @@ async function bildZeichnen(svg, breite, hoehe, speichern, auftragText){
       else if(meta && meta.fehler) ort = "Im Chat ist sie zu sehen; ablegen ging nicht (" + meta.fehler + ").";
     }catch(e){ ort = "Im Chat ist sie zu sehen (ablegen ging nicht: " + (e && e.message || e) + ")."; }
   }
-  /* v13.1: sie sieht ihre eigene Zeichnung an – dafür wird das SVG einmal als PNG gerendert. */
-  let pruefung = "";
-  if((typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key)){
-    try{
-      const png = await svgZuPng(sauber, b, h);
-      if(png && png.size) pruefung = await selbstPruefen(await blobZuBild(png), auftragText || "technische Zeichnung", "Zeichnung");
-    }catch(e){ pruefung = ""; }
-  }
+  /* v13.1/13.2: sie sieht ihre eigene Zeichnung an – das SVG wird dafür einmal als PNG gerendert. */
+  let pinfo = {text: "", grund: "kein Bild bekommen"};
+  let zeichenBild = null;
+  try{
+    const png = await svgZuPng(sauber, b, h);
+    if(png && png.size){
+      zeichenBild = await blobZuBild(png);
+      pinfo = await selbstPruefenInfo(zeichenBild, auftragText || "technische Zeichnung", "Zeichnung");
+    }
+  }catch(e){ pinfo = {text: "", grund: String((e && e.message) || e)}; }
+  try{ if(typeof zeigePruefung === "function") zeigePruefung("Zeichnung", pinfo); }catch(e){}
+  if(zeichenBild) setTimeout(() => { try{ ihrZeigen(zeichenBild, "Zeichnung"); }catch(e){} }, 2500);
+  const pruefung = pinfo.text;
   const selbst = pruefung
     ? "\nSelbstprüfung – ich habe mir die Zeichnung selbst angesehen: " + pruefung
-    : "\nPrüfen konnte ich sie diesmal nicht selbst – sich auf die Beschriftungen verlassen heißt: "
+    : "\nPrüfen konnte ich sie diesmal nicht selbst (" + (pinfo.grund || "unbekannt") + ") – "
       + "du schaust bitte einmal drüber.";
   return "Zeichnung fertig (" + b + "×" + h + ", als SVG gezeichnet – Text darin ist lesbar, anders als bei "
     + "Bildmodellen). " + ort + selbst;
@@ -4186,19 +6046,22 @@ async function pdfErzeugen(titel, inhalt, dateiname, zeichnung, speichern){
     }catch(e){ ort = "Im Chat ist es da (ablegen ging nicht: " + (e && e.message || e) + ")."; }
   }
   /* v13.1: sie liest ihr eigenes PDF gegen (Google nimmt PDFs direkt als Datei). */
-  let pruefung = "";
-  if((typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key) && ergebnis.bytes.length < 8 * 1024 * 1024){
+  let pinfo = {text: "", grund: "zu groß für die Prüfung"};
+  if(ergebnis.bytes.length < 8 * 1024 * 1024){
     try{
       const b64 = b64encode(ergebnis.bytes);
-      pruefung = await selbstPruefen({mime: "application/pdf", b64: b64,
-        dataUrl: "data:application/pdf;base64," + b64},
+      pinfo = await selbstPruefenInfo({mime: "application/pdf", b64: b64,
+        dataUrl: "", },
         "PDF „" + (titel || name) + "\u201c mit " + ergebnis.seiten + " Seite(n)",
         "PDF");
-    }catch(e){ pruefung = ""; }
+    }catch(e){ pinfo = {text: "", grund: String((e && e.message) || e)}; }
   }
+  try{ if(typeof zeigePruefung === "function") zeigePruefung("PDF", pinfo); }catch(e){}
+  const pruefung = pinfo.text;
   const selbst = pruefung
     ? "\nSelbstprüfung – ich habe mein eigenes PDF durchgelesen: " + pruefung
-    : "\nGeprüft habe ich es diesmal nicht selbst – sag mir, wenn etwas verschoben ist.";
+    : "\nGeprüft habe ich es diesmal nicht selbst (" + (pinfo.grund || "unbekannt") + ") – "
+      + "sag mir, wenn etwas verschoben ist.";
   return "PDF fertig: " + name + ", " + ergebnis.seiten + " Seite" + (ergebnis.seiten > 1 ? "n" : "")
     + ", " + Math.round(ergebnis.bytes.length / 1024) + " KB, echtes PDF (Text darin ist markierbar). "
     + ort + selbst;
@@ -4494,16 +6357,78 @@ async function blobZuBild(blob){
   const b64 = b64encode(puffer);
   return {mime: mime, b64: b64, dataUrl: "data:" + mime + ";base64," + b64};
 }
-/* Gibt einen kurzen Prüftext zurück – oder "" wenn sie gerade nicht prüfen kann/darf. */
-async function selbstPruefen(bild, auftrag, was){
-  if(!(typeof S !== "undefined" && !!S && S.selbstpruefung !== false && !!S.key)) return "";
-  if(!bild || !bild.b64) return "";
-  try{
-    const text = await bildDeuten(bild, pruefFrage(auftrag, was));
-    return String(text || "").trim().slice(0, 700);
-  }catch(e){
-    return "";   /* Prüfung ist ein Extra – sie darf nie den Auftrag kaputtmachen */
+/* v13.2: Prüfung mit ehrlicher Begründung, wenn sie nicht geht.
+   Rückgabe: {text:"…", grund:""} wenn geprüft · {text:"", grund:"429 …"} wenn nicht. */
+async function selbstPruefenInfo(bild, auftrag, was){
+  const an = (typeof S !== "undefined" && !!S && S.selbstpruefung !== false);
+  if(!an) return {text: "", grund: "in den Einstellungen ausgeschaltet"};
+  if(!(typeof S !== "undefined" && !!S && S.key)) return {text: "", grund: "kein Google-Schlüssel eingetragen"};
+  if(!bild || !bild.b64) return {text: "", grund: "das Ergebnis ließ sich nicht als Bild lesen"};
+  const klein = await bildKlein(bild, 768);
+  let grund = "";
+  for(let versuch = 0; versuch < 2; versuch++){
+    try{
+      const text = String(await bildDeuten(klein, pruefFrage(auftrag, was)) || "").trim();
+      if(!text) throw new Error("Google hat nichts zurückgegeben");
+      return {text: text.slice(0, 700), grund: ""};
+    }catch(e){
+      grund = String((e && e.message) || e || "unbekannt").slice(0, 160);
+      if(versuch === 0) await new Promise(r => setTimeout(r, 1200));   /* einmal nachfassen */
+    }
   }
+  return {text: "", grund: grund};
+}
+async function selbstPruefen(bild, auftrag, was){
+  return (await selbstPruefenInfo(bild, auftrag, was)).text;
+}
+/* Große Bilder vor dem Prüfen verkleinern: weniger Zeichen, weniger Fehler (429), schnellere Antwort. */
+async function bildKlein(bild, max){
+  try{
+    if(typeof document === "undefined" || !document.createElement || !bild || !bild.dataUrl) return bild;
+    if(/pdf/i.test(bild.mime || "")) return bild;
+    const img = new Image();
+    const geladen = new Promise((res, rej) => { img.onload = () => res(true); img.onerror = () => rej(new Error("Bild nicht lesbar")); });
+    img.src = bild.dataUrl;
+    await geladen;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    if(!w || !h || Math.max(w, h) <= max) return bild;
+    const f = max / Math.max(w, h);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * f)); c.height = Math.max(1, Math.round(h * f));
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    const du = c.toDataURL("image/jpeg", 0.82);
+    const b64 = String(du).split(",")[1] || "";
+    if(!b64) return bild;
+    return {mime: "image/jpeg", b64: b64, dataUrl: du};
+  }catch(e){ return bild; }
+}
+/* v13.3: sie sieht ihr Ergebnis WIRKLICH – das Bild geht als Bild in die laufende Live-Sitzung.
+   Sein Befund war: „wo ich sie gefragt habe, wie sie das findet, kam nur, dass sie das nicht sehen kann."
+   Mit dem Bild im Gespräch kann sie darauf antworten. */
+async function ihrZeigen(bild, was){
+  try{
+    if(!bild || !bild.b64) return false;
+    if(typeof live === "undefined" || !live || !ws || ws.readyState !== 1) return false;
+    const klein = await bildKlein(bild, 768);
+    ws.send(JSON.stringify({realtimeInput: {video: {data: klein.b64, mimeType: klein.mime || "image/jpeg"}}}));
+    try{ feed("ok", "Sieht es selbst: dein " + (was || "Ergebnis") + " liegt jetzt in ihrem Blickfeld"); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+/* Der Beweis für ihn: Protokollzeile UND eine eigene Zeile im Chat – unabhängig davon,
+   was sie danach sagt (v13.2, weil sie das Prüfergebnis gern wegließ). */
+function zeigePruefung(was, info){
+  try{ return zeigePruefungInnen(was, info); }catch(e){ return false; }
+}
+function zeigePruefungInnen(was, info){
+  const txt = (info && info.text) || "";
+  if(txt){
+    feed("ok", "Selbstprüfung " + was + ": " + txt);
+    try{ if(typeof bubble === "function") bubble("🔍 Selbstprüfung (" + was + "): " + txt, "mila"); }catch(e){}
+    return true;
+  }
+  feed("w", "Selbstprüfung " + was + " nicht möglich: " + ((info && info.grund) || "unbekannt"));
+  return false;
 }
 /* ---------- Cloudflare-Bildbrücke (v12.5) ---------- */
 /* Cloudflare Workers AI gibt bis zu ~170 FLUX-Bilder pro Tag kostenlos – aber api.cloudflare.com
@@ -4686,8 +6611,15 @@ async function bildErzeugen(beschreibung, breite, hoehe, speichern){
   const dataUrl = await blobZuDataUrl(blob).catch(() => "");
   bildInDenChat(dataUrl, p);
   /* Sie schaut selbst hin – und sagt es, wenn es nicht passt (v13.1). */
-  let pruefung = "";
-  try{ pruefung = await selbstPruefen(await blobZuBild(blob), p, "Bild"); }catch(e){ pruefung = ""; }
+  let eigenBild = null;
+  try{ eigenBild = await blobZuBild(blob); }catch(e){ eigenBild = null; }
+  let pinfo = {text: "", grund: "unbekannt"};
+  try{ pinfo = eigenBild ? await selbstPruefenInfo(eigenBild, p, "Bild")
+        : {text: "", grund: "das Bild ließ sich nicht als Bild lesen"}; }
+  catch(e){ pinfo = {text: "", grund: String((e && e.message) || e)}; }
+  try{ if(typeof zeigePruefung === "function") zeigePruefung("Bild", pinfo); }catch(e){}
+  if(eigenBild) setTimeout(() => { try{ ihrZeigen(eigenBild, "Bild"); }catch(e){} }, 2500);
+  const pruefung = pinfo.text;
   let ort = "Es hängt jetzt sichtbar in unserem Chat.";
   const willSpeichern = !(speichern === false || /^(nein|no|false|0)$/i.test(String(speichern == null ? "" : speichern)));
   const weg = willSpeichern ? await bildInDrive(blob, p) : null;
@@ -4704,8 +6636,8 @@ async function bildErzeugen(beschreibung, breite, hoehe, speichern){
       selbst += "\nWenn das nicht reicht, sag „neu“ – dann zeichne ich es mit einer geänderten Beschreibung noch einmal.";
     }
   }else{
-    selbst = "\nWichtig für dich: Du hast das Bild diesmal NICHT selbst geprüft – behaupte also nicht, "
-      + "es sei in Ordnung, sondern beschreibe nur den Auftrag.";
+    selbst = "\nSelbstprüfung nicht möglich (" + (pinfo.grund || "unbekannt") + ") – du hast das Bild "
+      + "diesmal NICHT selbst geprüft. Sage das ehrlich dazu, statt es als in Ordnung zu bezeichnen.";
   }
   return "Bild fertig: " + b + "×" + h + ", erzeugt von " + (quelle || "einem kostenlosen Dienst")
     + ". Motiv: „" + p.slice(0, 200) + "“. " + ort
@@ -4834,46 +6766,58 @@ function werkzeugNamenstreffer(roh){
   return best ? {name: best, ersetzt: true} : {name: roh, ersetzt: false};
 }
 
+async function werkzeugEinzeln(name, args){
+  args = args || {};
+  let ergebnis = "";
+  try{
+    if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort, args.tag, args.tage);
+    else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
+    else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
+    else if(name === "web_suche") ergebnis = await werkzeugWebSuche(args.begriff, args.wo);
+    else if(name === "seite_lesen") ergebnis = await werkzeugSeiteLesen(args.url, args.frage);
+    else if(name === "umgebung")  ergebnis = await werkzeugUmgebung(args.was, args.ort, args.radius);
+    else if(name === "schnee")    ergebnis = await werkzeugSchnee(args.ort);
+    else if(name === "route")     ergebnis = await werkzeugRoute(args.ziel, args.von);
+    else if(name === "notizen_suchen")  ergebnis = await notizenSuchen(args.begriff, args.tiefe);
+    else if(name === "bild_zeichnen")   ergebnis = await bildZeichnen(args.svg, args.breite, args.hoehe, args.speichern, args.titel || args.art || "");
+    else if(name === "tabelle_zeichnen") ergebnis = await tabelleZeichnen(args.titel, args.spalten, args.zeilen, args.fussnote, args.quelle, args.speichern);
+    else if(name === "modell_3d")       ergebnis = await modellZeichnen(args.teile, args.blick, args.speichern);
+    else if(name === "technische_zeichnung") ergebnis = await technischZeichnen(args.art, args.titel, args.abschnitte, args.breite, args.hoehe, args.dicke, args.bohrungen, args.werkstoff, args.speichern);
+    else if(name === "pdf_erzeugen")    ergebnis = await pdfErzeugen(args.titel, args.inhalt, args.dateiname, args.zeichnung, args.speichern);
+    else if(name === "anhang_liste")    ergebnis = await anhangListe();
+    else if(name === "anhang_ansehen")  ergebnis = await anhangAnsehen(args.name, args.frage);
+    else if(name === "bild_erzeugen")   ergebnis = await bildErzeugen(args.beschreibung, args.breite, args.hoehe, args.speichern);
+    else if(name === "aufgabe_anlegen"){ ergebnis = await aufgabeAnlegen(args.titel, args.ziel, args.schritte);
+      try{ aufgabenVorladen(); }catch(e){} }
+    else if(name === "aufgabe_weiter"){ ergebnis = await aufgabeWeiter(args.pfad, args.ergebnis, args.status, args.nummer);
+      try{ aufgabenVorladen(); }catch(e){} }
+    else if(name === "aufgabe_liste")   ergebnis = await aufgabeListe();
+    else if(name === "aufgabe_verwalten"){ ergebnis = await aufgabeVerwalten(args.aktion, args.pfad, args.titel,
+      args.schritt, args.nummer); try{ aufPanelFuellen(); }catch(e){} }
+    else if(name === "datei_schreiben") ergebnis = await dateiSchreiben(args.pfad, args.inhalt, args.modus, args.alt, args.neu);
+    else if(name === "datei_erzeugen")  ergebnis = await dateiErzeugen(args.name, args.inhalt, args.beschreibung);
+    else if(name === "modell_3d_datei") ergebnis = await modell3dDatei(args.titel, args.szene, args.name, args.beschreibung);
+    else if(name === "code_ausfuehren") ergebnis = await codeAusfuehren(args.code, args.sprache);
+    else if(name === "skill_liste")    ergebnis = await skillListe();
+    else if(name === "skill_laden")    ergebnis = await skillLaden(args.name);
+    else if(name === "skill_speichern") ergebnis = await skillSpeichern(args.name, args.beschreibung, args.ablauf);
+    else if(name === "notiz_lesen")    ergebnis = await notizLesen(args.name, args.frage);
+    else if(name === "notiz_speichern") ergebnis = await notizSpeichern(args.text, args.thema);
+    else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
+    else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
+  }catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e.message || e); }
+  feed("ok", "Werkzeug „" + name + "“ → " + String(ergebnis).slice(0, 140));
+  return ergebnis;
+}
+
+/* Ein Werkzeug-Paket aus der Live-Sitzung abarbeiten (unverändert das alte Verhalten). */
 async function werkzeugAusfuehren(tc){
   const antworten = [];
   for(const aufruf of (tc.functionCalls || [])){
     const treffer = werkzeugNamenstreffer(aufruf.name);
-    const name = treffer.name, args = aufruf.args || {};
-    if(treffer.ersetzt) feed("w", "Werkzeug „" + aufruf.name + "“ → als „" + name + "“ verstanden");
-    let ergebnis = "";
-    try{
-      if(name === "wetter")        ergebnis = await werkzeugWetter(args.ort, args.tag, args.tage);
-      else if(name === "uhrzeit")  ergebnis = werkzeugUhrzeit();
-      else if(name === "rechnen")  ergebnis = werkzeugRechnen(args.aufgabe);
-      else if(name === "web_suche") ergebnis = await werkzeugWebSuche(args.begriff, args.wo);
-      else if(name === "seite_lesen") ergebnis = await werkzeugSeiteLesen(args.url, args.frage);
-      else if(name === "umgebung")  ergebnis = await werkzeugUmgebung(args.was, args.ort, args.radius);
-      else if(name === "schnee")    ergebnis = await werkzeugSchnee(args.ort);
-      else if(name === "route")     ergebnis = await werkzeugRoute(args.ziel, args.von);
-      else if(name === "notizen_suchen")  ergebnis = await notizenSuchen(args.begriff, args.tiefe);
-      else if(name === "bild_zeichnen")   ergebnis = await bildZeichnen(args.svg, args.breite, args.hoehe, args.speichern, args.titel || args.art || "");
-      else if(name === "tabelle_zeichnen") ergebnis = await tabelleZeichnen(args.titel, args.spalten, args.zeilen, args.fussnote, args.quelle, args.speichern);
-      else if(name === "modell_3d")       ergebnis = await modellZeichnen(args.teile, args.blick, args.speichern);
-      else if(name === "technische_zeichnung") ergebnis = await technischZeichnen(args.art, args.titel, args.abschnitte, args.breite, args.hoehe, args.dicke, args.bohrungen, args.werkstoff, args.speichern);
-      else if(name === "pdf_erzeugen")    ergebnis = await pdfErzeugen(args.titel, args.inhalt, args.dateiname, args.zeichnung, args.speichern);
-      else if(name === "anhang_liste")    ergebnis = await anhangListe();
-      else if(name === "anhang_ansehen")  ergebnis = await anhangAnsehen(args.name, args.frage);
-      else if(name === "bild_erzeugen")   ergebnis = await bildErzeugen(args.beschreibung, args.breite, args.hoehe, args.speichern);
-      else if(name === "aufgabe_anlegen") ergebnis = await aufgabeAnlegen(args.titel, args.ziel, args.schritte);
-      else if(name === "aufgabe_weiter")  ergebnis = await aufgabeWeiter(args.pfad, args.ergebnis, args.status);
-      else if(name === "aufgabe_liste")   ergebnis = await aufgabeListe();
-      else if(name === "datei_schreiben") ergebnis = await dateiSchreiben(args.pfad, args.inhalt, args.modus, args.alt, args.neu);
-      else if(name === "code_ausfuehren") ergebnis = await codeAusfuehren(args.code, args.sprache);
-      else if(name === "skill_liste")    ergebnis = await skillListe();
-      else if(name === "skill_laden")    ergebnis = await skillLaden(args.name);
-      else if(name === "skill_speichern") ergebnis = await skillSpeichern(args.name, args.beschreibung, args.ablauf);
-      else if(name === "notiz_lesen")    ergebnis = await notizLesen(args.name, args.frage);
-      else if(name === "notiz_speichern") ergebnis = await notizSpeichern(args.text, args.thema);
-      else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
-      else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
-    }catch(e){ ergebnis = "Das Werkzeug ging schief: " + (e.message || e); }
-    feed("ok", "Werkzeug „" + name + "“ → " + String(ergebnis).slice(0, 140));
-    antworten.push({id: aufruf.id, name: name, response: {result: ergebnis}});
+    if(treffer.ersetzt) feed("w", "Werkzeug „" + aufruf.name + "“ → als „" + treffer.name + "“ verstanden");
+    const ergebnis = await werkzeugEinzeln(treffer.name, aufruf.args || {});
+    antworten.push({id: aufruf.id, name: treffer.name, response: {result: ergebnis}});
   }
   try{
     if(ws && ws.readyState === 1) ws.send(JSON.stringify({toolResponse: {functionResponses: antworten}}));
@@ -5192,7 +7136,14 @@ let S = {
   cfUrl:"",           /* Cloudflare-Bildbrücke (Worker-Adresse), leer = nur pollinations */
   cfModell:"flux2",   /* Standard seit v13.0: FLUX.2 klein 4B (bessere Bilder als FLUX.1) */
   selbstpruefung:true, /* v13.1: sie sieht ihr eigenes Ergebnis an (Bild, Zeichnung, PDF) */
-  cfModellFrei:""     /* freie Modell-ID, z. B. @cf/black-forest-labs/flux-2-klein-9b */
+  cfModellFrei:"",    /* freie Modell-ID, z. B. @cf/black-forest-labs/flux-2-klein-9b */
+  aufNacht:[],        /* v13.7: Aufgaben, die sie in der Nacht mitnimmt (leer = alle offenen) */
+  arbSchritte:6,      /* höchstens so viele Schritte je Aufgabe und Nacht */
+  arbMaxMin:240,      /* Notbremse: nach so vielen Minuten hört sie auf */
+  arbLetzter:null,    /* v13.8: der letzte Nachtbericht als Text, zum Kopieren */
+  arbWahl:{},         /* v13.11: einzelne Schritte, die sie in der Nacht machen soll */
+  arbAuchNotizen:false,/* v13.11: Notizen ohne „# Aufgabe:" auch anbieten */
+  arbZeigAlle:false   /* v13.12: alles zeigen, obwohl schon etwas gewählt ist */
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
@@ -5973,7 +7924,8 @@ function connectInnen(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + RUHE_RULE + laengeRegel()
+      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART()
+        + (S.aufgabenAn === false ? "" : aufgabenKurzText()) + RUHE_RULE + laengeRegel()
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE + FOKUS_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
          Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
@@ -6368,6 +8320,17 @@ function releaseWake(){
 }
 document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible" && live && !wakeLock) requestWake();
+});
+/* v13.7: Läuft die Nachtarbeit, holt sie sich den Bildschirm zurück, sobald er wieder da ist.
+   Ehrlich dazu: verläßt du die App, darf das System sie anhalten – dann steht im Fenster,
+   wo sie stehengeblieben ist, und sie macht beim Zurückkommen weiter. */
+document.addEventListener("visibilitychange", () => {
+  try{
+    if(typeof ARB !== "undefined" && ARB.laeuft){
+      if(document.visibilityState === "visible"){ if(!wakeLock) requestWake(); }
+      else if(typeof arbLog === "function") arbLog("(App im Hintergrund – das System kann mich jetzt anhalten)");
+    }
+  }catch(e){}
 });
 
 /* ---------- Statuszeile: was geht wirklich raus und rein ---------- */
@@ -7399,6 +9362,40 @@ if($("selbstAn")){
     S.selbstpruefung = $("selbstAn").checked; save();
     toast(S.selbstpruefung ? "Selbstprüfung an – sie schaut sich ihre Ergebnisse an."
       : "Selbstprüfung aus – sie arbeitet wieder blind.", 4000);
+  });
+}
+/* v13.2: Prüfweg testen – zeigt das Ergebnis direkt in den Einstellungen */
+if($("pruefTest")){
+  $("pruefTest").addEventListener("click", async () => {
+    const st = $("pruefStat");
+    if(st){ st.style.color = ""; st.textContent = "Prüfe … (Testbild mit rotem Kreis auf hellem Grund)"; }
+    let bild = null;
+    try{
+      const c = document.createElement("canvas"); c.width = 384; c.height = 384;
+      const x = c.getContext("2d");
+      x.fillStyle = "#f4f1ea"; x.fillRect(0, 0, 384, 384);
+      x.fillStyle = "#c62828"; x.beginPath(); x.arc(192, 192, 110, 0, Math.PI * 2); x.fill();
+      x.fillStyle = "#1b5e20"; x.font = "bold 44px sans-serif"; x.textAlign = "center"; x.fillText("TEST", 192, 360);
+      const du = c.toDataURL("image/jpeg", 0.85);
+      bild = {mime: "image/jpeg", b64: String(du).split(",")[1] || "", dataUrl: du};
+    }catch(e){}
+    const info = bild ? await selbstPruefenInfo(bild, "Ein rotes Quadrat auf weißem Grund mit dem Wort TEST",
+        "Testbild") : {text: "", grund: "Testbild ließ sich nicht zeichnen"};
+    if(st){
+      st.style.color = info.text ? "#4fd6a3" : "#ff7b8a";
+      st.textContent = info.text
+        ? "✓ Der Seh-Weg klappt. Sie sagt: " + info.text
+        : "✗ Prüfung geht gerade nicht: " + info.grund + " (Schalter an? Schlüssel gültig? Kontingent?)";
+    }
+    zeigePruefung("Testbild", info);
+  });
+}
+if($("aufAn")){
+  $("aufAn").checked = S.aufgabenAn !== false;
+  $("aufAn").addEventListener("change", () => {
+    S.aufgabenAn = $("aufAn").checked; save();
+    toast(S.aufgabenAn ? "Sie erinnert beim Start an offene Aufgaben."
+      : "Sie fängt ohne Aufgabe an.", 3500);
   });
 }
 if($("wzAn")){
@@ -9606,6 +11603,9 @@ async function driveSicherstellen(){
               driveTokenMerken();
               try{ drvStat("Verbunden – gilt bis " + new Date(driveTokenUntil).toLocaleTimeString("de-DE", {hour12:false}), "ok"); }catch(e){}
               feed("ok", "Drive: Anmeldung erneuert");
+              /* v13.4: gleich die offenen Aufgaben holen – dann weiß sie beim Gesprächsbeginn,
+                 wo sie stehengeblieben ist. Absichtlich ohne await: die Anmeldung darf nicht warten. */
+              try{ setTimeout(() => { try{ aufgabenVorladen(); }catch(e){} }, 400); }catch(e){}
               ende(true);
             }else ende(false);
           }
@@ -10099,6 +12099,53 @@ function forceGerman(){
 }
 $("forceDe").onclick = forceGerman;
 $("cfgBtn").onclick = openCfg;
+/* Aufgaben-Panel (v13.4) */
+if($("aufBtn")) $("aufBtn").onclick = aufPanelAuf;
+if($("aufZu")) $("aufZu").onclick = aufPanelZu;
+if($("aufNeu")) $("aufNeu").onclick = aufPanelFuellen;
+if($("aufPanel")) $("aufPanel").addEventListener("click", (e) => { if(e.target && e.target.id === "aufPanel") aufPanelZu(); });
+if($("aufAnlegen")) $("aufAnlegen").onclick = () => aufEditorOeffnen(null);
+if($("aufAlle")) $("aufAlle").onclick = async () => { aufAlleZeigen = !aufAlleZeigen;
+  $("aufAlle").textContent = aufAlleZeigen ? "Nur offene" : "Alle"; await aufPanelFuellen(); };
+if($("aufSpeichern")) $("aufSpeichern").onclick = aufEditorSpeichern;
+if($("aufAbbrechen")) $("aufAbbrechen").onclick = aufEditorZu;
+/* Nachtarbeit (v13.7) */
+if($("aufNacht")) $("aufNacht").onclick = () => arbPanelAuf();
+if($("arbZu")) $("arbZu").onclick = arbPanelZu;
+if($("arbPanel")) $("arbPanel").addEventListener("click", (e) => { if(e.target && e.target.id === "arbPanel") arbPanelZu(); });
+if($("arbLos")) $("arbLos").onclick = async () => {
+  if($("arbFuss")) $("arbFuss").textContent = "Läuft …";
+  const r = await arbStart();
+  if(typeof r === "string" && /^(Nichts|Ohne|Es läuft)/.test(r)){ if($("arbFuss")) $("arbFuss").textContent = r; }
+};
+if($("arbStopp")) $("arbStopp").onclick = arbStopp;
+if($("arbKopie")) $("arbKopie").onclick = arbKopieren;
+if($("arbAlle")) $("arbAlle").onclick = () => arbAlleWaehlen(true);
+if($("arbKeine")) $("arbKeine").onclick = () => arbAlleWaehlen(false);
+document.querySelectorAll(".arbTab").forEach(b => {
+  b.onclick = () => { if(b.dataset.seite === "wahl") S.arbZeigAlle = false; arbTabZeigen(b.dataset.seite); };
+});
+if($("arbNurWahl")) $("arbNurWahl").onclick = async () => {
+  S.arbZeigAlle = !S.arbZeigAlle; save();
+  await arbListeFuellen();
+};
+if($("arbLogGross")) $("arbLogGross").onclick = () => {
+  const l = $("arbLog"); if(!l) return;
+  const klein = l.classList.toggle("klein");
+  $("arbLogGross").textContent = klein ? "Verlauf größer" : "Verlauf kleiner";
+};
+if($("arbNotizen")) $("arbNotizen").onclick = async () => {
+  S.arbAuchNotizen = !S.arbAuchNotizen; save();
+  $("arbNotizen").textContent = S.arbAuchNotizen ? "alle Dateien" : "nur Aufträge";
+  await arbListeFuellen();
+};
+if($("setAufgaben")) $("setAufgaben").onclick = () => { closeCfg(); aufPanelAuf(); };
+if($("aufSehenZu")) $("aufSehenZu").onclick = aufSehenZu;
+if($("aufSehen")) $("aufSehen").addEventListener("click", (e) => { if(e.target && e.target.id === "aufSehen") aufSehenZu(); });
+if($("aufSehenWeiter")) $("aufSehenWeiter").onclick = aufSehenWeiter;
+if($("aufSehenWieder")) $("aufSehenWieder").onclick = aufSehenWiederholen;
+if($("setNacht")) $("setNacht").onclick = () => { closeCfg(); arbPanelAuf(); };
+if($("aufEdit")) $("aufEdit").addEventListener("click", (e) => { if(e.target && e.target.id === "aufEdit") aufEditorZu(); });
 if($("textToggle")) $("textToggle").onclick = textUmschalten;
 if($("chatSend")) $("chatSend").onclick = sendeTextJetzt;
 /* Anhänge: derselbe Dateidialog für beide Eingabezeilen. */
