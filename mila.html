@@ -168,6 +168,23 @@
   .aufZeile .row{margin:0}
   .aufZeile button{flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;font-size:13px}
   /* Nachtarbeit (v13.7, umgebaut in v13.12) */
+  #keyPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:39;align-items:center;justify-content:center;padding:10px}
+  #keyPanel.open{display:flex}
+  .keyCard{width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;padding:14px}
+  .keyZeile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin-bottom:8px}
+  .keyZeileKopf{display:flex;align-items:center;gap:6px;margin-bottom:4px;font-size:12px;color:#a99bff}
+  .keyEingabe{display:flex;gap:6px;align-items:center}
+  .keyEingabe input{flex:1;height:38px;padding:0 10px;font-size:13px}
+  .keyMinus{width:38px;height:38px;flex:0 0 auto;border-radius:8px;font-size:16px;padding:0}
+  .arbKeyHud{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;margin-bottom:8px;font-size:12px;color:#ccc;overflow:hidden}
+  .arbKeyLeiste{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;cursor:pointer;user-select:none;gap:6px}
+  .arbKeyAktuell{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:#fff}
+  .arbKeyModellTag{font-size:11px;opacity:.75;background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px}
+  .arbKeyKlappKnopf{font-size:11px;color:#a99bff;display:inline-flex;align-items:center;gap:3px;background:rgba(124,108,240,.12);padding:2px 7px;border-radius:5px}
+  .arbKeyDetails{display:none;border-top:1px solid rgba(255,255,255,.06);padding:6px 10px;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.2)}
+  .arbKeyDetails.offen{display:flex}
+  .arbKeyChip{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);padding:3px 7px;border-radius:6px;font-size:11px}
+  .arbKeyChip.aktiv{border:1px solid #7c6cf0;background:rgba(124,108,240,.22);color:#fff}
   #arbPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:38;
     align-items:center;justify-content:center;padding:10px}
   #arbPanel.open{display:flex}
@@ -570,6 +587,48 @@ window.addEventListener("unhandledrejection", function(e){
   </div>
 </div>
 
+<!-- Schlüssel-Pool & Rotator (v13.16): getrennte Pools für Quatschen und Nachtschicht -->
+<div id="keyPanel">
+  <div class="card keyCard">
+    <div class="arbKopf">
+      <h2 style="margin:0;flex:1;font-size:17px">🔀 Schlüssel-Pool &amp; Rotator</h2>
+      <button id="keyZu" class="ghost arbX" title="Schließen">✕</button>
+    </div>
+
+    <details class="arbHilfe">
+      <summary>Wozu getrennte Schlüssel?</summary>
+      <div>Google beschränkt das Gratis-Kontingent <b>pro Google-Cloud-Projekt</b>, nicht pro Key.
+        Erstelle in Google AI Studio für die Nachtschicht einfach 2–3 getrennte Projekte („Create API key in a new project“).
+        So verbraucht die Nachtarbeit nie dein Gesprächs-Kontingent – und bei Überlastung („high demand“)
+        oder Kontingentlimit schaltet Mila nachts lautlos auf den nächsten Schlüssel weiter.</div>
+    </details>
+
+    <details class="arbHilfe">
+      <summary>🎨 Was bedeuten die Farben &amp; Ampeln?</summary>
+      <div style="display:flex;flex-direction:column;gap:4px;font-size:12px;line-height:1.4">
+        <div>🟢 <b>Grün:</b> Bereit / Aktiv – der Schlüssel antwortet normal und zählt Anfragen mit.</div>
+        <div>⚪ <b>Grau:</b> Reserve – heute noch nicht benötigt oder leer.</div>
+        <div>🟡 <b>Gelb:</b> Minuten-Limit (RPM) – kurz zu schnell gefragt; kühlt kurz ab und schaltet bald wieder auf grün.</div>
+        <div>🔴 <b>Rot:</b> Tageslimit erreicht (RPD) – schläft bis 9:00 Uhr morgens, Mila nimmt andere Keys.</div>
+        <div>🟠 <b>Orange:</b> Google überlastet (Lastspitze) – temporärer Schluckauf bei Google, kein Kontingentfehler.</div>
+      </div>
+    </details>
+
+    <div class="arbTabs" id="keyTabs" style="margin:8px 0 6px">
+      <button class="arbTab on" data-bereich="nacht">🌙 Nachtschicht</button>
+      <button class="arbTab" data-bereich="talk">🗣 Quatschen</button>
+    </div>
+
+    <div id="keyInhalt" style="overflow-y:auto;max-height:52vh;padding:4px 2px;margin:4px 0 8px"></div>
+
+    <div style="display:flex;gap:6px;margin-top:auto">
+      <button id="keyPlus" class="ghost" style="flex:1;height:42px;border-radius:10px;font-size:12.5px">＋ Schlüssel</button>
+      <button id="keyResetStat" class="ghost" title="Setzt rote Ampeln und Fehlerzähler zurück" style="height:42px;border-radius:10px;font-size:12px;padding:0 10px">↺ Ampeln zurücksetzen</button>
+      <button id="keyFertig" class="prim" style="flex:1;height:42px;border-radius:10px;font-size:12.5px">✓ Fertig</button>
+    </div>
+  </div>
+</div>
+
 <!-- Nachtarbeit (v13.7): sie arbeitet allein weiter, während er schläft -->
 <div id="arbPanel">
   <div class="card arbCard">
@@ -605,6 +664,8 @@ window.addEventListener("unhandledrejection", function(e){
     <div id="arbSeiteLauf" class="arbSeite" style="display:none">
       <div class="arbStand" id="arbStandBox"><span id="arbPunkt" class="arbPunkt"></span>
       <span class="arbStandTxt"><b id="arbStand">bereit</b><i id="arbStandKlein"></i></span></div>
+      <!-- v13.21: Live-HUD Schlüssel-Pool & Rotator direkt im Nachtfenster -->
+      <div id="arbKeyHud" class="arbKeyHud"></div>
       <div id="arbLog" class="arbLog klein">– noch nichts gelaufen –</div>
       <button id="arbLogGross" class="ghost arbKleinKnopf">Verlauf größer</button>
     </div>
@@ -781,6 +842,7 @@ window.addEventListener("unhandledrejection", function(e){
       <details class="grp" open id="grpgemini"><summary>🔑 Gemini · Key, Modell, Charakter</summary>
     <label class="lb">Gemini-API-Key</label>
     <input type="password" id="key" placeholder="AQ… oder AIza…" autocomplete="off">
+    <button type="button" id="openKeyMgr" class="chipbtn" style="width:100%;height:42px;margin:8px 0 10px;font-size:13px;background:#32245b;border:1px solid #7c6cf0;color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:8px">🔀 Schlüssel-Pool &amp; Rotator</button>
 
     <label class="lb">Live-Modell</label>
     <input type="text" id="model" placeholder="gemini-3.8-live">
@@ -1339,7 +1401,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.15";
+const VERSION = "v13.26";
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -3682,10 +3744,251 @@ async function aufLoeschen(a){
    des Wolken-Arbeiters – darum steht sie hier getrennt und prüfbar.
    ===================================================================== */
 
+/* ---------- Schlüssel-Pool & Rotator (v13.17) ---------- */
+/* Ladestandsanzeige & Verbrauchszähler pro Schlüssel */
+function keyTagId(){
+  const d = new Date(Date.now() - 9 * 3600000);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+function keyStatId(val, bereich, idx){
+  if(val && val.length >= 8) return "k_" + val.slice(-12);
+  return bereich + "_" + idx;
+}
+function keyStatHolen(val, bereich, idx){
+  if(!S.keyStats) S.keyStats = {};
+  const id = keyStatId(val, bereich, idx);
+  let st = S.keyStats[id];
+  const heute = keyTagId();
+  if(!st || st.tag !== heute){
+    st = { tag: heute, anfragen: 0, fehler: 0, status: "bereit", grund: "", zeit: 0 };
+    S.keyStats[id] = st;
+  }
+  return st;
+}
+function keyStatTrack(val, bereich, idx, typ, fehlerText){
+  if(!val) return;
+  const st = keyStatHolen(val, bereich, idx);
+  st.zeit = Date.now();
+  if(typ === "anfrage"){
+    st.anfragen = (st.anfragen || 0) + 1;
+  } else if(typ === "erfolg"){
+    st.status = "bereit";
+    st.grund = "";
+  } else if(typ === "fehler"){
+    st.fehler = (st.fehler || 0) + 1;
+    const t = String(fehlerText || "");
+    if(/GenerateRequestsPerDay|quota_exceeded|exceeded your current quota|KONTINGENT/i.test(t)){
+      st.status = "tages_limit";
+      st.grund = "Tageskontingent voll";
+    } else if(/high demand|spikes in demand|overloaded|503/i.test(t)){
+      st.status = "ueberlast";
+      st.grund = "Google überlastet (Lastspitze)";
+    } else if(/GenerateRequestsPerMinute|rate limit|429/i.test(t)){
+      st.status = "minuten_limit";
+      st.grund = "Minuten-Limit (kühlt ab)";
+    } else {
+      st.status = "fehler";
+      st.grund = t.slice(0, 40);
+    }
+  }
+  save();
+}
+let keyAktiverBereich = "nacht";
+
+function keyPoolHolen(bereich){
+  if(bereich === "nacht"){
+    if(!Array.isArray(S.keysNight)) S.keysNight = [];
+    if(!S.keysNight.length) S.keysNight = ["", "", ""];
+    return S.keysNight;
+  }
+  if(!Array.isArray(S.keysTalk)) S.keysTalk = [];
+  if(!S.keysTalk.length){
+    S.keysTalk = S.key ? [S.key, ""] : ["", ""];
+  }
+  return S.keysTalk;
+}
+
+function keyAktuell(bereich){
+  if(bereich === "nacht"){
+    const pool = (S.keysNight || []).filter(k => !!k && k.trim());
+    if(pool.length){
+      const idx = (Number(S.keyNightIdx) || 0) % pool.length;
+      return pool[idx];
+    }
+  }
+  if(bereich === "talk"){
+    const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
+    if(pool.length){
+      const idx = (Number(S.keyTalkIdx) || 0) % pool.length;
+      return pool[idx];
+    }
+  }
+  return S.key || "";
+}
+
+function keyWeiter(bereich, grund){
+  if(bereich === "nacht"){
+    const pool = (S.keysNight || []).filter(k => !!k && k.trim());
+    if(pool.length > 1){
+      const alt = (Number(S.keyNightIdx) || 0) % pool.length;
+      S.keyNightIdx = (alt + 1) % pool.length;
+      save();
+      arbLog("↻ Schlüssel " + (alt + 1) + " ausgelastet (" + (grund || "Überlast") + ") – wechsle auf Nacht-Schlüssel " + (S.keyNightIdx + 1));
+      arbKeyHudAktualisieren();
+      return true;
+    }
+  }
+  if(bereich === "talk"){
+    const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
+    if(pool.length > 1){
+      const alt = (Number(S.keyTalkIdx) || 0) % pool.length;
+      S.keyTalkIdx = (alt + 1) % pool.length;
+      save();
+      return true;
+    }
+  }
+  return false;
+}
+
+function keyHinzufuegen(){
+  const liste = keyPoolHolen(keyAktiverBereich);
+  liste.push("");
+  save();
+  keyMgrRendern();
+}
+
+function keyMgrRendern(){
+  const box = $("keyInhalt");
+  if(!box) return;
+  box.innerHTML = "";
+  const liste = keyPoolHolen(keyAktiverBereich);
+  const isNacht = keyAktiverBereich === "nacht";
+  const titel = isNacht ? "Nacht-Schlüssel" : "Quatschen-Schlüssel";
+  const hinweis = document.createElement("div");
+  hinweis.style.cssText = "font-size:12px;opacity:.75;margin-bottom:8px;line-height:1.4";
+  hinweis.textContent = isNacht
+    ? "Eigener Pool nur für Aufgaben in der Nacht. Rotiert automatisch bei Überlastung oder Limit."
+    : "Schlüssel für Gespräche & Chat. Key 1 ist dein Hauptschlüssel, Key 2 der Ausweicher.";
+  box.appendChild(hinweis);
+
+  liste.forEach((val, idx) => {
+    const z = document.createElement("div");
+    z.className = "keyZeile";
+    const kopf = document.createElement("div");
+    kopf.className = "keyZeileKopf";
+    const aktiv = isNacht ? ((S.keyNightIdx || 0) % (liste.length || 1) === idx) : ((S.keyTalkIdx || 0) % (liste.length || 1) === idx);
+    kopf.innerHTML = "<span>" + titel + " " + (idx + 1) + " <small style='opacity:.6'>· Projekt " + String.fromCharCode(65 + idx) + "</small></span>"
+      + (val ? "<span style='margin-left:auto;color:#7ee787;font-size:11px'>" + (aktiv ? "● aktiv" : "✓ bereit") + "</span>"
+             : "<span style='margin-left:auto;opacity:.5;font-size:11px'>leer</span>");
+    const eingabe = document.createElement("div");
+    eingabe.className = "keyEingabe";
+    const inp = document.createElement("input");
+    inp.type = "password";
+    inp.placeholder = "AQ… oder AIza…";
+    inp.value = val || "";
+    inp.oninput = () => {
+      liste[idx] = inp.value.trim();
+      if(!isNacht && idx === 0){
+        S.key = liste[0];
+        if($("key")) $("key").value = S.key;
+      }
+      save();
+      kopf.innerHTML = "<span>" + titel + " " + (idx + 1) + " <small style='opacity:.6'>· Projekt " + String.fromCharCode(65 + idx) + "</small></span>"
+        + (liste[idx] ? "<span style='margin-left:auto;color:#7ee787;font-size:11px'>" + (aktiv ? "● aktiv" : "✓ bereit") + "</span>"
+                      : "<span style='margin-left:auto;opacity:.5;font-size:11px'>leer</span>");
+    };
+    const minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "ghost keyMinus";
+    minus.textContent = "✕";
+    minus.title = "Diesen Schlüssel entfernen";
+    minus.onclick = () => {
+      liste.splice(idx, 1);
+      if(liste.length === 0) liste.push("");
+      if(!isNacht){
+        S.key = liste[0] || "";
+        if($("key")) $("key").value = S.key;
+      }
+      save();
+      keyMgrRendern();
+    };
+    eingabe.appendChild(inp);
+    eingabe.appendChild(minus);
+    z.appendChild(kopf);
+    z.appendChild(eingabe);
+
+    /* v13.17: Ladestands- und Verbrauchsanzeige pro Key */
+    if(val){
+      const st = keyStatHolen(val, keyAktiverBereich, idx);
+      const fuss = document.createElement("div");
+      fuss.style.cssText = "margin-top:6px;font-size:11.5px;display:flex;flex-direction:column;gap:3px";
+
+      let ampelFarbe = "#7ee787";
+      let ampelText = "🟢 Bereit";
+      let balkenFarbe = "#7ee787";
+      let balkenProzent = Math.min(100, Math.round(((st.anfragen || 0) / 25) * 100));
+
+      if(st.status === "tages_limit"){
+        ampelFarbe = "#ff6b6b";
+        ampelText = "🔴 Tageslimit erreicht (füllt sich um 9 Uhr)";
+        balkenFarbe = "#ff6b6b";
+        balkenProzent = 100;
+      } else if(st.status === "minuten_limit"){
+        ampelFarbe = "#ffd166";
+        ampelText = "🟡 Minuten-Limit – kühlt kurz ab";
+        balkenFarbe = "#ffd166";
+      } else if(st.status === "ueberlast"){
+        ampelFarbe = "#ff9f43";
+        ampelText = "🟠 Google überlastet (Lastspitze)";
+        balkenFarbe = "#ff9f43";
+      } else if(st.anfragen > 0){
+        ampelText = "🟢 " + st.anfragen + " Anfrage" + (st.anfragen === 1 ? "" : "n") + " heute";
+      } else {
+        ampelText = "⚪ Bereit (heute noch nicht genutzt)";
+        balkenProzent = 0;
+      }
+
+      const vorMin = st.zeit ? Math.max(1, Math.round((Date.now() - st.zeit) / 60000)) : 0;
+      const zeitInfo = st.zeit ? (vorMin < 60 ? "vor " + vorMin + " Min." : "vor " + Math.round(vorMin / 60) + " Std.") : "";
+
+      const zeileStat = document.createElement("div");
+      zeileStat.style.cssText = "display:flex;justify-content:space-between;align-items:center;color:#ccc";
+      zeileStat.innerHTML = "<span style='color:" + ampelFarbe + "'>" + ampelText + "</span>"
+        + (zeitInfo ? "<span style='opacity:.6;font-size:10.5px'>" + zeitInfo + "</span>" : "");
+
+      const balkenBox = document.createElement("div");
+      balkenBox.style.cssText = "background:rgba(255,255,255,.08);height:4px;border-radius:2px;overflow:hidden;width:100%";
+      const balken = document.createElement("div");
+      balken.style.cssText = "background:" + balkenFarbe + ";width:" + balkenProzent + "%;height:100%;transition:width .3s";
+      balkenBox.appendChild(balken);
+
+      fuss.appendChild(zeileStat);
+      fuss.appendChild(balkenBox);
+      z.appendChild(fuss);
+    }
+
+    box.appendChild(z);
+  });
+}
+
+function keyMgrOeffnen(){
+  keyPoolHolen("talk");
+  keyPoolHolen("nacht");
+  keyMgrRendern();
+  if($("keyPanel")) $("keyPanel").classList.add("open");
+}
+
+function keyMgrSchliessen(){
+  if($("keyPanel")) $("keyPanel").classList.remove("open");
+}
+
 /* Welche Modelle sie nachts nimmt – das erste, das antwortet. */
-const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 function arbKontingent(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit/i.test(String(roh || ""));
+}
+function arbUeberlastet(roh){
+  return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit|high demand|overloaded|spikes in demand|too many requests|429|503/i.test(String(roh || ""));
 }
 function arbBody(systemText, verlauf, opt){
   const body = {
@@ -3700,19 +4003,40 @@ function arbBody(systemText, verlauf, opt){
   return body;
 }
 async function arbAnfrage(modell, systemText, verlauf, opt){
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
-    + ":generateContent?key=" + encodeURIComponent(S.key);
-  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(arbBody(systemText, verlauf, opt)) });
-  let j = null;
-  try{ j = await res.json(); }catch(e){ throw new Error("Antwort nicht lesbar (HTTP " + (res && res.status) + ")"); }
-  if(j && j.error){
-    const roh = j.error.message || "API-Fehler";
-    if(arbKontingent(roh)) throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
-      + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
-    throw new Error(roh);
+  const pool = (S.keysNight || []).filter(k => !!k && k.trim());
+  const maxVersuche = Math.max(1, pool.length || 1);
+  let letzterFehler = null;
+  for(let versuch = 0; versuch < maxVersuche; versuch++){
+    const k = keyAktuell("nacht");
+    if(!k) throw new Error("Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.");
+    keyStatTrack(k, "nacht", S.keyNightIdx, "anfrage");
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
+      + ":generateContent?key=" + encodeURIComponent(k);
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(arbBody(systemText, verlauf, opt)) });
+    let j = null;
+    try{ j = await res.json(); }catch(e){
+      letzterFehler = new Error("Antwort nicht lesbar (HTTP " + (res && res.status) + ")");
+      continue;
+    }
+    if(j && j.error){
+      const roh = j.error.message || "API-Fehler";
+      keyStatTrack(k, "nacht", S.keyNightIdx, "fehler", roh);
+      if(arbUeberlastet(roh)){
+        const grund = /high demand|spikes in demand|overloaded/i.test(roh) ? "hohe Nachfrage" : "Limit erreicht";
+        if(keyWeiter("nacht", grund)){
+          await arbWarte(1000);
+          continue;
+        }
+        if(arbKontingent(roh)) throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
+          + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
+      }
+      throw new Error(roh);
+    }
+    keyStatTrack(k, "nacht", S.keyNightIdx, "erfolg");
+    return j;
   }
-  return j;
+  throw letzterFehler || new Error("Nachtschlüssel überlastet.");
 }
 /* Eine ganze Runde: Modell fragen, Werkzeuge ausführen, wieder fragen –
    bis sie nichts mehr aufruft. Gibt den Text und die benutzten Werkzeuge zurück. */
@@ -3726,19 +4050,22 @@ async function textMitWerkzeugen(systemText, turns, opt){
   let modell = null, letzter = null;
   for(let r = 0; r < runden; r++){
     let j = null;
-    if(!modell){
-      for(const k of kette){
-        try{ j = await arbAnfrage(k, systemText, verlauf, opt); modell = k; break; }
-        catch(e){
-          letzter = e;
-          if(/KONTINGENT/.test(e.message || "")) throw e;   /* Kontingent: kein Modell hilft */
-          feed("w", "Nachtarbeit: Modell „" + k + "“ geht nicht (" + (e.message || e) + ") – nächstes");
+    const restKette = modell ? kette.slice(Math.max(0, kette.indexOf(modell))) : kette;
+    for(const k of restKette){
+      try{
+        j = await arbAnfrage(k, systemText, verlauf, opt);
+        if(modell && k !== modell){
+          arbLog("↻ Modell „" + modell + "“ überlastet – wechsle auf Puffer-Modell „" + k + "“");
         }
+        modell = k;
+        break;
+      }catch(e){
+        letzter = e;
+        if(/KONTINGENT/.test(e.message || "")) throw e;
+        feed("w", "Nachtarbeit: Modell „" + k + "“ geht nicht (" + (e.message || e) + ") – nächstes");
       }
-      if(!j) throw letzter || new Error("Kein Modell hat geantwortet.");
-    }else{
-      j = await arbAnfrage(modell, systemText, verlauf, opt);
     }
+    if(!j) throw letzter || new Error("Kein Modell der Kette hat geantwortet.");
     const kandidat = (j.candidates || [])[0] || {};
     const teile = (kandidat.content && kandidat.content.parts) || [];
     const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
@@ -3822,6 +4149,10 @@ function arbSystem(){
     "„aufgabe_weiter“ in die Aufgabendatei ein (pfad, ergebnis = kurz und konkret, status = fertig).",
     "Wenn ein Schritt ohne seine Entscheidung nicht weitergeht: trage ihn ebenfalls mit",
     "„aufgabe_weiter“ ein, aber status = problem und ergebnis = die Frage in einem Satz.",
+    "GRÜNDLICHKEIT & VOLLSTÄNDIGKEIT: Nimm dir Zeit und arbeite ausführlich mit Liebe zum Detail.",
+    "Wird ein Text länger als in einen Schritt passt: kürze ihn bitte nicht mit Platzhaltern wie „[...]“ oder Zusammenfassungen ab.",
+    "Teile große Texte stattdessen eigenständig auf und nutze „datei_schreiben“ mehrfach im Modus „anhaengen“,",
+    "um die Kapitel nahtlos hintereinander vollständig aufzubauen, bis das Werk die volle gewünschte Länge erreicht hat.",
     "Erfinde nichts. Wenn ein Werkzeug nicht geht oder du etwas nicht prüfen kannst, schreib genau das",
     "als Problem hinein – lieber eine offene Frage als ein erfundenes Ergebnis.",
     "Arbeite mit deinen Werkzeugen (web_suche, seite_lesen, datei_schreiben, rechnen, notizen_suchen …),",
@@ -3964,6 +4295,55 @@ function arbKurz(t, n){
   t = String(t == null ? "" : t).replace(/\s+/g, " ").trim();
   return t.length > n ? t.slice(0, n - 1) + "…" : t;
 }
+let arbKeyDetailsOffen = false;
+function arbKeyHudAktualisieren(){
+  const hud = $("arbKeyHud");
+  if(!hud) return;
+  const pool = (S.keysNight || []).filter(k => !!k && k.trim());
+  if(!pool.length){
+    hud.innerHTML = "<div style=\"padding:6px 10px;opacity:.6;font-size:11.5px\">Keine Nacht-Schlüssel im Pool – nutzt Hauptschlüssel</div>";
+    return;
+  }
+  const aktIdx = (Number(S.keyNightIdx) || 0) % pool.length;
+  const aktKey = pool[aktIdx];
+  const aktSt = keyStatHolen(aktKey, "nacht", aktIdx);
+
+  let aktIcon = "🟢";
+  let aktText = (aktSt.anfragen || 0) + "x";
+  if(aktSt.status === "tages_limit"){ aktIcon = "🔴"; aktText = "Limit"; }
+  else if(aktSt.status === "minuten_limit"){ aktIcon = "🟡"; aktText = "Wartet"; }
+  else if(aktSt.status === "ueberlast"){ aktIcon = "🟠"; aktText = "Überlast"; }
+
+  const modName = ARB.modell ? ARB.modell.replace("gemini-", "") : "Flash";
+
+  let out = `<div class="arbKeyLeiste" id="arbKeyLeisteBtn">`
+    + `<span class="arbKeyAktuell"><b>K${aktIdx + 1}</b> ${aktIcon} <small style="font-weight:normal;opacity:.85">${aktText}</small></span>`
+    + `<span class="arbKeyModellTag">⚡ ${modName}</span>`
+    + `<span class="arbKeyKlappKnopf">Pool (${pool.length}) ${arbKeyDetailsOffen ? "▴" : "▾"}</span>`
+    + `</div>`
+    + `<div class="arbKeyDetails ${arbKeyDetailsOffen ? "offen" : ""}" id="arbKeyDetailsBox">`;
+
+  pool.forEach((k, idx) => {
+    const st = keyStatHolen(k, "nacht", idx);
+    const istAktiv = aktIdx === idx;
+    let icon = "🟢";
+    let text = (st.anfragen || 0) + "x";
+    if(st.status === "tages_limit"){ icon = "🔴"; text = "Limit"; }
+    else if(st.status === "minuten_limit"){ icon = "🟡"; text = "Wartet"; }
+    else if(st.status === "ueberlast"){ icon = "🟠"; text = "Überlast"; }
+    out += `<span class="arbKeyChip${istAktiv ? " aktiv" : ""}"><b>K${idx + 1}</b> ${icon} ${text}${istAktiv ? " <small style='color:#a99bff'>●</small>" : ""}</span>`;
+  });
+  out += `</div>`;
+  hud.innerHTML = out;
+
+  const btn = $("arbKeyLeisteBtn");
+  if(btn){
+    btn.onclick = () => {
+      arbKeyDetailsOffen = !arbKeyDetailsOffen;
+      arbKeyHudAktualisieren();
+    };
+  }
+}
 function arbPunkt(an){
   const p = $("arbPunkt"); if(p) p.className = "arbPunkt" + (an ? " laeuft" : "");
   /* Läuft sie, soll man das auf einen Blick sehen (seine Rückmeldung: „zu präsent, aber ich will wissen, dass sie arbeitet"). */
@@ -3973,6 +4353,7 @@ function arbPunkt(an){
 /* v13.12 – zwei Seiten statt einer überfüllten: „Auswählen" und „Lauf".
    Wischen nach links = Lauf, nach rechts = Auswahl. */
 function arbTabZeigen(seite){
+  if(seite === "lauf") arbKeyHudAktualisieren();
   const s2 = seite === "lauf" ? "lauf" : "wahl";
   document.querySelectorAll(".arbTab").forEach(b => b.classList.toggle("on", b.dataset.seite === s2));
   if($("arbSeiteWahl")) $("arbSeiteWahl").style.display = s2 === "wahl" ? "" : "none";
@@ -3998,6 +4379,7 @@ function arbWischBinden(){
   }, {passive: true});
 }
 async function arbPanelAuf(){
+  S.arbNurWahlAktiv = false;
   const p = $("arbPanel"); if(p) p.classList.add("open");
   arbWischBinden();
   arbTabZeigen(ARB.laeuft ? "lauf" : "wahl");
@@ -4033,9 +4415,10 @@ async function arbListeFuellen(){
     return;
   }
   box.innerHTML = "";
-  /* v13.12: sobald etwas gewählt ist, verschwindet der Rest hinter einer Zeile. */
+  /* v13.16: nicht mehr automatisch während des Auswählens verstecken.
+     Erst wenn man bewusst „nur Auswahl“ wählt, werden nicht gewählte ausgeblendet. */
   const gewaehlt = offen.filter(a => arbMarkiert(a.name) || arbWahl(a.name).length);
-  const zusammen = gewaehlt.length > 0 && !S.arbZeigAlle;
+  const zusammen = !!S.arbNurWahlAktiv && gewaehlt.length > 0;
   const zeigeListe = zusammen ? gewaehlt : offen;
   const versteckt = offen.length - zeigeListe.length;
   for(const a of zeigeListe){
@@ -4080,19 +4463,40 @@ async function arbListeFuellen(){
         stepsBox.innerHTML = "<div class='arbStepNotiz'>Nichts offen.</div>";
         return;
       }
-      const ganz = document.createElement("div");
-      ganz.className = "arbStep alle";
-      ganz.textContent = arbMarkiert(a.name)
-        ? "✓ ganze Aufgabe gewählt (" + offene.length + " Schritte) – antippen zum Abwählen"
-        : "✓ ganze Aufgabe wählen (" + offene.length + " Schritte)";
-      ganz.onclick = () => { const an = !arbMarkiert(a.name); arbMarkieren(a.name, an);
-        if(an) arbWahlLeeren(a.name);
-        arbListeFuellen(); };
-      stepsBox.appendChild(ganz);
+      const leiste = document.createElement("div");
+      leiste.style.cssText = "display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap";
+      const bAlle = document.createElement("button");
+      bAlle.type = "button";
+      bAlle.className = "chipbtn";
+      bAlle.style.cssText = "flex:1;min-width:130px;height:32px;font-size:12px;background:#2b224d;color:#c9beff";
+      bAlle.textContent = "✓ ganze Aufgabe wählen (" + offene.length + " Schritte)";
+      bAlle.onclick = (e) => {
+        e.stopPropagation();
+        arbMarkieren(a.name, true);
+        const karte = Object.assign({}, S.arbWahl || {});
+        karte[a.name] = offene.map(x => x.nr);
+        S.arbWahl = karte;
+        save();
+        arbListeFuellen();
+      };
+      const bKeine = document.createElement("button");
+      bKeine.type = "button";
+      bKeine.className = "chipbtn";
+      bKeine.style.cssText = "flex:1;min-width:110px;height:32px;font-size:12px;background:#221a38;color:#aaa";
+      bKeine.textContent = "✕ ganze Aufgabe abwählen";
+      bKeine.onclick = (e) => {
+        e.stopPropagation();
+        arbMarkieren(a.name, false);
+        arbWahlLeeren(a.name);
+        arbListeFuellen();
+      };
+      leiste.appendChild(bAlle);
+      leiste.appendChild(bKeine);
+      stepsBox.appendChild(leiste);
       for(const st of liste){
         const zeile = document.createElement("div");
         const zu = st.art !== " ";
-        const gewaehlt = arbWahl(a.name).indexOf(st.nr) !== -1;
+        const gewaehlt = arbMarkiert(a.name) || arbWahl(a.name).indexOf(st.nr) !== -1;
         zeile.className = "arbStep" + (zu ? " zu" : "") + (gewaehlt ? " an" : "");
         const k = document.createElement("span");
         k.className = "arbStepK";
@@ -4142,24 +4546,26 @@ function arbFussAktualisieren(anzahl){
   const nur = $("arbNurWahl");
   if(nur){
     nur.style.display = markZahl ? "" : "none";
-    nur.textContent = S.arbZeigAlle ? "nur gewählte" : "alle zeigen";
+    nur.textContent = S.arbNurWahlAktiv ? "＋ alle Aufgaben zeigen" : "👁 Nicht gewählte ausblenden";
   }
   if($("arbLos")) $("arbLos").disabled = !anzahlDa;
 }
 /* Alle auf einmal – das war der eigentliche Fummelpunkt. */
-function arbAlleWaehlen(an){
-  document.querySelectorAll("#arbListe .arbZeile").forEach(z => {
-    const name = z.dataset.name;
-    arbMarkieren(name, an);
-    if(an) arbWahlLeeren(name);
-  });
+async function arbAlleWaehlen(an){
+  const alle = await aufgabenDaten();
+  const offen = arbSichtbar(alle);
+  for(const a of offen){
+    arbMarkieren(a.name, an);
+    if(an) arbWahlLeeren(a.name);
+  }
+  if(an) S.arbNurWahlAktiv = false;
   arbListeFuellen();
 }
 
 /* Eine Aufgabe abarbeiten: Schritt für Schritt, aber immer nur so weit,
    wie sie ohne ihn weiterkommt. */
 async function arbAufgabe(a){
-  const maxSchritte = Math.max(1, Number(S.arbSchritte) || 6);
+  const maxSchritte = Math.max(1, Number(S.arbSchritte) || 50);
   /* v13.11: Hat er einzelne Schritte gewählt, macht sie nur die. Sonst alle offenen. */
   const erlaubt = arbMarkiert(a.name) ? null : (arbWahl(a.name).length ? arbWahl(a.name) : null);
   arbLog("▸ " + a.titel + (erlaubt ? " (Schritte " + erlaubt.join(", ") + ")" : ""));
@@ -4249,7 +4655,7 @@ async function arbAufgabe(a){
     const rest = arbOffenZahl(nach);
     if(!rest){ arbLog("  das war der letzte Schritt – Aufgabe fertig"); return; }
   }
-  arbLog("  (Feierabend für diese Aufgabe – " + maxSchritte + " Schritte sind für eine Nacht genug)");
+  arbLog("  (Durchlauf für diese Aufgabe beendet – " + maxSchritte + " Schritte erreicht)");
 }
 /* Was bei einem Schritt wirklich herauskam – aus der Verlaufszeile der Datei. */
 function verlaufErgebnis(text, schritt){
@@ -4304,7 +4710,7 @@ async function arbNachtbericht(){
 }
 async function arbStart(){
   if(ARB.laeuft) return "Es läuft schon.";
-  if(!S.key) return "Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.";
+  if(!keyAktuell("nacht") && !S.key) return "Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.";
   if(!upDriveBereit()){
     try{ await driveSicherstellen(); }catch(e){}
     if(!upDriveBereit()) return "Ohne Drive kann ich nichts fortschreiben. Bitte einmal anmelden.";
@@ -7335,7 +7741,7 @@ let S = {
   cfModellFrei:"",    /* freie Modell-ID, z. B. @cf/black-forest-labs/flux-2-klein-9b */
   aufNacht:[],        /* v13.7: Aufgaben, die sie in der Nacht mitnimmt (leer = alle offenen) */
   letzteDateien:[],   /* v13.13: was sie zuletzt geschrieben hat – mit Link, damit sie ihn nennen kann */
-  arbSchritte:6,      /* höchstens so viele Schritte je Aufgabe und Nacht */
+  arbSchritte:50,     /* höchstens so viele Schritte je Aufgabe und Nacht */
   arbMaxMin:240,      /* Notbremse: nach so vielen Minuten hört sie auf */
   arbLetzter:null,    /* v13.8: der letzte Nachtbericht als Text, zum Kopieren */
   arbWahl:{},         /* v13.11: einzelne Schritte, die sie in der Nacht machen soll */
@@ -9424,7 +9830,11 @@ async function upHolen(){
     + "<br><span style='opacity:.6'>Weg: " + spuren.join(" · ") + "</span>"
     + (fehler.length ? "<br><span style='opacity:.6'>Daneben ging: " + fehler.join(" · ") + "</span>" : ""),
     neuer ? "ok" : "");
-  if($("upTake")) $("upTake").disabled = !neuer;
+  if($("upTake")){
+    $("upTake").disabled = !neuer;
+    $("upTake").style.display = "";
+  }
+  if($("upReload") && neuer) $("upReload").style.display = "none";
   return upFund;
 }
 async function upSelbsttest(){
@@ -9456,7 +9866,11 @@ async function upUebernehmen(){
   }catch(e){
     upStat("<b>Speichern ging nicht:</b> " + (e.message || e) + "<br>Nimm „Seite neu laden“ – der Lader holt die Fassung dann selbst.", "bad");
   }
-  if($("upReload")) $("upReload").style.display = "";
+  if($("upTake")) $("upTake").style.display = "none";
+  if($("upReload")){
+    $("upReload").style.display = "";
+    $("upReload").className = "prim";
+  }
 }
 /* ---------- Beim Öffnen selbst nachsehen ----------
    Leise, ohne Anmeldung, ohne Pop-up: GitHub nach dem neuesten Stand von mila.html
@@ -12323,9 +12737,29 @@ document.querySelectorAll(".arbTab").forEach(b => {
   b.onclick = () => { if(b.dataset.seite === "wahl") S.arbZeigAlle = false; arbTabZeigen(b.dataset.seite); };
 });
 if($("arbNurWahl")) $("arbNurWahl").onclick = async () => {
-  S.arbZeigAlle = !S.arbZeigAlle; save();
+  S.arbNurWahlAktiv = !S.arbNurWahlAktiv; save();
   await arbListeFuellen();
 };
+if($("openKeyMgr")) $("openKeyMgr").onclick = () => { closeCfg(); keyMgrOeffnen(); };
+if($("keyZu")) $("keyZu").onclick = keyMgrSchliessen;
+if($("keyFertig")) $("keyFertig").onclick = keyMgrSchliessen;
+if($("keyResetStat")) $("keyResetStat").onclick = () => {
+  S.keyStats = {};
+  save();
+  keyMgrRendern();
+  arbKeyHudAktualisieren();
+  toast("Ampeln und Zähler zurückgesetzt.");
+};
+if($("keyPlus")) $("keyPlus").onclick = () => keyHinzufuegen();
+document.querySelectorAll("#keyTabs .arbTab").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll("#keyTabs .arbTab").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    keyAktiverBereich = b.dataset.bereich || "nacht";
+    keyMgrRendern();
+  };
+});
+if($("keyPanel")) $("keyPanel").addEventListener("click", e => { if(e.target && e.target.id === "keyPanel") keyMgrSchliessen(); });
 if($("arbPause")) $("arbPause").onclick = () => {
   const r = arbPauseJetzt();
   if(typeof r === "string" && r) arbLog("  " + r);
