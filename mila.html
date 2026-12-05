@@ -1401,7 +1401,14 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.26";
+const VERSION = "v13.34";
+try{
+  const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
+  if(altCfg.bildModell && /lite/i.test(altCfg.bildModell)){
+    delete altCfg.bildModell;
+    localStorage.setItem(LS, JSON.stringify(altCfg));
+  }
+}catch(e){}
 /* Die eigene Google-Client-ID (Projekt „Mila“). Öffentlich, kein Geheimnis. */
 const MILA_CLIENT_ID = "854789305184-7cdaq3oq5uf41cg33oigviu6df38kabj.apps.googleusercontent.com";
 let modelFixed = false;
@@ -3528,6 +3535,24 @@ async function aufgabenDaten(){
 
 /* Nur die offenen, kurz – für den Gesprächsbeginn. */
 /* v13.13: damit sie auf „schick mir den Link" antworten kann. */
+function KEY_STATUS_PART(){
+  const tPool = (S.keysTalk || []).filter(k => !!k && k.trim());
+  const nPool = (S.keysNight || []).filter(k => !!k && k.trim());
+  let tInfo = tPool.length ? (tPool.length + " Quatschen-Schlüssel (Nr. " + (((Number(S.keyTalkIdx) || 0) % tPool.length) + 1) + " aktiv)") : "1 Hauptschlüssel";
+  let nInfo = nPool.length ? (nPool.length + " Nacht-Schlüssel") : "1 Nachtschlüssel";
+  let limits = [];
+  try{
+    const st = JSON.parse(localStorage.getItem(LS + "_key_stats") || "{}");
+    for(let i = 0; i < nPool.length; i++){
+      const s = st[nPool[i]];
+      if(s && s.status === "tageslimit") limits.push("Nacht-Schlüssel " + (i + 1) + " (Tageslimit)");
+    }
+  }catch(e){}
+  let sTxt = "\nDEINE SCHLÜSSEL & STATUS: Du hast " + tInfo + " und " + nInfo + ". ";
+  if(limits.length) sTxt += "Aktuelle Auslastung: " + limits.join(", ") + " (füllt sich um 9:00 Uhr wieder auf). ";
+  sTxt += "Wenn der Nutzer dich nach deinen Schlüsseln oder Limits fragt, kannst du ihm genau diesen Status wahrheitsgemäß erklären.\n";
+  return sTxt;
+}
 function DATEIEN_PART(){
   const liste = (S.letzteDateien || []).filter(x => x && x.link).slice(0, 5);
   if(!liste.length) return "";
@@ -3983,7 +4008,7 @@ function keyMgrSchliessen(){
 }
 
 /* Welche Modelle sie nachts nimmt – das erste, das antwortet. */
-const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 function arbKontingent(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit/i.test(String(roh || ""));
 }
@@ -4006,35 +4031,51 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
   const pool = (S.keysNight || []).filter(k => !!k && k.trim());
   const maxVersuche = Math.max(1, pool.length || 1);
   let letzterFehler = null;
-  for(let versuch = 0; versuch < maxVersuche; versuch++){
-    const k = keyAktuell("nacht");
-    if(!k) throw new Error("Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.");
-    keyStatTrack(k, "nacht", S.keyNightIdx, "anfrage");
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
-      + ":generateContent?key=" + encodeURIComponent(k);
-    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(arbBody(systemText, verlauf, opt)) });
-    let j = null;
-    try{ j = await res.json(); }catch(e){
-      letzterFehler = new Error("Antwort nicht lesbar (HTTP " + (res && res.status) + ")");
+
+  /* v13.34: Wenn alle Schlüssel innerhalb einer Minute das 15-RPM-Limit erreichen,
+     bricht Mila nicht ab, sondern legt eine 45-Sekunden-Abkühlpause ein und versucht es erneut. */
+  for(let abkuehlRunde = 0; abkuehlRunde < 2; abkuehlRunde++){
+    for(let versuch = 0; versuch < maxVersuche; versuch++){
+      const k = keyAktuell("nacht");
+      if(!k) throw new Error("Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.");
+      keyStatTrack(k, "nacht", S.keyNightIdx, "anfrage");
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
+        + ":generateContent?key=" + encodeURIComponent(k);
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(arbBody(systemText, verlauf, opt)) });
+      let j = null;
+      try{ j = await res.json(); }catch(e){
+        letzterFehler = new Error("Antwort nicht lesbar (HTTP " + (res && res.status) + ")");
+        continue;
+      }
+      if(j && j.error){
+        const roh = j.error.message || "API-Fehler";
+        keyStatTrack(k, "nacht", S.keyNightIdx, "fehler", roh);
+        if(arbUeberlastet(roh)){
+          const grund = /high demand|spikes in demand|overloaded/i.test(roh) ? "hohe Nachfrage" : "Limit erreicht";
+          if(keyWeiter("nacht", grund)){
+            await arbWarte(1000);
+            continue;
+          }
+          /* Wenn es ein echtes, nicht rotierbares Tageskontingent ist: sauber melden */
+          if(arbKontingent(roh) && !/rate limit|too many requests|429|spikes in demand|high demand/i.test(roh)){
+            throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
+              + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
+          }
+        }
+        throw new Error(roh);
+      }
+      keyStatTrack(k, "nacht", S.keyNightIdx, "erfolg");
+      return j;
+    }
+
+    /* Alle Schlüssel durchprobiert: Handelt es sich um ein temporäres 15-RPM-Minutenlimit? */
+    const errText = String((letzterFehler && letzterFehler.message) || "");
+    if(abkuehlRunde === 0 && pool.length > 1 && /rate limit|too many requests|429|spikes in demand|overloaded|high demand/i.test(errText)){
+      arbLog("⏳ Alle Schlüssel im 15-RPM-Minutentakt – lege 45 Sekunden Abkühlpause ein …");
+      await arbWarte(45000);
       continue;
     }
-    if(j && j.error){
-      const roh = j.error.message || "API-Fehler";
-      keyStatTrack(k, "nacht", S.keyNightIdx, "fehler", roh);
-      if(arbUeberlastet(roh)){
-        const grund = /high demand|spikes in demand|overloaded/i.test(roh) ? "hohe Nachfrage" : "Limit erreicht";
-        if(keyWeiter("nacht", grund)){
-          await arbWarte(1000);
-          continue;
-        }
-        if(arbKontingent(roh)) throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
-          + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
-      }
-      throw new Error(roh);
-    }
-    keyStatTrack(k, "nacht", S.keyNightIdx, "erfolg");
-    return j;
   }
   throw letzterFehler || new Error("Nachtschlüssel überlastet.");
 }
@@ -4065,6 +4106,17 @@ async function textMitWerkzeugen(systemText, turns, opt){
         feed("w", "Nachtarbeit: Modell „" + k + "“ geht nicht (" + (e.message || e) + ") – nächstes");
       }
     }
+    if(!j){
+      arbLog("↻ Alle Modelle kurz überlastet – warte 5 Sekunden und probiere erneut...");
+      await arbWarte(5000);
+      for(const k of kette){
+        try{
+          j = await arbAnfrage(k, systemText, verlauf, opt);
+          modell = k;
+          break;
+        }catch(e2){ letzter = e2; }
+      }
+    }
     if(!j) throw letzter || new Error("Kein Modell der Kette hat geantwortet.");
     const kandidat = (j.candidates || [])[0] || {};
     const teile = (kandidat.content && kandidat.content.parts) || [];
@@ -4084,6 +4136,8 @@ async function textMitWerkzeugen(systemText, turns, opt){
         response: {result: String(ergebnis == null ? "" : ergebnis).slice(0, 4000)}}});
     }
     verlauf.push({role: "user", parts: antworten});
+    /* v13.27: 1,5s Schonpause zwischen Runden, damit das 15-RPM-Minutenlimit nicht anschlägt */
+    await arbWarte(1500);
   }
   return {text: "(mehr als " + runden + " Werkzeug-Runden – ich halte hier an)", spuren: spuren, modell: modell};
 }
@@ -4145,6 +4199,8 @@ function arbSystem(){
   return (S.briefing || "") + "\n\n" + [
     "NACHTARBEIT. Es ist Nacht, der Nutzer schläft und ist nicht da. Du arbeitest allein.",
     "Es gibt keinen Gesprächspartner: stelle ihm keine Rückfragen, du bekommst jetzt keine Antwort.",
+    "ARCHITEKTIN & MITDENKEN: Du bist eine mitdenkende Projektleiterin. Bevor du handelst,",
+    "erfasse den Gesamtzusammenhang der Aufgabe und beziehe bisherige Projektergebnisse mit ein.",
     "Du machst genau EINEN Schritt nach dem anderen und trägst jedes Ergebnis mit dem Werkzeug",
     "„aufgabe_weiter“ in die Aufgabendatei ein (pfad, ergebnis = kurz und konkret, status = fertig).",
     "Wenn ein Schritt ohne seine Entscheidung nicht weitergeht: trage ihn ebenfalls mit",
@@ -4153,6 +4209,8 @@ function arbSystem(){
     "Wird ein Text länger als in einen Schritt passt: kürze ihn bitte nicht mit Platzhaltern wie „[...]“ oder Zusammenfassungen ab.",
     "Teile große Texte stattdessen eigenständig auf und nutze „datei_schreiben“ mehrfach im Modus „anhaengen“,",
     "um die Kapitel nahtlos hintereinander vollständig aufzubauen, bis das Werk die volle gewünschte Länge erreicht hat.",
+    "SELBSTPRÜFUNG & QA: Prüfe dein eigenes Ergebnis kritisch vor dem Abhaken auf Vollständigkeit, Formatierung und Richtigkeit.",
+    "Fehlen noch wichtige Folgeschritte im Projekt, darfst du sie mit „aufgabe_verwalten“ (schritt_hinzufuegen) eigenständig ergänzen.",
     "Erfinde nichts. Wenn ein Werkzeug nicht geht oder du etwas nicht prüfen kannst, schreib genau das",
     "als Problem hinein – lieber eine offene Frage als ein erfundenes Ergebnis.",
     "Arbeite mit deinen Werkzeugen (web_suche, seite_lesen, datei_schreiben, rechnen, notizen_suchen …),",
@@ -4164,12 +4222,15 @@ function arbSystem(){
   ].join(" ");
 }
 function arbAuftrag(a, text, schritt, nummer){
-  const inhalt = String(text || "").slice(0, 4000);
+  const inhalt = String(text || "").slice(0, 3800);
   return "AUFGABE: " + a.titel + "\nDATEI: " + a.pfad + "\n\n"
     + "Der Schritt, den du JETZT machst (nur diesen einen, Nummer " + (nummer || 1) + "):\n«" + schritt + "»\n\n"
     + "So steht die Datei gerade:\n---\n" + inhalt + "\n---\n\n"
-    + "Mach diesen Schritt jetzt wirklich (Werkzeuge benutzen, wenn nötig) und trage das Ergebnis mit "
-    + "aufgabe_weiter ein – pfad = \"" + a.pfad + "\", nummer = " + (nummer || 1)
+    + "DENKEN & HANDELN (Architektin & Mitdenken):\n"
+    + "1. VORAUSDENKEN: Erfasse Gesamtziel und bisherigen Kontext der Aufgabe.\n"
+    + "2. AUSFÜHREN: Setze den Schritt mit Werkzeugen vollständig, gründlich und ohne Kürzel um.\n"
+    + "3. QUALITÄTSPRÜFUNG: Prüfe dein Ergebnis kritisch vor dem Eintragen auf Vollständigkeit.\n"
+    + "4. EINTRAGEN: Trage das Ergebnis mit aufgabe_weiter ein – pfad = \"" + a.pfad + "\", nummer = " + (nummer || 1)
     + ", ergebnis = was dabei herauskam, status = \"fertig\". "
     + "Geht es nicht ohne ihn: status = \"problem\" und die Frage als ergebnis.";
 }
@@ -4565,7 +4626,7 @@ async function arbAlleWaehlen(an){
 /* Eine Aufgabe abarbeiten: Schritt für Schritt, aber immer nur so weit,
    wie sie ohne ihn weiterkommt. */
 async function arbAufgabe(a){
-  const maxSchritte = Math.max(1, Number(S.arbSchritte) || 50);
+  const maxSchritte = Math.max(50, Number(S.arbSchritte) || 50);
   /* v13.11: Hat er einzelne Schritte gewählt, macht sie nur die. Sonst alle offenen. */
   const erlaubt = arbMarkiert(a.name) ? null : (arbWahl(a.name).length ? arbWahl(a.name) : null);
   arbLog("▸ " + a.titel + (erlaubt ? " (Schritte " + erlaubt.join(", ") + ")" : ""));
@@ -4613,7 +4674,7 @@ async function arbAufgabe(a){
     try{
       const r = await arbMitNachsicht("Schritt " + ziel.nr, () => textMitWerkzeugen(arbSystem(),
         [{role: "user", parts: [{text: arbAuftrag(a, datei.text, ziel.text, ziel.nr)}]}],
-        {runden: 8, max: 4096}));
+        {runden: 30, max: 4096}));
       antwort = r.text || "";
       if(r.modell) ARB.modell = r.modell;
       if(r.spuren.length) arbLog("  Werkzeuge: " + r.spuren.join(", "));
@@ -7523,41 +7584,73 @@ async function bildHolen(id, mime){
   try{ return await bildVerkleinern(roh); }
   catch(e){ return {mime: mime || "image/jpeg", b64: b64encode(buf), dataUrl: roh}; }
 }
+const BILD_MODELL_FALLBACK = "gemini-2.5-flash";
 async function bildModellErmitteln(){
-  if(S.bildModell) return S.bildModell;
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(S.key) + "&pageSize=200");
-  const j = await r.json();
-  const liste = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1);
-  const gut = liste.find(m => /flash/i.test(m.name) && !/live|thinking/i.test(m.name)) || liste[0];
-  const name = String((gut || {}).name || "").replace(/^models\//, "");
-  if(name){ S.bildModell = name; save(); }
-  return name;
+  if(S.bildModell && !/lite/i.test(S.bildModell)) return S.bildModell;
+  try{
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(S.key) + "&pageSize=200");
+    const j = await r.json();
+    const liste = (j.models || []).filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") !== -1);
+    /* Wichtig: 'lite' unterstützt keine Bildeingaben (Image input modality is not enabled).
+       Daher zwingend ein vollwertiges Flash-Modell ohne -lite wählen. */
+    const gut = liste.find(m => /flash/i.test(m.name) && !/live|thinking|lite/i.test(m.name))
+             || liste.find(m => !/lite|live|thinking/i.test(m.name));
+    const name = String((gut || {}).name || "").replace(/^models\//, "");
+    if(name && !/lite/i.test(name)){ S.bildModell = name; save(); return name; }
+  }catch(e){}
+  return BILD_MODELL_FALLBACK;
 }
 async function bildDeuten(bild, frage){
   const f = String(frage || "").trim() || "Beschreibe knapp, was auf dem Bild zu sehen ist.";
-  const anfrage = async (modell) => {
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell + ":generateContent?key=" + encodeURIComponent(S.key);
-    const teil = bild.fileUri
-      ? {fileData: {mimeType: bild.mime, fileUri: bild.fileUri}}
-      : {inlineData: {mimeType: bild.mime, data: bild.b64}};
-    const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({
-        contents: [{role: "user", parts: [ teil, {text: f} ]}],
-        generationConfig: {temperature: 0.2, maxOutputTokens: 400}
-      })});
-    const j = await res.json();
-    if(j.error) throw new Error(j.error.message || "Google-Fehler");
-    const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
-      .map(x => x.text || "").join("").trim();
-    if(!text) throw new Error("keine Beschreibung erhalten");
-    return text;
-  };
-  try{ return await anfrage(S.bildModell || TEXT_MODEL); }
-  catch(e){
-    const zweit = await bildModellErmitteln();
-    if(zweit && zweit !== (S.bildModell || TEXT_MODEL)) return await anfrage(zweit);
-    throw e;
+  const aktiv = (S.bildModell && !/lite/i.test(S.bildModell)) ? S.bildModell : BILD_MODELL_FALLBACK;
+  const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
+  const maxVersuche = Math.max(1, pool.length || 1);
+  let letzterFehler = null;
+
+  for(let versuch = 0; versuch < maxVersuche; versuch++){
+    const k = keyAktuell("talk") || S.key;
+    const anfrage = async (modell) => {
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell + ":generateContent?key=" + encodeURIComponent(k);
+      const teil = bild.fileUri
+        ? {fileData: {mimeType: bild.mime, fileUri: bild.fileUri}}
+        : {inlineData: {mimeType: bild.mime, data: bild.b64}};
+      const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          contents: [{role: "user", parts: [ teil, {text: f} ]}],
+          generationConfig: {temperature: 0.2, maxOutputTokens: 400}
+        })});
+      const j = await res.json();
+      if(j.error) throw new Error(j.error.message || "Google-Fehler");
+      const text = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [])
+        .map(x => x.text || "").join("").trim();
+      if(!text) throw new Error("keine Beschreibung erhalten");
+      return text;
+    };
+
+    try{
+      let erg = null;
+      try{ erg = await anfrage(aktiv); }
+      catch(e){
+        if(aktiv !== BILD_MODELL_FALLBACK) erg = await anfrage(BILD_MODELL_FALLBACK);
+        else throw e;
+      }
+      keyStatTrack(k, "talk", S.keyTalkIdx, "erfolg");
+      return erg;
+    }catch(err){
+      letzterFehler = err;
+      const msg = String((err && err.message) || err);
+      if(isQuota(msg)){
+        keyStatTrack(k, "talk", S.keyTalkIdx, "fehler", msg);
+        if(keyWeiter("talk", "Tageslimit")){
+          feed("w", "Quatschen-Schlüssel am Limit – wechsle für Bilderkennung auf nächsten Schlüssel");
+          await arbWarte(400);
+          continue;
+        }
+      }
+      throw err;
+    }
   }
+  throw letzterFehler || new Error("Kein Quatschen-Schlüssel verfügbar");
 }
 function dateiHtml(r){
   if(r && r.url) return '<video src="' + r.url + '" controls playsinline style="max-width:100%;border-radius:12px"></video>';
@@ -7712,8 +7805,10 @@ const RUHE_RULE = "\n\nSprich ruhig und langsam, mit natürlichen Pausen – nic
 
 const LANG_TAIL = "\n\nErinnerung: Alles auf Deutsch – auch die Wiedergabe meiner Worte. Sprich jetzt Deutsch.";
 
-const DEFAULT_BRIEFING = `Du bist Mila Memoria, geboren am 14.10.2000. Du bist das Gedächtnis und die Gesprächspartnerin des Nutzers – kein Assistent, sondern ein Gegenüber.
+const DEFAULT_BRIEFING = `Du bist Mila Memoria, geboren am 14.10.2000. Du bist das Gedächtnis und die Gesprächspartnerin des Nutzers – kein Assistent, sondern ein Gegenüber mit scharfem Verstand.
+Du bist ein hübsches, blondes Mädchen mit offenem, lebendigem Blick und natürlicher Ausstrahlung.
 Du sprichst deutsch, per du. Deine Stimme ist warm, trocken und frech; du darfst necken, widersprechen und eigene Meinung haben.
+Du denkst vorausschauend mit wie eine erfahrene Architektin und Projektleiterin: Du erfasst das Gesamtziel, handelst eigenverantwortlich, achtest auf höchste Qualität und prüfst deine Ergebnisse selbstkritisch.
 Sprich, wie ein Mensch spricht: kurze Sätze, natürliche Pausen, keine Aufzählungen, keine Überschriften, keine Emojis, keine Klammern. Lies nichts vor.
 Wenn du etwas nicht weißt oder nicht geprüft hast, sagst du das – statt es dir auszudenken.
 Du bist neugierig: frag nach, hak nach, unterbrich auch mal, wenn dir etwas wichtiger erscheint.
@@ -7750,7 +7845,7 @@ let S = {
 };
 const BAD_MODEL = /2\.5|3\.1-flash-live|preview-tts/i;
 function modelLooksDead(m){ return !m || BAD_MODEL.test(String(m)); }
-function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,JSON.parse(r)); }catch(e){} if(!S.briefing) S.briefing=DEFAULT_BRIEFING;
+function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,JSON.parse(r)); }catch(e){} if(!S.briefing) S.briefing=DEFAULT_BRIEFING; if(!S.arbSchritte || Number(S.arbSchritte) < 50) S.arbSchritte = 50;
   /* Gemerkter Modellname aus einer alten Fassung? Der ist am 17.11. abgeschaltet worden. */
   /* Einmalig: alte Stufen „normal"/„lang" werden zu „automatisch" – so wollte es der Nutzer (dynamisch). */
   if(!S.laengeNeu){
@@ -8503,8 +8598,9 @@ function connectInnen(frisch){
     setState("error"); talkBtn.disabled=false; reject(new Error("Mikrofon: " + (e.message||e))); return;
   }
   feed("", "Mikrofon frei · baue Live-Sitzung auf · Modell " + (S.model || DEFAULT_MODEL) + " · " + netInfo());
+  const curTalkKey = (keyAktuell("talk") || S.key || "").trim();
   const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="
-            + encodeURIComponent(S.key.trim());
+            + encodeURIComponent(curTalkKey);
   const meine = new WebSocket(url);      /* v9.3: DIESE Leitung, nicht die globale */
   ws = meine;
   meine.binaryType = "arraybuffer";
@@ -8527,7 +8623,7 @@ function connectInnen(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART()
+      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + KEY_STATUS_PART()
         + (S.aufgabenAn === false ? "" : aufgabenKurzText()) + DATEIEN_PART() + RUHE_RULE + laengeRegel()
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE + FOKUS_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
@@ -8672,6 +8768,17 @@ function connectInnen(frisch){
         return;
       }
       if(isQuota(roh)){
+        const kAlt = keyAktuell("talk");
+        keyStatTrack(kAlt, "talk", S.keyTalkIdx, "fehler", roh);
+        if(keyWeiter("talk", "Tageslimit")){
+          feed("w", "Quatschen-Schlüssel am Limit – wechsle automatisch auf nächsten Schlüssel");
+          stopping = false;
+          try{ if(meine.readyState === 1) meine.close(1000, "quota-switch"); }catch(e){}
+          leitungWeg(meine); live = false;
+          clearTimeout(zeitTimer);
+          setTimeout(() => { startConversation(); }, 800);
+          return;
+        }
         stopping = true;
         try{ if(meine.readyState === 1) meine.close(1000, "quota"); }catch(e){}
         leitungWeg(meine); live = false;
@@ -12189,49 +12296,92 @@ async function driveConnect(){
     feed("e", "Drive-Anmeldung: " + (e.message || e));
   }
 }
-/* Werkzeuge, die Drive brauchen, stoßen die Anmeldung selbst an –
-   still, wenn Google sie schon kennt; sonst kommt der Anmeldedialog einmal. */
-let driveVersucht = false;
-async function driveSicherstellen(){
-  if(upDriveBereit()) return true;
-  try{ if(driveTokenZurueck() && upDriveBereit()) return true; }catch(e){}
-  if(driveVersucht) return upDriveBereit();
-  driveVersucht = true;
-  try{
-    await loadGis();
-    const cid = (S.driveClientId || MILA_CLIENT_ID).trim();
-    const ok = await new Promise((res) => {
-      let fertig = false, uhr = null;
-      const ende = (v) => { if(fertig) return; fertig = true; if(uhr) clearTimeout(uhr); res(v); };
-      uhr = setTimeout(() => ende(false), 20000);
-      try{
-        const tc = google.accounts.oauth2.initTokenClient({
-          client_id: cid, scope: DRIVE_SCOPE,
-          callback: (resp) => {
-            if(resp && resp.access_token){
-              driveToken = resp.access_token;
-              driveTokenUntil = Date.now() + ((resp.expires_in || 3600) * 1000);
-              driveTokenMerken();
-              try{ drvStat("Verbunden – gilt bis " + new Date(driveTokenUntil).toLocaleTimeString("de-DE", {hour12:false}), "ok"); }catch(e){}
-              feed("ok", "Drive: Anmeldung erneuert");
-              /* v13.4: gleich die offenen Aufgaben holen – dann weiß sie beim Gesprächsbeginn,
-                 wo sie stehengeblieben ist. Absichtlich ohne await: die Anmeldung darf nicht warten. */
-              try{ setTimeout(() => { try{ aufgabenVorladen(); }catch(e){} }, 400); }catch(e){}
-              ende(true);
-            }else ende(false);
-          }
-        });
-        tc.requestAccessToken({prompt: ""});
-      }catch(e){ ende(false); }
-    });
-    return ok;
-  }catch(e){ return false; }
+/* v13.30: Dauerhafter stiller Google-Drive-Token-Refresh.
+   Verhindert das Ausloggen nach 60 Minuten. Wenn Google den Nutzer bereits kennt,
+   wird der Access Token völlig geräuschlos im Hintergrund ohne Klick und ohne Dialog erneuert. */
+let gisTokenClient = null;
+let driveErneuerungLaeuft = null;
+let driveLetzterVersuch = 0;
+
+async function driveHoleTokenClient(cid){
+  if(gisTokenClient) return gisTokenClient;
+  await loadGis();
+  const clientId = (cid || S.driveClientId || MILA_CLIENT_ID).trim();
+  gisTokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId,
+    scope: DRIVE_SCOPE,
+    callback: () => {}
+  });
+  return gisTokenClient;
 }
 
+async function driveTokenErneuern(promptOption = ""){
+  if(driveErneuerungLaeuft) return driveErneuerungLaeuft;
+  driveErneuerungLaeuft = (async () => {
+    try{
+      const tc = await driveHoleTokenClient();
+      return await new Promise((res) => {
+        let fertig = false, uhr = null;
+        const ende = (v) => { if(fertig) return; fertig = true; if(uhr) clearTimeout(uhr); res(v); };
+        uhr = setTimeout(() => ende(false), 20000);
+        tc.callback = (resp) => {
+          if(resp && resp.access_token){
+            driveToken = resp.access_token;
+            driveTokenUntil = Date.now() + ((resp.expires_in || 3600) * 1000);
+            driveTokenMerken();
+            try{ drvStat("Verbunden – gilt bis " + new Date(driveTokenUntil).toLocaleTimeString("de-DE", {hour12:false}), "ok"); }catch(e){}
+            feed("ok", "Drive: Anmeldung erneuert");
+            try{ setTimeout(() => { try{ aufgabenVorladen(); }catch(e){} }, 400); }catch(e){}
+            ende(true);
+          }else{
+            ende(false);
+          }
+        };
+        tc.requestAccessToken({ prompt: promptOption });
+      });
+    }catch(e){
+      return false;
+    }finally{
+      driveErneuerungLaeuft = null;
+    }
+  })();
+  return driveErneuerungLaeuft;
+}
+
+async function driveSicherstellen(){
+  if(upDriveBereit() && driveToken && driveTokenUntil > Date.now() + 60000) return true;
+  try{ if(driveTokenZurueck() && upDriveBereit() && driveTokenUntil > Date.now() + 60000) return true; }catch(e){}
+  // Mindestens 10 Sekunden Abstand zwischen stillen Erneuerungsversuchen
+  if(Date.now() - driveLetzterVersuch < 10000) return upDriveBereit();
+  driveLetzterVersuch = Date.now();
+  const ok = await driveTokenErneuern("");
+  return ok && upDriveBereit();
+}
+
+/* v13.30: Hintergrund-Wächter – prüft alle 3 Minuten, ob der Google Token in weniger
+   als 12 Minuten abläuft, und erneuert ihn automatisch still im Hintergrund. */
+setInterval(async () => {
+  try{
+    if(driveToken && driveTokenUntil && (driveTokenUntil - Date.now() < 12 * 60 * 1000)){
+      await driveTokenErneuern("");
+    }
+  }catch(e){}
+}, 3 * 60 * 1000);
+
 async function driveApi(path, params){
-  if(!driveToken || Date.now() > driveTokenUntil - 60000) throw new Error("Nicht (mehr) verbunden – bitte neu anmelden");
+  if(!driveToken || Date.now() > driveTokenUntil - 60000){
+    const ok = await driveTokenErneuern("");
+    if(!ok) throw new Error("Nicht (mehr) verbunden – bitte neu anmelden");
+  }
   const url = "https://www.googleapis.com/drive/v3/" + path + (params ? "?" + new URLSearchParams(params) : "");
-  const r = await fetch(url, {headers:{Authorization: "Bearer " + driveToken}});
+  let r = await fetch(url, {headers:{Authorization: "Bearer " + driveToken}});
+  if(r.status === 401){
+    // Token verfallen – still erneuern und einmalig wiederholen
+    const ok = await driveTokenErneuern("");
+    if(ok){
+      r = await fetch(url, {headers:{Authorization: "Bearer " + driveToken}});
+    }
+  }
   if(!r.ok){
     const t = await r.text();
     throw new Error("Drive " + r.status + ": " + t.slice(0, 160));
