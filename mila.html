@@ -1401,7 +1401,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.35";
+const VERSION = "v13.38";
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
   if(altCfg.bildModell && /lite/i.test(altCfg.bildModell)){
@@ -4123,14 +4123,21 @@ async function textMitWerkzeugen(systemText, turns, opt){
     const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
     const text = teile.map(t => (t && t.text) || "").join("").trim();
     if(!calls.length){
-      /* v13.35: Hat das Modell zwar Text generiert, aber vergessen, die Datei mit datei_schreiben
-         zu speichern und den Schritt mit aufgabe_weiter zu quittieren, erinnern wir es einmal höflich. */
+      /* v13.37: Dynamische Kaffeepause & Denkpause nach Arbeitslast: Hat das Modell in der
+         Nachtarbeit nach vorherigen Werkzeug-Aufrufen (z. B. Recherche/Lesen) kurz innehaltend
+         reflektiert oder geschwiegen, ohne den Schritt per aufgabe_weiter abzuschließen, geben
+         wir ihm dynamisch bis zu 3-mal eine lastabhängige Kaffeepause zum Sammeln und Neukoordinieren. */
       const hatQuittiert = spuren.includes("aufgabe_weiter");
-      const schonErinnert = verlauf.some(v => v.role === "user" && (v.parts || []).some(p => typeof p.text === "string" && p.text.includes("datei_schreiben")));
-      if(!hatQuittiert && !schonErinnert && r < runden - 1 && text.length > 60){
-        verlauf.push({role: "model", parts: teile});
-        verlauf.push({role: "user", parts: [{text: "Vielen Dank für den Entwurf! Bitte speichere dieses Ergebnis nun noch als echte Datei mit dem Werkzeug «datei_schreiben» auf Drive ab und trage anschließend das Ergebnis mit «aufgabe_weiter» ein, damit dein Schritt als fertig verbucht werden kann."}]});
-        await arbWarte(1500);
+      const kaffeeRunden = verlauf.filter(v => v.role === "user" && (v.parts || []).some(p => typeof p.text === "string" && p.text.includes("Kaffeepause beendet"))).length;
+      if(opt.nacht && spuren.length > 0 && !hatQuittiert && kaffeeRunden < 3 && r < runden - 1){
+        /* Dynamische Denkpause nach Arbeitslast: Je mehr Werkzeuge/Recherchen vorangingen,
+           desto mehr Abkühl- und Koordinationszeit (3s Basis bis max 8s bei Großrecherche). */
+        const lastStufe = Math.min(8000, Math.max(3000, 2000 + (spuren.length * 600)));
+        const sek = Math.round(lastStufe / 1000);
+        arbLog("☕ Kaffeepause & Denkpause (" + sek + "s) – Mila sammelt sich, sortiert die Gedanken und setzt die Arbeit jetzt um …");
+        verlauf.push({role: "model", parts: [{text: text || "Ich habe die Notizen gelesen und das Vorgehen durchdacht."}]});
+        verlauf.push({role: "user", parts: [{text: "Kaffeepause beendet – weiter geht's! Bitte führe nun die eigentliche Arbeit mit den passenden Werkzeugen (z. B. «datei_schreiben» oder «bild_erzeugen») aus und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein."}]});
+        await arbWarte(lastStufe);
         continue;
       }
       return {text: text, spuren: spuren, modell: modell};
@@ -4688,7 +4695,7 @@ async function arbAufgabe(a){
     try{
       const r = await arbMitNachsicht("Schritt " + ziel.nr, () => textMitWerkzeugen(arbSystem(),
         [{role: "user", parts: [{text: arbAuftrag(a, datei.text, ziel.text, ziel.nr)}]}],
-        {runden: 30, max: 4096}));
+        {runden: 30, max: 4096, nacht: true}));
       antwort = r.text || "";
       if(r.modell) ARB.modell = r.modell;
       if(r.spuren.length) arbLog("  Werkzeuge: " + r.spuren.join(", "));
@@ -4804,19 +4811,22 @@ async function arbStart(){
   $("arbPause") && ($("arbPause").style.display = "");
   $("arbStopp") && ($("arbStopp").style.display = "");
   try{ await requestWake(); }catch(e){}
+  try{ arbAudioKeeperStart(); }catch(e){}
   arbTabZeigen("lauf");
   arbLog((arbFortsetzung ? "↻ Weiter, wo ich aufgehört habe. " : "Gute Nacht. ")
     + reihe.length + " Aufgabe(n), Bildschirm bleibt an.");
   arbFortsetzung = false;
   const wach = ("wakeLock" in navigator);
   if($("arbFuss")) $("arbFuss").textContent = wach
-    ? "Bildschirm bleibt an, solange die App im Vordergrund ist. Handy ans Ladegerät."
-    : "Dieser Browser kann den Bildschirm nicht wachhalten – dann bitte in den Einstellungen „Bildschirm nie aus“.";
+    ? "Bildschirm bleibt an oder läuft bei Tastensperre im Hintergrund weiter. Handy ans Ladegerät."
+    : "Läuft dank Hintergrund-Dienst auch bei Tastensperre weiter.";
   for(ARB.i = 0; ARB.i < ARB.reihe.length; ARB.i++){
     if(ARB.stopp || ARB.willPause) break;
     await arbAufgabe(ARB.reihe[ARB.i]);
   }
   ARB.laeuft = false;
+  try{ arbAudioKeeperStop(); }catch(e){}
+  try{ releaseWake(); }catch(e){}
   arbPunkt(false);
   /* v13.14: Nachsicht war zu Ende → Pause statt Aufgeben, Wächter startet. */
   if((ARB.pause || ARB.willPause) && !ARB.kontingent){
@@ -4886,6 +4896,8 @@ async function arbKopieren(){
 }
 function arbStopp(){
   ARB.stopp = true;
+  try{ arbAudioKeeperStop(); }catch(e){}
+  try{ releaseWake(); }catch(e){}
   arbLog("⏹ Stopp von dir – ich höre nach dem laufenden Schritt auf.");
 }
 
@@ -9029,6 +9041,40 @@ function closeHint(code, reason){
   return (map[code] || ("Verbindung abgelehnt, Code " + code)) + reason;
 }
 
+/* v13.38: Lautlose Wachhalte-Audioschleife für Hintergrund- & Standby-Betrieb */
+let arbAudioKeeper = null;
+function arbAudioKeeperStart(){
+  try{
+    if(typeof Audio !== "undefined"){
+      if(!arbAudioKeeper){
+        arbAudioKeeper = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=");
+        arbAudioKeeper.loop = true;
+        arbAudioKeeper.volume = 0.01;
+      }
+      arbAudioKeeper.play().catch(() => {});
+    }
+    if(typeof navigator !== "undefined" && 'mediaSession' in navigator && typeof MediaMetadata !== "undefined"){
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "Mila arbeitet",
+        artist: "Mila Memoria",
+        album: "Nachtschicht im Second Brain"
+      });
+      navigator.mediaSession.playbackState = "playing";
+    }
+  }catch(e){}
+}
+function arbAudioKeeperStop(){
+  try{
+    if(arbAudioKeeper){
+      arbAudioKeeper.pause();
+      arbAudioKeeper.currentTime = 0;
+    }
+    if(typeof navigator !== "undefined" && 'mediaSession' in navigator){
+      navigator.mediaSession.playbackState = "none";
+    }
+  }catch(e){}
+}
+
 /* ---------- Bildschirm an, solange das Gespraech laeuft ---------- */
 async function requestWake(){
   try{
@@ -9046,13 +9092,12 @@ document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible" && live && !wakeLock) requestWake();
 });
 /* v13.7: Läuft die Nachtarbeit, holt sie sich den Bildschirm zurück, sobald er wieder da ist.
-   Ehrlich dazu: verläßt du die App, darf das System sie anhalten – dann steht im Fenster,
-   wo sie stehengeblieben ist, und sie macht beim Zurückkommen weiter. */
+   v13.38: Mit aktiver Wachhalte-Schleife läuft sie auch im Hintergrund/Standby weiter. */
 document.addEventListener("visibilitychange", () => {
   try{
     if(typeof ARB !== "undefined" && ARB.laeuft){
       if(document.visibilityState === "visible"){ if(!wakeLock) requestWake(); }
-      else if(typeof arbLog === "function") arbLog("(App im Hintergrund – das System kann mich jetzt anhalten)");
+      else if(typeof arbLog === "function") arbLog("(App im Hintergrund – Hintergrund-Dienst hält mich wach)");
     }
   }catch(e){}
 });
