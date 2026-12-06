@@ -1401,7 +1401,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.34";
+const VERSION = "v13.35";
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
   if(altCfg.bildModell && /lite/i.test(altCfg.bildModell)){
@@ -4122,7 +4122,19 @@ async function textMitWerkzeugen(systemText, turns, opt){
     const teile = (kandidat.content && kandidat.content.parts) || [];
     const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
     const text = teile.map(t => (t && t.text) || "").join("").trim();
-    if(!calls.length) return {text: text, spuren: spuren, modell: modell};
+    if(!calls.length){
+      /* v13.35: Hat das Modell zwar Text generiert, aber vergessen, die Datei mit datei_schreiben
+         zu speichern und den Schritt mit aufgabe_weiter zu quittieren, erinnern wir es einmal höflich. */
+      const hatQuittiert = spuren.includes("aufgabe_weiter");
+      const schonErinnert = verlauf.some(v => v.role === "user" && (v.parts || []).some(p => typeof p.text === "string" && p.text.includes("datei_schreiben")));
+      if(!hatQuittiert && !schonErinnert && r < runden - 1 && text.length > 60){
+        verlauf.push({role: "model", parts: teile});
+        verlauf.push({role: "user", parts: [{text: "Vielen Dank für den Entwurf! Bitte speichere dieses Ergebnis nun noch als echte Datei mit dem Werkzeug «datei_schreiben» auf Drive ab und trage anschließend das Ergebnis mit «aufgabe_weiter» ein, damit dein Schritt als fertig verbucht werden kann."}]});
+        await arbWarte(1500);
+        continue;
+      }
+      return {text: text, spuren: spuren, modell: modell};
+    }
     verlauf.push({role: "model", parts: teile});
     const antworten = [];
     for(const c of calls){
@@ -4218,17 +4230,19 @@ function arbSystem(){
     "Verlangt ein Schritt einen Bericht, eine Zusammenfassung, eine Liste oder eine Anleitung, dann schreib",
     "das Ergebnis als WIRKLICHE Datei mit „datei_schreiben“ (z. B. 10_Wissen/… oder 40_Berichte/…) und nenne",
     "den Pfad im Ergebnis – ein Satz im Verlauf ist dann zu wenig. ",
+    "WERKZEUG-MARSCHRICHTUNG (Dateien physisch sichern): Soll in einem Schritt eine Datei erstellt, erweitert oder eine Gliederung/ein Text festgehalten werden (wie in 10_Wissen/…, 30_Assets/… oder 40_Berichte/…), dann speichere den vollständigen Inhalt bitte immer als echte Datei mit dem Werkzeug „datei_schreiben“ ab – niemals nur als Chat-Text antworten.",
+    "Erst wenn die Datei erfolgreich mit „datei_schreiben“ auf Drive abgelegt wurde, schließt du den Schritt im selben Durchgang mit „aufgabe_weiter“ ab. So bleibt deine wertvolle Arbeit dauerhaft und sicher erhalten.",
     "Am Ende antworte in einem Satz, was du getan hast."
   ].join(" ");
 }
 function arbAuftrag(a, text, schritt, nummer){
-  const inhalt = String(text || "").slice(0, 3800);
+  const inhalt = String(text || "").slice(0, 3500);
   return "AUFGABE: " + a.titel + "\nDATEI: " + a.pfad + "\n\n"
     + "Der Schritt, den du JETZT machst (nur diesen einen, Nummer " + (nummer || 1) + "):\n«" + schritt + "»\n\n"
     + "So steht die Datei gerade:\n---\n" + inhalt + "\n---\n\n"
     + "DENKEN & HANDELN (Architektin & Mitdenken):\n"
     + "1. VORAUSDENKEN: Erfasse Gesamtziel und bisherigen Kontext der Aufgabe.\n"
-    + "2. AUSFÜHREN: Setze den Schritt mit Werkzeugen vollständig, gründlich und ohne Kürzel um.\n"
+    + "2. AUSFÜHREN & SPEICHERN: Setze den Schritt mit deinen Werkzeugen vollständig und gründlich um. Soll eine Datei (z. B. in 10_Wissen/...) erstellt oder fortgeführt werden, speichere den vollen Text bitte direkt mit dem Werkzeug «datei_schreiben» auf Drive – reiner Chat-Text reicht nicht aus.\n"
     + "3. QUALITÄTSPRÜFUNG: Prüfe dein Ergebnis kritisch vor dem Eintragen auf Vollständigkeit.\n"
     + "4. EINTRAGEN: Trage das Ergebnis mit aufgabe_weiter ein – pfad = \"" + a.pfad + "\", nummer = " + (nummer || 1)
     + ", ergebnis = was dabei herauskam, status = \"fertig\". "
