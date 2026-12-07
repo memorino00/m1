@@ -223,6 +223,11 @@
   .arbKleinKnopf{height:28px;font-size:11.5px;margin-top:6px;padding:0 10px;align-self:flex-start;
     border-radius:8px;color:#a99bff;white-space:nowrap}
   .arbBlock{margin:6px 0}
+  .arbPfeile{display:flex;flex-direction:column;gap:3px;flex:0 0 auto;margin:0 4px}
+  .arbPfeilBtn{background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--txt);
+    border-radius:6px;width:30px;height:21px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;cursor:pointer;padding:0;line-height:1;user-select:none}
+  .arbPfeilBtn:active{background:rgba(185,166,255,.35);border-color:#b9a6ff}
   .arbZeile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;
     padding:12px 12px;margin:0;background:var(--panel2);min-height:52px;cursor:pointer;
     -webkit-tap-highlight-color:transparent;user-select:none}
@@ -1026,6 +1031,8 @@ window.addEventListener("unhandledrejection", function(e){
       <details class="grp" id="grpdrive"><summary>🧠 Google Drive · Gedächtnis</summary>
       <label class="lb">Google-Client-ID (einmal eintragen)</label>
       <input type="text" id="driveclient" placeholder="…apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+      <label class="lb">Google-Konto (E-Mail für lautlose Anmeldung ohne Nachfragen)</label>
+      <input type="email" id="driveemail" placeholder="milamemoria2000@gmail.com" autocomplete="email" spellcheck="false">
       <div class="row">
         <button id="driveconnect">Mit Google verbinden</button>
         <button id="drivedisconnect" class="ghost">Trennen</button>
@@ -1401,7 +1408,8 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.38";
+const VERSION = "v13.42";
+window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
   if(altCfg.bildModell && /lite/i.test(altCfg.bildModell)){
@@ -3346,6 +3354,9 @@ async function driveDateiImOrdner(name, ordnerId){
 /* Datei schreiben: neu · anhaengen · ersetzen · tauschen. */
 async function dateiSchreiben(pfad, inhalt, modus, alt, neu){
   if(!upDriveBereit()){
+    try{ await driveTokenErneuern(""); }catch(e){}
+  }
+  if(!upDriveBereit()){
     return "Drive ist gerade nicht verbunden – ich kann die Datei nicht schreiben. "
       + "Melde dich in den Einstellungen bei Google an, dann mache ich es sofort.";
   }
@@ -4129,15 +4140,35 @@ async function textMitWerkzeugen(systemText, turns, opt){
          wir ihm dynamisch bis zu 3-mal eine lastabhängige Kaffeepause zum Sammeln und Neukoordinieren. */
       const hatQuittiert = spuren.includes("aufgabe_weiter");
       const kaffeeRunden = verlauf.filter(v => v.role === "user" && (v.parts || []).some(p => typeof p.text === "string" && p.text.includes("Kaffeepause beendet"))).length;
-      if(opt.nacht && spuren.length > 0 && !hatQuittiert && kaffeeRunden < 3 && r < runden - 1){
-        /* Dynamische Denkpause nach Arbeitslast: Je mehr Werkzeuge/Recherchen vorangingen,
-           desto mehr Abkühl- und Koordinationszeit (3s Basis bis max 8s bei Großrecherche). */
-        const lastStufe = Math.min(8000, Math.max(3000, 2000 + (spuren.length * 600)));
-        const sek = Math.round(lastStufe / 1000);
-        arbLog("☕ Kaffeepause & Denkpause (" + sek + "s) – Mila sammelt sich, sortiert die Gedanken und setzt die Arbeit jetzt um …");
+      /* v13.42 – Kontinuierliche Zementsack-Formel für dynamische Pausen:
+         Verrechnet Datenvolumen (Payload/Tokens), Werkzeug-Frequenz und Modellkapazität.
+         Je schwerer die Last, desto länger und häufiger die Atempausen. */
+      let datenMenge = 0;
+      for(const t of verlauf){
+        if(t.role === "user" && Array.isArray(t.parts)){
+          for(const p of t.parts){
+            if(p && p.functionResponse && p.functionResponse.response){
+              const res = p.functionResponse.response.result;
+              if(typeof res === "string") datenMenge += res.length;
+            }
+          }
+        }
+      }
+      const istLite = /lite/i.test(String(modell || ""));
+      const modellFaktor = istLite ? 1.6 : 1.0;
+      const lastScore = ((datenMenge / 5000) * 1.2 + (spuren.length * 0.8)) * modellFaktor;
+      const dynDauerMs = Math.min(14000, Math.max(3000, Math.round((3000 + lastScore * 500))));
+      const dynMaxPausen = Math.min(5, Math.max(1, Math.round(1 + (lastScore / 3.5))));
+      const sek = Math.round(dynDauerMs / 1000);
+
+      if(opt.nacht && spuren.length > 0 && !hatQuittiert && kaffeeRunden < dynMaxPausen && r < runden - 1){
+        arbLog("☕ Kaffeepause (" + sek + "s, Last-Score " + lastScore.toFixed(1) + ", Pause " + (kaffeeRunden + 1) + "/" + dynMaxPausen + ") – Mila sammelt sich und koordiniert die Arbeit …");
         verlauf.push({role: "model", parts: [{text: text || "Ich habe die Notizen gelesen und das Vorgehen durchdacht."}]});
-        verlauf.push({role: "user", parts: [{text: "Kaffeepause beendet – weiter geht's! Bitte führe nun die eigentliche Arbeit mit den passenden Werkzeugen (z. B. «datei_schreiben» oder «bild_erzeugen») aus und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein."}]});
-        await arbWarte(lastStufe);
+        const zielPrompt = opt.auftragSchritt
+          ? "Kaffeepause beendet – die Recherche ist abgeschlossen. Bitte führe nun direkt die eigentliche Ausarbeitung für diesen Schritt durch:\n«" + opt.auftragSchritt + "»\nVerwende dafür jetzt das Werkzeug «datei_schreiben» (oder «bild_erzeugen») und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein. Bitte keine reinen Textantworten ohne Werkzeug."
+          : "Kaffeepause beendet – weiter geht's! Bitte führe nun die eigentliche Arbeit mit den passenden Werkzeugen (z. B. «datei_schreiben» oder «bild_erzeugen») aus und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein.";
+        verlauf.push({role: "user", parts: [{text: zielPrompt}]});
+        await arbWarte(dynDauerMs);
         continue;
       }
       return {text: text, spuren: spuren, modell: modell};
@@ -4177,9 +4208,44 @@ function arbSichtbar(alle){
   return (alle || []).filter(a => a && !a.fertig && a.zustand !== "ignoriert" && a.zustand !== "abgelegt"
     && (S.arbAuchNotizen || a.echte));
 }
+/* Sortiert nach der manuellen Reihenfolge, falls der Nutzer Aufgaben verschoben hat (v13.40) */
+function arbSortiere(liste){
+  const r = S.aufReihenfolge || [];
+  if(!r.length) return liste;
+  return (liste || []).slice().sort((a, b) => {
+    let ia = r.indexOf(a.name);
+    let ib = r.indexOf(b.name);
+    if(ia === -1 && ib === -1) return 0;
+    if(ia === -1) return 1;
+    if(ib === -1) return -1;
+    return ia - ib;
+  });
+}
+function arbVerschieben(name, richtung){
+  const alleOffen = Array.from(document.querySelectorAll("#arbListe .arbZeile")).map(el => el.dataset.name).filter(Boolean);
+  let r = (S.aufReihenfolge && S.aufReihenfolge.length) ? S.aufReihenfolge.slice() : [];
+  for(const n of alleOffen){
+    if(r.indexOf(n) === -1) r.push(n);
+  }
+  const filtered = r.filter(n => alleOffen.indexOf(n) !== -1);
+  for(const n of alleOffen){
+    if(filtered.indexOf(n) === -1) filtered.push(n);
+  }
+  r = filtered;
+  const idx = r.indexOf(name);
+  if(idx === -1) return;
+  const neuIdx = idx + richtung;
+  if(neuIdx < 0 || neuIdx >= r.length) return;
+  const temp = r[idx];
+  r[idx] = r[neuIdx];
+  r[neuIdx] = temp;
+  S.aufReihenfolge = r;
+  save();
+  arbListeFuellen();
+}
 /* Markiert sie welche (ganz oder einzelne Schritte), nimmt sie nur die. Sonst alle offenen. */
 function arbReihe(alle){
-  const offen = arbSichtbar(alle);
+  const offen = arbSortiere(arbSichtbar(alle));
   const mark = offen.filter(a => arbMarkiert(a.name) || arbWahl(a.name).length);
   return mark.length ? mark : offen;
 }
@@ -4487,7 +4553,7 @@ async function arbListeFuellen(){
   if(!box) return;
   box.innerHTML = "<span style='opacity:.7'>Lade …</span>";
   const alle = await aufgabenDaten();
-  const offen = arbSichtbar(alle);
+  const offen = arbSortiere(arbSichtbar(alle));
   if(!offen.length){
     box.innerHTML = "<div style='opacity:.8'>" + (aufgabenStand || "Nichts offen – dann gibt es nichts zu tun.") + "</div>";
     if($("arbFuss")) $("arbFuss").textContent = "";
@@ -4528,10 +4594,32 @@ async function arbListeFuellen(){
     klein.textContent = a.erledigt + "/" + a.gesamt + (a.echte ? "" : " · Notiz") 
       + (arbWahl(a.name).length ? " · " + arbWahl(a.name).length + " Schritt(e)" : "");
     mitte.appendChild(b); mitte.appendChild(klein);
+    const pfeile = document.createElement("div");
+    pfeile.className = "arbPfeile";
+    const btnHoch = document.createElement("button");
+    btnHoch.type = "button";
+    btnHoch.className = "arbPfeilBtn";
+    btnHoch.textContent = "▲";
+    btnHoch.title = "Nach oben schieben";
+    btnHoch.onclick = (ev) => {
+      ev.stopPropagation();
+      arbVerschieben(a.name, -1);
+    };
+    const btnRunter = document.createElement("button");
+    btnRunter.type = "button";
+    btnRunter.className = "arbPfeilBtn";
+    btnRunter.textContent = "▼";
+    btnRunter.title = "Nach unten schieben";
+    btnRunter.onclick = (ev) => {
+      ev.stopPropagation();
+      arbVerschieben(a.name, 1);
+    };
+    pfeile.appendChild(btnHoch);
+    pfeile.appendChild(btnRunter);
     const pfeil = document.createElement("span");
     pfeil.className = "arbPfeil";
     pfeil.textContent = "▸";
-    d.appendChild(haken); d.appendChild(mitte); d.appendChild(pfeil);
+    d.appendChild(haken); d.appendChild(mitte); d.appendChild(pfeile); d.appendChild(pfeil);
     /* Die Zeile klappt die Schritte auf – dort wählt er aus, was gemacht werden soll. */
     const stepsBox = document.createElement("div");
     stepsBox.className = "arbSteps";
@@ -4695,7 +4783,7 @@ async function arbAufgabe(a){
     try{
       const r = await arbMitNachsicht("Schritt " + ziel.nr, () => textMitWerkzeugen(arbSystem(),
         [{role: "user", parts: [{text: arbAuftrag(a, datei.text, ziel.text, ziel.nr)}]}],
-        {runden: 30, max: 4096, nacht: true}));
+        {runden: 30, max: 4096, nacht: true, auftragSchritt: ziel.text, aufgabeTitel: a.titel, aufgabePfad: a.pfad}));
       antwort = r.text || "";
       if(r.modell) ARB.modell = r.modell;
       if(r.spuren.length) arbLog("  Werkzeuge: " + r.spuren.join(", "));
@@ -5514,6 +5602,9 @@ function schritteLesen(schritte){
 }
 /* Eine Datei im Vault über ihren Pfad holen. */
 async function dateiHolen(pfad){
+  if(!upDriveBereit()){
+    try{ await driveTokenErneuern(""); }catch(e){}
+  }
   if(!upDriveBereit()) throw new Error("Drive ist nicht verbunden");
   const teile = pfadSauber(pfad);
   if(!teile) throw new Error("Pfad nicht in Ordnung");
@@ -9290,6 +9381,9 @@ function openCfg(){
   const dc = $("driveclient");
   if(dc){ dc.value = S.driveClientId || MILA_CLIENT_ID; }
   if(!S.driveClientId) S.driveClientId = MILA_CLIENT_ID;
+  const de = $("driveemail");
+  if(de){ de.value = S.driveEmail || "milamemoria2000@gmail.com"; }
+  if(!S.driveEmail) S.driveEmail = "milamemoria2000@gmail.com";
   if(S.driveFolderName) drvStat("Ordner gemerkt: <b>" + S.driveFolderName + "</b>."
     + (S.driveWissen ? " · Wissen: " + S.driveWissen.length + " Zeichen" : " · noch kein Wissen eingelesen."));
   $("cfg").classList.add("open");
@@ -9337,6 +9431,7 @@ function applyCfg(){
   S.duplex=$("duplex").value || "full";
   S.pttGrace=Number($("grace").value) || 1600;
   S.sysVoice=$("sysvoice") ? $("sysvoice").value : S.sysVoice;
+  if($("driveemail")) S.driveEmail = ($("driveemail").value.trim()) || "milamemoria2000@gmail.com";
   ttsBroken = false;              /* nach Änderung neu versuchen */
   save();
 }
@@ -12330,7 +12425,10 @@ async function driveConnect(){
   if(!/\.apps\.googleusercontent\.com$/.test(cid)){
     drvStat("<b>Das sieht nicht nach einer Client-ID aus.</b> Sie endet auf <code>.apps.googleusercontent.com</code>.", "bad"); return;
   }
-  S.driveClientId = cid; save();
+  S.driveClientId = cid;
+  const mail = ($("driveemail") ? $("driveemail").value : (S.driveEmail || "milamemoria2000@gmail.com")).trim();
+  if(mail) S.driveEmail = mail;
+  save();
   try{
     drvStat("Lade Google-Anmeldung …");
     await loadGis();
@@ -12344,10 +12442,21 @@ async function driveConnect(){
         driveTokenMerken();
         drvStat("Verbunden. Lade Ordner …", "ok");
         feed("ok", "Drive verbunden");
+        try{
+          const ab = await driveApi("about", {fields: "user(emailAddress)"});
+          const abj = await ab.json();
+          if(abj && abj.user && abj.user.emailAddress){
+            S.driveEmail = abj.user.emailAddress; save();
+            if($("driveemail")) $("driveemail").value = S.driveEmail;
+          }
+        }catch(e){}
         await driveListFolders();
       }
     });
-    tc.requestAccessToken({prompt: S.driveFolderId ? "" : "consent"});
+    const reqOpt = {prompt: S.driveFolderId ? "" : "consent"};
+    const hint = (S.driveEmail || "milamemoria2000@gmail.com").trim();
+    if(hint) reqOpt.hint = hint;
+    tc.requestAccessToken(reqOpt);
   }catch(e){
     drvStat("<b>Anmeldung nicht möglich:</b> " + (e.message || e)
       + "<br>Meist ist die Herkunft nicht eingetragen: in der Google-Konsole muss bei <i>Authorized JavaScript origins</i> "
@@ -12396,7 +12505,13 @@ async function driveTokenErneuern(promptOption = ""){
             ende(false);
           }
         };
-        tc.requestAccessToken({ prompt: promptOption });
+        const reqOpt = { prompt: promptOption };
+        const hint = (S.driveEmail || "milamemoria2000@gmail.com").trim();
+        if(hint){
+          reqOpt.hint = hint;
+          reqOpt.login_hint = hint;
+        }
+        tc.requestAccessToken(reqOpt);
       });
     }catch(e){
       return false;
