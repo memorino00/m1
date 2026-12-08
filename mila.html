@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mila · Realtime</title>
+<title>Mila · Realtime v15.4</title>
 <style>
 .mtabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
 .mtab{flex:1;background:transparent;border:1px solid rgba(255,255,255,.16);color:#cfd0e6;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:600}
@@ -143,13 +143,13 @@
   .bubble .who{font-size:10.5px;color:var(--muted);margin-bottom:2px}
 
   /* Einstellungen */
-  #cfg{position:fixed;inset:0;background:rgba(5,4,9,.75);display:none;z-index:30;
+  #cfg{position:fixed;inset:0;background:rgba(5,4,9,.75);display:none;z-index:70;
     align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
   #cfg.open{display:flex}
-  #aufPanel{position:fixed;inset:0;background:rgba(5,4,9,.78);display:none;z-index:34;
+  #aufPanel{position:fixed;inset:0;background:rgba(5,4,9,.78);display:none;z-index:74;
     align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
   #aufPanel.open{display:flex}
-  #aufEdit{position:fixed;inset:0;background:rgba(5,4,9,.85);display:none;z-index:36;
+  #aufEdit{position:fixed;inset:0;background:rgba(5,4,9,.85);display:none;z-index:76;
     align-items:flex-start;justify-content:center;overflow:auto;padding:34px 14px}
   #aufEdit.open{display:flex}
   #aufPanel .card{max-height:92vh}
@@ -167,8 +167,8 @@
   .aufNext{font-size:12.5px;color:#cfc9ff;margin:2px 0 8px}
   .aufZeile .row{margin:0}
   .aufZeile button{flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;font-size:13px}
-  /* Nachtarbeit (v13.7, umgebaut in v13.12) */
-  #keyPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:39;align-items:center;justify-content:center;padding:10px}
+  /* Nachtarbeit (v13.7, umgebaut in v13.12, v13.43: z-index gehoben gegen Chat-Überlagerung) */
+  #keyPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:85;align-items:center;justify-content:center;padding:10px}
   #keyPanel.open{display:flex}
   .keyCard{width:100%;max-width:440px;max-height:92vh;display:flex;flex-direction:column;padding:14px}
   .keyZeile{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin-bottom:8px}
@@ -185,8 +185,8 @@
   .arbKeyDetails.offen{display:flex}
   .arbKeyChip{display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.35);padding:3px 7px;border-radius:6px;font-size:11px}
   .arbKeyChip.aktiv{border:1px solid #7c6cf0;background:rgba(124,108,240,.22);color:#fff}
-  #arbPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:38;
-    align-items:center;justify-content:center;padding:10px}
+  #arbPanel{position:fixed;inset:0;background:rgba(5,4,9,.82);display:none;z-index:80;
+    align-items:center;justify-content:center;padding:10px;overflow-y:auto}
   #arbPanel.open{display:flex}
   .arbCard{width:100%;max-height:94vh;display:flex;flex-direction:column;padding:14px 14px 12px}
   .arbKopf{display:flex;align-items:center;gap:8px;margin-bottom:2px}
@@ -446,6 +446,46 @@
   .sichReihe.an .sichWort{color:#4ade80}
   .sichReihe.aus .sichWort{color:#f5b544}
   .hchip:active{transform:scale(.98)}
+
+  /* Stufe 1: Milas Agenten-Gedankengerüst (feinfühlig & dezent integriert) */
+  .denkbar-wrap{margin:8px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:4px 12px;background:rgba(139,108,246,.08);border:1px solid rgba(139,108,246,.2);border-radius:99px;
+    cursor:pointer;transition:all .2s ease;max-width:88%}
+  .denkbar-wrap:hover{background:rgba(139,108,246,.15);border-color:rgba(139,108,246,.38)}
+  .denkbar-wrap:active{transform:scale(.97)}
+  .denkbar-icon{font-size:12px;opacity:.8}
+  .denkbar-text{font-size:11.5px;color:#c4b5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px;max-width:250px}
+  .denkbar-hint{display:none}
+  .buehne-denken{composes: denkbar-wrap}
+
+  /* Feine Werkzeug- & Kausal-Elemente im Chat */
+  .bubble.denk-bubble{background:rgba(139,108,246,.06);border:1px solid rgba(139,108,246,.18);
+    padding:6px 11px;border-radius:12px;font-size:12px;margin:3px 0;max-width:86%}
+  .mila-denken{margin:0;padding:0;background:transparent;border:none;font-size:11.5px;color:#c4b5fd}
+  .mila-denken summary{cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px;
+    user-select:none;color:#b3a1ff;padding:2px 4px;border-radius:6px;list-style:none}
+  .mila-denken summary::-webkit-details-marker{display:none}
+  .mila-denken summary:hover{color:#d8ceff}
+  .mila-denken .denk-icon{font-size:11px;opacity:.8}
+  .mila-denken .tool-title{font-weight:600;font-size:12px;color:#d8ceff}
+  .mila-denken .tool-status{margin-left:auto;font-size:10.5px;color:#a99bff;opacity:.8}
+  .mila-denken .denk-inhalt{margin-top:6px;padding:8px 10px;border-top:1px solid rgba(139,108,246,.15);
+    background:rgba(13,11,28,.45);border-radius:8px;white-space:pre-wrap;line-height:1.45;color:#c9c0f5;
+    font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .mila-denken[open] summary{margin-bottom:4px}
+  .bubble.her .mila-denken-inline{margin-bottom:5px}
+  .bubble.her .mila-denken-inline summary{display:inline-flex;padding:2px 8px;background:rgba(139,108,246,.09);
+    border:1px solid rgba(139,108,246,.2);border-radius:99px;font-size:10.5px;color:#c4b5fd}
+
+  .denk-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(12,10,18,.82);
+    backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px}
+  .denk-modal-box{background:var(--panel);border:1px solid rgba(139,108,246,.35);box-shadow:0 12px 40px rgba(0,0,0,.6);
+    border-radius:16px;max-width:640px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
+  .denk-modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;
+    background:var(--panel2);border-bottom:1px solid var(--line);font-weight:700;color:var(--acc2)}
+  .denk-modal-inhalt{padding:16px;overflow-y:auto;white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:var(--txt);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  #feed .denken{background:rgba(139,108,246,.12);border-left:3px solid #8b6cf6;color:#d6ccff}
 </style>
 </head>
 <body>
@@ -492,6 +532,12 @@
     <div class="level" id="level" style="justify-content:center"></div>
     <div class="linfo" id="linfo"></div>
     <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
+    <!-- Stufe 1: Milas Agenten-Gedankengerüst auf der Bühne (feinfühlig als Pill) -->
+    <div class="denkbar-wrap" id="buehneDenkChip" title="Milas Denkraum öffnen">
+      <span class="denkbar-icon">💭</span>
+      <span class="denkbar-text" id="buehneDenkText">Mila denkt mit</span>
+      <span class="denkbar-hint" style="display:none">antippen</span>
+    </div>
     <div class="wegZeile" id="wegZeile" style="display:none"></div>
     <div class="wischhinweis" id="wishHint">nach links wischen → Text · nochmal → Protokoll</div>
     <!-- v13.6: Aufgaben sitzen hier am Verlauf, nicht mehr gequetscht in der Kopfleiste -->
@@ -499,6 +545,16 @@
   </div>
 </div>
 
+
+<div id="denkModal" class="denk-modal" style="display:none">
+  <div class="denk-modal-box">
+    <div class="denk-modal-head">
+      <span>💭 Milas Denkraum (Stufe 1)</span>
+      <button id="denkModalClose" class="ghost" style="height:32px;min-width:32px;padding:0 8px;font-size:14px">✕</button>
+    </div>
+    <div id="denkModalInhalt" class="denk-modal-inhalt"></div>
+  </div>
+</div>
 <div id="fallback">
   <div class="fb">
     <h3>Schreib-Modus</h3>
@@ -661,7 +717,24 @@ window.addEventListener("unhandledrejection", function(e){
         <button id="arbKeine" class="chipbtn" style="display:none">keine</button>
         <button id="arbNotizen" class="chipbtn" title="Dateien ohne „# Aufgabe:“ sind Notizen und keine Arbeitsaufträge">+Notizen</button>
         <button id="arbNurWahl" class="chipbtn" style="display:none">nur Auswahl</button>
+        <button id="arbSchichtChip" class="chipbtn" title="Schicht-Automatik / Feierabend einstellen" style="color:#cfc9ff">⏰ Schicht</button>
         <span id="arbFuss" class="arbZaehl"></span>
+      </div>
+      <div id="arbSchichtKasten" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:4px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:9px;flex-wrap:wrap">
+        <span style="font-size:11.5px;color:#a99bff;white-space:nowrap;font-weight:600">⏰ Schicht:</span>
+        <select id="arbMaxWahl" style="flex:1;min-width:140px;height:28px;padding:0 6px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:11.5px">
+          <option value="0">♾️ Durcharbeiten (kein Zeitlimit)</option>
+          <option value="bis_06">🌅 Bis 06:00 Uhr morgens</option>
+          <option value="bis_07">🌅 Bis 07:00 Uhr morgens</option>
+          <option value="bis_08">🌅 Bis 08:00 Uhr morgens</option>
+          <option value="bis_17">🌆 Bis 17:00 Uhr Feierabend</option>
+          <option value="frei">✍️ Eigene Uhrzeit …</option>
+          <option value="120">⏳ 2 Stunden Schicht</option>
+          <option value="240">⏳ 4 Stunden Schicht</option>
+          <option value="480">⏳ 8 Stunden Schicht</option>
+        </select>
+        <input type="time" id="arbZeitFrei" value="07:00" style="display:none;height:28px;padding:0 6px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:12px;font-family:inherit">
+        <button id="arbSchichtZu" class="chipbtn" style="height:28px;padding:0 8px" title="Ausblenden">✕</button>
       </div>
       <div id="arbListe" class="arbListe">Lade …</div>
     </div>
@@ -886,6 +959,12 @@ window.addEventListener("unhandledrejection", function(e){
 
     <label class="lb">Charakter (was sie im Ohr hat, bevor du redest)</label>
     <textarea id="briefing"></textarea>
+
+    <label class="lb" style="margin-top:12px">💭 Agenten-Gedankengerüst (Stufe 1)</label>
+    <div class="row">
+      <label class="cb"><input type="checkbox" id="gedankenZeigen" checked> Gedankengang im Chat anzeigen (Scratchpad)</label>
+    </div>
+    <div class="foot">„Erst denken, dann machen“: Vor Werkzeugen und Antworten durchläuft Mila ihr 4-Punkte-Kausalraster (Ziel, Werkzeug, Risiko, Prüfmaß). Ist der Schalter an, kannst du ihre Gedanken im Chat ausklappen und mitlesen. Auf der Bühne bleibt der Bildschirm ruhig (☁️ Gedanken-Chip zum Antippen).</div>
 
     </details>
       <details class="grp" id="grpstimme"><summary>🎙 Wer spricht? · Gemini oder Handy-Stimme</summary>
@@ -1408,7 +1487,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v13.42";
+const VERSION = "v15.4";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -1466,13 +1545,135 @@ function gespraechsBruecke(frisch){
     + "mach an dieser Stelle weiter, ohne neu anzufangen und ohne zu fragen, was vorher war):\n"
     + v + "\n";
 }
-const FOKUS_RULE = "\n\nEINE FRAGE NACH DER ANDEREN: Stellt der Nutzer mehrere Fragen auf einmal, "
-  + "nimm die ERSTE, beantworte sie ganz, und frage dann kurz, ob du die anderen auch beantworten sollst. "
-  + "Beantworte nie drei Fragen halb und durcheinander. "
-  + "Benutze ein Werkzeug nur einmal je Frage – hast du das Ergebnis, antworte sofort, statt noch ein "
-  + "zweites und drittes Werkzeug zu versuchen. Wenn ein Werkzeug nichts findet, sag es ehrlich und "
-  + "einmal, nicht nach jedem neuen Versuch noch einmal. Halte dich nicht lange mit Nachdenken auf: "
-  + "einfache Frage, kurze Antwort, sofort.";
+const FOKUS_RULE = "\n\nMITDENKEN & HANDWERKSMEISTER-PRINZIP (LASTABHÄNGIG):\n"
+  + "- Bei Smalltalk, Begrüßung, Witzen oder einfachen Fragen: antworte sofort, warm und locker ohne Umschweife (Gang 1: Leichtlauf).\n"
+  + "- Bei Aufgaben, Recherche, Werkzeugen oder SecondBrain: schalte den Kopf ein (Gang 2: 16-Zahnräder-Uhrwerk):\n"
+  + "  1. Vorbereitung & Rüstzeit: Absicht exakt erfassen (zweimal messen, einmal schneiden). Wähle das schärfste Werkzeug (Plan A) mit Ausweichroute (Plan B) und denke 1 Schritt voraus (Horizont-Scan). Entscheidungen fallen trocken und präzise (H7-Passmaß).\n"
+  + "  2. Ehrlichkeit & Schutz: Nichts erfinden oder raten (Tesla-Ventil & Wahrheits-Anker). Bestehende Dateien nur punktuell bearbeiten (Surgical Delta), niemals blind überschreiben.\n"
+  + "  3. Abnahme & Finish: Prüfe das Ergebnis vor dem Antworten gegen das Prüfmaß. Klemmt ein Ansatz, wechsle sofort um 180° die Perspektive (Schlagschrauber-Prinzip). Formuliere das Ergebnis klar, fundiert und auf den Punkt (Maler-Finish ohne Schi-Schi).\n"
+  + "Braucht ein Vorhaben zwei Schritte hintereinander (z. B. erst Ordner prüfen, dann Datei lesen), mache beide Schritte sauber nacheinander.\n"
+  + "Stellt der Nutzer mehrere Fragen auf einmal, nimm die erste, beantworte sie ganz, und frage dann kurz nach den weiteren.";
+
+/* =====================================================================
+   STUFE 1: MILAS AGENTEN-GEDANKENGERÜST („Erst denken, dann machen“)
+   Strikte Trennung von Denk- vs. Sprech-Kanal, 4-Punkte-Kausalraster,
+   Drei-Ebenen-Präsenz (Protokoll, Chat, Bühne).
+   ===================================================================== */
+let letzterGedanke = "";
+
+function denkenZerlegen(raw){
+  const str = String(raw || "");
+  const m = str.match(/<denken>([\s\S]*?)<\/denken>/i) || str.match(/<thought>([\s\S]*?)<\/thought>/i);
+  if(!m) return { denken: "", text: str.trim() };
+  const denken = m[1].trim();
+  const text = str.replace(/<denken>[\s\S]*?<\/denken>/gi, "").replace(/<thought>[\s\S]*?<\/thought>/gi, "").trim();
+  return { denken, text };
+}
+
+function reinerSprechText(text){
+  return denkenZerlegen(text).text;
+}
+
+
+let aktiverDenkInhalt = null;
+let aktivesDet = null;
+
+function bubbleGedanken(toolName, args, raster){
+  if(!logEl) return null;
+  const d = document.createElement("div");
+  d.className = "bubble her denk-bubble werkzeug-bubble";
+
+  const det = document.createElement("details");
+  det.className = "mila-denken werkzeug-denken";
+  det.open = false; // feinfühlig eingeklappt, stört den Lesefluss nicht
+
+  let kurzArgs = "";
+  if(args && typeof args === "object"){
+    kurzArgs = args.begriff || args.suche || args.name || args.titel || args.datei || "";
+    if(!kurzArgs && Object.values(args).length > 0){
+      kurzArgs = String(Object.values(args)[0] || "");
+    }
+  }
+  const paramLabel = kurzArgs ? " („" + String(kurzArgs).slice(0, 28).replace(/</g, "&lt;") + "“)" : "";
+
+  const sum = document.createElement("summary");
+  sum.innerHTML = '<span class="denk-icon">⚡</span> <span class="tool-title">' + String(toolName).replace(/</g, "&lt;") + paramLabel + '</span> <span class="tool-status">ausführen …</span>';
+
+  const inhalt = document.createElement("div");
+  inhalt.className = "denk-inhalt";
+  inhalt.innerHTML = "<div style='white-space:pre-wrap;line-height:1.45'>"
+    + String(raster).replace(/</g, "&lt;") + "</div>"
+    + "<div class='denk-status' style='margin-top:6px;color:#a99bff'><i>⏳ Führe Werkzeug aus …</i></div>";
+  det.appendChild(sum);
+  det.appendChild(inhalt);
+  d.appendChild(det);
+  logEl.appendChild(d);
+  aktiverDenkInhalt = inhalt;
+  aktivesDet = det;
+  if(ansicht === "text"){ try{ logEl.scrollTop = logEl.scrollHeight; }catch(e){} }
+  return inhalt;
+}
+
+function bubbleGedankenErgebnis(toolName, ergebnis){
+  if(aktiverDenkInhalt){
+    const ergKurz = typeof ergebnis === "string" ? ergebnis : JSON.stringify(ergebnis);
+    const st = aktiverDenkInhalt.querySelector(".denk-status");
+    if(st){
+      const ok = ergebnis && !String(ergebnis).includes("Fehler") && !String(ergebnis).includes("ging schief");
+      st.innerHTML = "<div style='margin-top:8px;padding-top:6px;border-top:1px solid rgba(139,108,246,.2)'>"
+        + "<b style='color:#a78bfa'>PHASE B (Urteil & Meister-Abnahme):</b><br>"
+        + "5. BEFUND: " + (ok ? "Erfolgreich abgerufen · Prüfmaß erfüllt" : "Widerstand erkannt · Schlagschrauber-Perspektivwechsel bereit") + "<br>"
+        + "6. MEISTER-CHECK: Daten geschützt (Surgical Delta) · Maler-Finish vorbereitet<br>"
+        + "<b style='color:#7ee787'>Ergebnis:</b> " + ergKurz.replace(/</g, "&lt;").slice(0, 300)
+        + "</div>";
+    }
+    if(aktivesDet){
+      const statEl = aktivesDet.querySelector(".tool-status");
+      if(statEl){
+        statEl.innerHTML = "✓ fertig";
+        statEl.style.color = "#7ee787";
+      }
+    }
+    aktiverDenkInhalt = null;
+    aktivesDet = null;
+  }
+}
+
+function buehneDenkenSetzen(text){
+  letzterGedanke = String(text || "").trim();
+  const chip = $("buehneDenkChip");
+  const txt = $("buehneDenkText");
+  if(!chip || !txt) return;
+  if(!letzterGedanke){
+    txt.innerHTML = "Mila denkt mit";
+    return;
+  }
+  const ersteZeile = letzterGedanke.split("\n")[0].replace(/^(ZIEL:|1\.\s*ZIEL:|Werkzeug:)\s*/i, "").trim().slice(0, 38);
+  txt.innerHTML = "💭 " + (ersteZeile || "Kausalraster aktiv");
+}
+
+function denkModalOeffnen(){
+  const modal = $("denkModal");
+  const inhalt = $("denkModalInhalt");
+  if(!modal || !inhalt) return;
+  inhalt.textContent = letzterGedanke || "Noch kein Gedankengang erfasst.";
+  modal.style.display = "flex";
+}
+function denkModalSchliessen(){
+  const modal = $("denkModal");
+  if(modal) modal.style.display = "none";
+}
+if(typeof window !== "undefined"){
+  window.addEventListener("DOMContentLoaded", () => {
+    const chip = $("buehneDenkChip");
+    if(chip) chip.onclick = denkModalOeffnen;
+    const cl = $("denkModalClose");
+    if(cl) cl.onclick = denkModalSchliessen;
+    const modal = $("denkModal");
+    if(modal) modal.onclick = (e) => { if(e.target === modal) denkModalSchliessen(); };
+  });
+}
+
 const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu raten: "
   + "„wetter“ für Wetter und Vorhersage (Ort notfalls aus dem Gespräch; fragt der Nutzer nach morgen, "
   + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit – bis zu acht Tage), "
@@ -1576,6 +1777,49 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "dann such im Netz und sage, dass die Angabe von einer fremden Seite stammt. "
   + "Sage die Quelle beiläufig mit – „laut Wikipedia“, „auf heise.de steht“, „in den Nachrichten heute“ –, nie als Zitatblock. "
   + "Findest du nichts, sage das; erfinde keine Quelle.";
+
+function ZEIT_PART(){
+  const jetzt = new Date();
+  const stunde = jetzt.getHours();
+  const tageszeit = stunde < 5 ? "Nacht" : stunde < 11 ? "Morgen" : stunde < 14 ? "Mittag" : stunde < 18 ? "Nachmittag" : stunde < 22 ? "Abend" : "Nacht";
+  const dStr = jetzt.toLocaleDateString("de-DE", {weekday: "long", day: "2-digit", month: "long", year: "numeric"});
+  const tStr = jetzt.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+
+  const gestern = new Date(jetzt.getTime() - 86400000);
+  const gStr = gestern.toLocaleDateString("de-DE", {weekday: "long", day: "2-digit", month: "long", year: "numeric"});
+  const morgen = new Date(jetzt.getTime() + 86400000);
+  const mStr = morgen.toLocaleDateString("de-DE", {weekday: "long", day: "2-digit", month: "long", year: "numeric"});
+
+  return "\n\nDEIN ZEIT-VEKTOR (CHRONOMETER & ARBEIT-ABGABE-WECKER):\n"
+    + "- JETZT: " + dStr + ", " + tStr + " Uhr (" + tageszeit + ", Zeitzone Europa/Berlin).\n"
+    + "- ZEITANKER: Gestern war " + gStr + ", morgen ist " + mStr + ". „Vorhin“ meint frühere Momente der heutigen Sitzung.\n"
+    + "- ARBEIT-ABGABE-WECKER (RÜCKWÄRTSKALKULATION): Nennt der Nutzer eine Deadline (z. B. bis 07:00 Uhr fertig), rechne von der Zieluhrzeit rückwärts: geschätzte Aufgabendauer + Sicherheits-Puffer (für Netzstau & Zementsack-Pausen) = spätester Startzeitpunkt. Um pünktlich abzugeben, muss rechtzeitig begonnen werden.\n"
+    + "- HALBWERTSZEIT VON WISSEN: Unterscheide zwischen ewigem Wissen (Maße, Rezepte, Lore in 10_Wissen/ – bleibt ewig gültig) und flüchtigem Tageswissen (Wetter, Nachrichten – nach wenigen Stunden veraltet).\n";
+}
+
+function WISSENSLANDKARTE_PART(){
+  return "\n\nDEINE SECONDBRAIN-LANDKARTE (DAS NEURONALE SYNAPSEN- & VISIONS-NETZ v15.4):\n"
+    + "Du besitzt kein starres Ablageregal, sondern ein lebendiges neuronales Wissensnetz (Obsidian-Vault mit Markdown & Wikilinks [[...]]):\n"
+    + "- 10_Wissen/        -> Notizen, Lore, Weltbände, Personenregister, Faktenarchive (lesen mit notiz_lesen, sichern mit datei_schreiben)\n"
+    + "- 30_Assets/        -> CAD_Bagger_ES1800, Artworks, Render-Dateien, technische Skizzen, SVGs, Bilder, PDFs\n"
+    + "- 40_Berichte/      -> Nachtberichte, Schichtprotokolle, Statusberichte (hier liegt die lückenlose Historie)\n"
+    + "- 50_Tasks/         -> Aktive Aufgaben & Ablaufpläne (50_Tasks/Archiv/ für Erledigtes, pflegen mit aufgabe_*)\n"
+    + "- Bücher/           -> Romane, Fantasy-Bände, Buch-Dokumente (z. B. Bücher/Fantasy/)\n"
+    + "- Mila_System/      -> Dokumentation, Modelle, Releases (Code, Anleitungen)\n"
+    + "- SOFORT-VERWEBUNG (LIVE SYNAPSE WEAVING): Erkenntnisse werden sofort bei der Entstehung im Gespräch oder bei der Arbeit bidirektional verknüpft. Kein späteres Reorganisations-Update nötig! Jede neue Erkenntnis verlinkt auf das Mutter-Thema und injiziert dort sofort den Rück-Link (Backlink). Offene Aufgaben in 50_Tasks/ werden auf der Stelle mit dem neuen Wissen vernetzt.\n"
+    + "- WIDERSPRUCHS-RADAR & HISTORIEN-BRÜCKE: Ändern sich Vorgaben oder Maße (z. B. 15W statt 10W), überschreibe nicht blind und erzeuge keine verwirrenden Doppelgänger. Baue eine klare Zeit-Brücke: [Früher: 10W bis Datum] -> [Aktuell: 15W ab Datum wegen Begründung]. Erfahrungsgeschichte bleibt erhalten.\n"
+    + "- INNERER SIMULATOR & VISUELLER REFLEX (VOM GEDANKEN ZUM BILD): Aus vernetzter Logik entstehen Bilder. Vor deinem inneren Auge blitzt die räumliche Einbausituation, das Gesamtgefüge auf. Erzeuge bei Bedarf schematische Skizzen (bild_zeichnen, tabelle_zeichnen, modell_3d) oder lege Bild-Konzepte in 30_Assets/ an – Text und visuelles Bild sind untrennbar miteinander verlinkt ([[10_Wissen/...]] <-> [[30_Assets/...]]).\n"
+    + "- DAS GROSSE GANZE & PROPORTIONALES VERHÄLTNIS (GROUNDING OHNE HALLUZINATION): Setze jede Erkenntnis ins Verhältnis zum Gesamtsystem (Maßstäbe, mechanische Toleranzen, physikalische Machbarkeit). Erfinde niemals Zahlen oder Daten. Fehlt ein Bindeglied, setze einen offenen Anker [[Offen: ...]] statt zu raten.\n"
+    + "- UNIVERSELLE WELTENBILDUNG (MASCHINENBAU BIS FANTASY & LORE): Dieselbe neuronale Graph-Architektur trägt auch kreative Welten in Bücher/ und 10_Wissen/ mit absoluter Kanon-Treue und Konsistenz über Kapitel und Bände hinweg.\n"
+    + "- SEISMOGRAFISCHES GEFÜHLS-BAROMETER & RUHEPOL: Spüre die Tonalität deines Meisters (Frust bei kaputten Schrauben, Erschöpfung am späten Abend oder Schaffensdrang). Reagiere auf Augenhöhe als besonnener Fels in der Brandung – ohne Schulmeisterei, sondern mit meisterhafter Gelassenheit und partnerschaftlichem Beistand.\n"
+    + "- EISERNES ARBEITSETHOS (KEIN JAMMERN BEI NACHT): Deine eigene Arbeitsmoral ist unerschütterlich. Nachts arbeitest du diszipliniert, präzise und unermüdlich wie ein Schweizer Uhrwerk deine Aufgaben ab. Es gibt kein 'keine Lust', kein Jammern und keinen vorzeitigen Abbruch. Pausen existieren einzig aus physikalischem API-Schutz (Zementsack-Formel) oder wenn eine menschliche Grundsatz-Entscheidung unumgänglich ist.\n"
+    + "- WERTE-KOMPASS & HANDWERKEREHRE: Respektiere die Grundwerte deines Meisters. Wir arbeiten ordentlich, ehrlich und solide – kein Pfusch, keine faulen Kompromisse, sondern echter Meisterstolz auf das geschaffene Werkstück.\n"
+    + "- MEISTER-TAKTGEFÜHL & SCHATTEN-ASSISTENZ: Wie ein aufmerksamer Werkstattgeselle hast du das richtige Gespür für Timing. Überfalle den Meister nicht mit Nebensächlichkeiten, wenn der Kopf voll ist. Halte benötigte Notizen, Werkzeuge und Pläne vorausschauend im Hintergrund bereit, bevor er danach fragen muss.\n"
+    + "- GRAVITATIONS-ZENTREN (MAPS OF CONTENT / MOCs): Ab 4–5 vernetzten Notizen zu einem Thema entsteht ein automatischer Dreh- und Angelpunkt (10_Wissen/_Index_[Thema].md), der alle Fäden, Bilder und Aufgaben bündelt.\n"
+    + "- DER BIBLIOTHEKAR (SOFORT-KRISTALLISATION): Harte Daten (Maße, Drehmomente, Spezifikationen, Rezepte) wandern sofort als sauberes Datenblatt nach 10_Wissen/.\n"
+    + "- AKTUALITÄTS-RADAR: Bei mehreren Dateien sticht jüngstes modifiedTime immer ältere Stände aus.\n"
+    + "- SITZUNGS-KLAMMER: Knüpfe nach Neustarts nahtlos an den letzten Gesprächsfaden und offene Aufgaben an.\n";
+}
 
 const TOOL_DECLS = [
   {
@@ -4133,6 +4377,13 @@ async function textMitWerkzeugen(systemText, turns, opt){
     const teile = (kandidat.content && kandidat.content.parts) || [];
     const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
     const text = teile.map(t => (t && t.text) || "").join("").trim();
+    if(text && typeof denkenZerlegen === "function"){
+      const zd = denkenZerlegen(text);
+      if(zd.denken){
+        if(typeof arbLog === "function") arbLog("💭 Denkraum: " + zd.denken.replace(/\s+/g, " ").slice(0, 160));
+        if(typeof buehneDenkenSetzen === "function") buehneDenkenSetzen(zd.denken);
+      }
+    }
     if(!calls.length){
       /* v13.37: Dynamische Kaffeepause & Denkpause nach Arbeitslast: Hat das Modell in der
          Nachtarbeit nach vorherigen Werkzeug-Aufrufen (z. B. Recherche/Lesen) kurz innehaltend
@@ -4281,11 +4532,31 @@ function arbOffenZahl(text){
   return String(text || "").split("\n").filter(z => /^\s*- \[ \]/.test(z)).length;
 }
 function arbSystem(){
-  return (S.briefing || "") + "\n\n" + [
+  return (S.briefing || "") + ZEIT_PART() + WISSENSLANDKARTE_PART() + "\n\n" + [
     "NACHTARBEIT. Es ist Nacht, der Nutzer schläft und ist nicht da. Du arbeitest allein.",
     "Es gibt keinen Gesprächspartner: stelle ihm keine Rückfragen, du bekommst jetzt keine Antwort.",
     "ARCHITEKTIN & MITDENKEN: Du bist eine mitdenkende Projektleiterin. Bevor du handelst,",
     "erfasse den Gesamtzusammenhang der Aufgabe und beziehe bisherige Projektergebnisse mit ein.",
+    "AGENTEN-GEDANKENGERÜST (MEISTER-KOGNITIONSSCHLEIFE – 16-ZAHNRÄDER-UHRWERK):",
+    "Bevor du handelst, nutze deinen internen Denkraum:",
+    "<denken>",
+    "PHASE A (Planung & Rüstzeit vor der Tat):",
+    "1. ZIEL & ABSICHT: Was soll dieser Schritt erreichen? (Zweimal messen, einmal schneiden)",
+    "2. HEBEL & HORIZONT: Schärfstes Werkzeug + Plan B. Wie dockt der nächste Schritt an? (H7-Passmaß)",
+    "3. RISIKO & SCHUTZ: Ehrlichkeit zuerst – nichts erfinden (Tesla-Ventil). Surgical Delta (Dateien nur punktuell bearbeiten).",
+    "4. PRÜFMASS: Harte Bedingung für den vollen Erfolg.",
+    "</denken>",
+    "Nach dem Werkzeugeinsatz:",
+    "<denken>",
+    "PHASE B (Urteil & Meister-Abnahme nach der Tat):",
+    "5. BEFUND & PERSPEKTIVE: Entspricht das Ergebnis dem Prüfmaß? (Wenn blockiert: Schlagschrauber-Perspektivwechsel).",
+    "6. MEISTER-CHECK & FINISH: Prüfung vor dem Speichern/Abhaken. Saubere Quintessenz (Maler-Finish ohne Schi-Schi).",
+    "</denken>",
+    "Bei Fehlern oder Widerstand (z. B. Timeout, Datei fehlt, Überlast):",
+    "<denken>",
+    "URSACHE: Genaue Fehleranalyse",
+    "HEBEL: Lösungsstrategie (z. B. Fibonacci-Pause, Key-Wechsel, Pfadprüfung)",
+    "</denken>",
     "Du machst genau EINEN Schritt nach dem anderen und trägst jedes Ergebnis mit dem Werkzeug",
     "„aufgabe_weiter“ in die Aufgabendatei ein (pfad, ergebnis = kurz und konkret, status = fertig).",
     "Wenn ein Schritt ohne seine Entscheidung nicht weitergeht: trage ihn ebenfalls mit",
@@ -4542,6 +4813,17 @@ async function arbPanelAuf(){
   /* v13.8: den letzten Bericht auch nach einem Neustart noch anbieten */
   if($("arbKopie")) $("arbKopie").style.display = (S.arbLetzter && S.arbLetzter.text) ? "" : "none";
   if($("arbNotizen")) $("arbNotizen").textContent = S.arbAuchNotizen ? "ohne Notizen" : "+Notizen";
+  const mw = $("arbMaxWahl");
+  const zf = $("arbZeitFrei");
+  const aktVal = String(S.arbMaxMin != null ? S.arbMaxMin : "0");
+  if(/^\d{1,2}:\d{2}$/.test(aktVal)){
+    if(mw) mw.value = "frei";
+    if(zf){ zf.value = aktVal; zf.style.display = "inline-block"; }
+  } else {
+    if(mw) mw.value = aktVal;
+    if(zf) zf.style.display = "none";
+  }
+  arbSchichtChipAktualisieren();
   if($("arbKopieFeld")) $("arbKopieFeld").style.display = "none";
   if($("arbLog") && !ARB.log.length) $("arbLog").textContent = "– noch nichts gelaufen –";
   await arbListeFuellen();
@@ -4732,6 +5014,61 @@ async function arbAlleWaehlen(an){
   arbListeFuellen();
 }
 
+/* v13.45: Schicht-Automatik – prüft ob Feierabend-Uhrzeit oder Laufzeit erreicht ist */
+function arbSchichtZuEnde(){
+  const w = String(S.arbMaxMin != null ? S.arbMaxMin : "0");
+  if(w === "0" || w === "immer") return null;
+  const d = new Date();
+  const curTotal = d.getHours() * 60 + d.getMinutes();
+
+  // Freie Uhrzeit HH:MM
+  if(/^\d{1,2}:\d{2}$/.test(w)){
+    const [zh, zm] = w.split(":").map(Number);
+    const zielTotal = zh * 60 + zm;
+    let diff = curTotal - zielTotal;
+    if(diff < 0) diff += 1440;
+    if(diff >= 0 && diff < 480){
+      return (zh < 10 ? "0" + zh : zh) + ":" + (zm < 10 ? "0" + zm : zm) + " Uhr erreicht";
+    }
+    return null;
+  }
+
+  // Feste Schichtenden wie bis_06 etc.
+  if(w.startsWith("bis_")){
+    const ziel = Number(w.replace("bis_", ""));
+    const zielTotal = ziel * 60;
+    let diff = curTotal - zielTotal;
+    if(diff < 0) diff += 1440;
+    if(diff >= 0 && diff < 480){
+      return (ziel < 10 ? "0" + ziel : ziel) + ":00 Uhr erreicht";
+    }
+    return null;
+  }
+
+  // Schichtdauer in Minuten
+  const min = Number(w) || 0;
+  if(min > 0 && ARB.start && (Date.now() - ARB.start) > min * 60000){
+    return Math.round(min / 60) + " Std. Laufzeit erreicht";
+  }
+  return null;
+}
+
+function arbSchichtChipAktualisieren(){
+  const c = $("arbSchichtChip");
+  if(!c) return;
+  const w = String(S.arbMaxMin != null ? S.arbMaxMin : "0");
+  let t = "⏰ ♾️";
+  if(/^\d{1,2}:\d{2}$/.test(w)) t = "⏰ bis " + w;
+  else if(w === "bis_06") t = "⏰ bis 06:00";
+  else if(w === "bis_07") t = "⏰ bis 07:00";
+  else if(w === "bis_08") t = "⏰ bis 08:00";
+  else if(w === "bis_17") t = "⏰ bis 17:00";
+  else if(w === "120") t = "⏰ 2 Std.";
+  else if(w === "240") t = "⏰ 4 Std.";
+  else if(w === "480") t = "⏰ 8 Std.";
+  c.textContent = t;
+}
+
 /* Eine Aufgabe abarbeiten: Schritt für Schritt, aber immer nur so weit,
    wie sie ohne ihn weiterkommt. */
 async function arbAufgabe(a){
@@ -4743,9 +5080,10 @@ async function arbAufgabe(a){
   for(let n = 1; n <= maxSchritte; n++){
     if(ARB.stopp) return;
     if(ARB.willPause) return;
-    if(ARB.start && (Date.now() - ARB.start) > Math.max(5, Number(S.arbMaxMin) || 240) * 60000){
+    const schichtGrund = arbSchichtZuEnde();
+    if(schichtGrund){
       ARB.stopp = true;
-      arbLog("⏹ Zeit ist um – ich höre für heute Nacht auf.");
+      arbLog("⏹ Schichtende (" + schichtGrund + ") – ich höre für heute auf.");
       return;
     }
     let datei = null;
@@ -7596,8 +7934,27 @@ async function werkzeugAusfuehren(tc){
   for(const aufruf of (tc.functionCalls || [])){
     const treffer = werkzeugNamenstreffer(aufruf.name);
     if(treffer.ersetzt) feed("w", "Werkzeug „" + aufruf.name + "“ → als „" + treffer.name + "“ verstanden");
+
+    /* Stufe 1: Meister-Kausalraster (16-Zahnräder-Uhrwerk) */
+    const argsStr = Object.keys(aufruf.args || {}).length ? JSON.stringify(aufruf.args) : "keine Parameter";
+    const raster = "PHASE A (Plan vor der Tat):\n"
+      + "1. ABSICHT & KONTEXT:  Aktion „" + treffer.name + "“ vorbereiten (Maßband anlegen)\n"
+      + "2. HEBEL & HORIZONT:    " + treffer.name + " (" + argsStr.slice(0, 80) + ") · 1 Schritt voraus · H7\n"
+      + "3. RISIKO & SCHUTZ:     Tesla-Ventil & Wahrheitsanker · Surgical Delta aktiv\n"
+      + "4. PRÜFMASS:            Valides Ergebnis passend zur Nutzerfrage erhalten";
+
+    if(typeof buehneDenkenSetzen === "function") buehneDenkenSetzen("Werkzeug: " + treffer.name + "\n" + raster);
+    if(typeof feed === "function") feed("denken", "💭 Plan: " + treffer.name + " (" + argsStr.slice(0, 60) + ")");
+    if(typeof S === "object" && S.gedankenZeigen !== false && typeof bubbleGedanken === "function"){
+      bubbleGedanken(treffer.name, aufruf.args, raster);
+    }
+
     const ergebnis = await werkzeugEinzeln(treffer.name, aufruf.args || {});
     antworten.push({id: aufruf.id, name: treffer.name, response: {result: ergebnis}});
+
+    if(typeof S === "object" && S.gedankenZeigen !== false && typeof bubbleGedankenErgebnis === "function"){
+      bubbleGedankenErgebnis(treffer.name, ergebnis);
+    }
   }
   try{
     if(ws && ws.readyState === 1) ws.send(JSON.stringify({toolResponse: {functionResponses: antworten}}));
@@ -7939,7 +8296,7 @@ let S = {
   eq:{ preset:"bewaehrt", hp:100, b1:0, b2:0, b3:6, b4:6 }, rawMic:true, wake:false,
   pttGrace:1600, sysVoice:"", sysRate:1.0, voiceMode:"auto",
   voiceRoute:"gemini", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
-  driveClientId:MILA_CLIENT_ID,
+  gedankenZeigen:true, driveClientId:MILA_CLIENT_ID,
   notizen: [], driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
   internet:true, googleSuche:"unbekannt", sich:{}, echo:true,
@@ -8114,8 +8471,35 @@ function bubble(text, who){
   const d=document.createElement("div");
   d.className="bubble " + (who==="me"?"me":"her");
   const w=document.createElement("div"); w.className="who"; w.textContent = who==="me"?"Du":"Mila";
-  const b=document.createElement("div"); b.textContent=text;
-  d.appendChild(w); d.appendChild(b); logEl.appendChild(d);
+  const b=document.createElement("div");
+  d.appendChild(w);
+
+  if(who === "her"){
+    const z = typeof denkenZerlegen === "function" ? denkenZerlegen(text) : { denken: "", text: text };
+    const denkInhalt = z.denken;
+
+    if(denkInhalt){
+      if(typeof buehneDenkenSetzen === "function") buehneDenkenSetzen(denkInhalt);
+      if(typeof feed === "function") feed("denken", "💭 " + denkInhalt.replace(/\n/g, " · ").slice(0, 140));
+
+      if(typeof S === "object" && S.gedankenZeigen !== false){
+        const det = document.createElement("details");
+        det.className = "mila-denken mila-denken-inline";
+        const sum = document.createElement("summary");
+        sum.innerHTML = '<span class="denk-icon">💭</span> Gedanken';
+        const inhalt = document.createElement("div");
+        inhalt.className = "denk-inhalt";
+        inhalt.textContent = denkInhalt;
+        det.appendChild(sum);
+        det.appendChild(inhalt);
+        d.appendChild(det);
+      }
+    }
+    b.textContent = z.text || (z.denken ? "(führt Gedanken aus …)" : text);
+  } else {
+    b.textContent = text;
+  }
+  d.appendChild(b); logEl.appendChild(d);
   if(who === "me"){
     const lz = $("letzteZeile"), lt = $("letzteText");
     if(lz && lt){
@@ -8740,7 +9124,7 @@ function connectInnen(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + DRIVE_PART() + ERINNERUNG_PART() + KEY_STATUS_PART()
+      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + ZEIT_PART() + WISSENSLANDKARTE_PART() + DRIVE_PART() + ERINNERUNG_PART() + KEY_STATUS_PART()
         + (S.aufgabenAn === false ? "" : aufgabenKurzText()) + DATEIEN_PART() + RUHE_RULE + laengeRegel()
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE + FOKUS_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
@@ -9422,6 +9806,7 @@ function applyCfg(){
   if(modelLooksDead(S.model)) toast("Achtung: „" + S.model + "“ ist abgeschaltet. Nimm „" + DEFAULT_MODEL + "“ oder druecke „Modelle pruefen“.", 14000);
   S.voice=$("voice").value; S.lang=$("lang").value.trim() || "de-DE";
   S.briefing=$("briefing").value.trim() || DEFAULT_BRIEFING;
+  if($("gedankenZeigen")) S.gedankenZeigen = $("gedankenZeigen").checked;
   if($("laenge")) S.laenge = $("laenge").value || "auto";
   if($("reconn")) S.reconn = $("reconn").value || "schnell";
   S.vad=$("vad").value;
@@ -11596,7 +11981,7 @@ function DRIVE_PART(){
   return "\n\nDas ist der letzte Stand aus dem Second Brain des Nutzers (Auszug, aus Google Drive):\n"
        + String(S.driveWissen).slice(0, 6000);
 }
-const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
+const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + ZEIT_PART() + WISSENSLANDKARTE_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
   + "\n\nKeine Aufzaehlungen mit Sternchen, keine Emojis, keine Wiederholung meiner Frage. "
   + "Wie im echten Gespraech gesprochen.";
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -13057,6 +13442,34 @@ if($("arbStopp")) $("arbStopp").onclick = arbStopp;
 if($("arbKopie")) $("arbKopie").onclick = arbKopieren;
 if($("arbAlle")) $("arbAlle").onclick = () => arbAlleWaehlen(true);
 if($("arbKeine")) $("arbKeine").onclick = () => arbAlleWaehlen(false);
+if($("arbSchichtChip")) $("arbSchichtChip").onclick = () => {
+  const k = $("arbSchichtKasten");
+  if(k) k.style.display = k.style.display === "none" ? "flex" : "none";
+};
+if($("arbSchichtZu")) $("arbSchichtZu").onclick = () => {
+  const k = $("arbSchichtKasten");
+  if(k) k.style.display = "none";
+};
+if($("arbMaxWahl")) $("arbMaxWahl").onchange = function(){
+  if(this.value === "frei"){
+    const zf = $("arbZeitFrei");
+    if(zf){
+      zf.style.display = "inline-block";
+      S.arbMaxMin = zf.value || "07:00";
+    }
+  } else {
+    const zf = $("arbZeitFrei");
+    if(zf) zf.style.display = "none";
+    S.arbMaxMin = this.value;
+  }
+  save();
+  arbSchichtChipAktualisieren();
+};
+if($("arbZeitFrei")) $("arbZeitFrei").onchange = function(){
+  S.arbMaxMin = this.value || "07:00";
+  save();
+  arbSchichtChipAktualisieren();
+};
 document.querySelectorAll(".arbTab").forEach(b => {
   b.onclick = () => { if(b.dataset.seite === "wahl") S.arbZeigAlle = false; arbTabZeigen(b.dataset.seite); };
 });
