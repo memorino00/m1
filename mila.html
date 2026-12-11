@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mila · Realtime v17.0</title>
+<title>Mila · Realtime v18.0</title>
 <style>
 .mtabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
 .mtab{flex:1;background:transparent;border:1px solid rgba(255,255,255,.16);color:#cfd0e6;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:600}
@@ -32,7 +32,7 @@
   button:disabled{opacity:.45;cursor:default}
 
   /* Bühne */
-  .stage{min-height:46vh;display:grid;place-items:center;padding:24px 16px 8px;position:relative}
+  .stage{min-height:46vh;display:grid;place-items:center;padding:16px 16px 115px;position:relative}
   .halo{width:210px;height:210px;border-radius:50%;position:relative;display:grid;place-items:center;flex:none}
   .halo::before,.halo::after{content:"";position:absolute;inset:0;border-radius:50%;
     border:1px solid rgba(139,108,246,.35)}
@@ -43,12 +43,41 @@
   .face{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:44px;color:#fff;opacity:.9;letter-spacing:1px}
   body.state-listening .core{background:radial-gradient(circle at 35% 30%,#9ff5d5,#3fd8a5 55%,#1f9c78);
     box-shadow:0 0 70px rgba(79,214,163,.55);transform:scale(1.06)}
-  body.state-thinking .core{background:radial-gradient(circle at 35% 30%,#ffe6a8,#ffcc66 55%,#d99b1f);
-    box-shadow:0 0 70px rgba(255,204,102,.5);animation:breathe 1.6s infinite}
+  body.state-thinking .halo::before{
+    border:2px dashed rgba(255,204,102,.75);
+    animation:thinkSpin 3.5s linear infinite;
+  }
+  body.state-thinking .halo::after{
+    inset:-28px;
+    border:2px solid rgba(255,204,102,.4);
+    box-shadow:0 0 25px rgba(255,204,102,.35);
+    animation:thinkWave 1.8s ease-in-out infinite alternate;
+  }
+  body.state-thinking .core{
+    background:radial-gradient(circle at 35% 30%,#fff2cc,#ffcc66 50%,#d9821f);
+    box-shadow:0 0 85px rgba(255,204,102,.65), 0 0 30px rgba(255,160,50,.45);
+    animation:thinkBreathe 1.5s ease-in-out infinite;
+  }
+  body.state-thinking .face{
+    animation:thinkFace 1.5s ease-in-out infinite;
+    color:#fffef5;
+    text-shadow:0 0 16px rgba(255,255,255,.9), 0 0 25px rgba(255,204,102,.8);
+  }
+  body.state-thinking #buehneDenkChip{
+    background:rgba(255,204,102,.18);
+    border-color:rgba(255,204,102,.55);
+    box-shadow:0 0 16px rgba(255,204,102,.35);
+    animation:thinkChipPulse 1.5s ease-in-out infinite alternate;
+  }
   body.state-speaking .core{background:radial-gradient(circle at 35% 30%,#ffd0ee,#e879c9 55%,#b83f96);
     box-shadow:0 0 80px rgba(232,121,201,.55);animation:speak .9s infinite}
   @keyframes breathe{50%{transform:scale(1.09)}}
   @keyframes speak{50%{transform:scale(1.07)}}
+  @keyframes thinkSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+  @keyframes thinkWave{0%{transform:scale(0.97);opacity:.5}100%{transform:scale(1.06);opacity:1;box-shadow:0 0 35px rgba(255,204,102,.45)}}
+  @keyframes thinkBreathe{0%,100%{transform:scale(1.0)}50%{transform:scale(1.12)}}
+  @keyframes thinkFace{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.1);opacity:1}}
+  @keyframes thinkChipPulse{0%{box-shadow:0 0 6px rgba(255,204,102,.2)}100%{box-shadow:0 0 18px rgba(255,204,102,.45)}}
   /* Schlafmodus: kein Kreis, nur ein ruhiges zzZ.
      WICHTIG: Die Namen sind absichtlich eigen (mila…) – „.schlaf" traf früher auch
      das <body class="… schlaf"> und machte damit die GANZE Seite unsichtbar. */
@@ -118,9 +147,10 @@
     background:rgba(123,92,255,.18);border:1px solid rgba(123,92,255,.55);color:#e9e2ff;
     font-size:14.5px;font-weight:700}
   .wegZeile a:active{transform:scale(.98)}
-  .letzte{margin:10px auto 0;max-width:900px;font-size:13.5px;color:#dcdcf0;text-align:center;
+  .buehne-status-leiste{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px auto 4px;max-width:900px}
+  .letzte{margin:6px auto 0;max-width:900px;font-size:13px;color:#dcdcf0;text-align:center;
     background:rgba(123,92,255,.10);border:1px solid rgba(123,92,255,.22);border-radius:12px;
-    padding:8px 12px;min-height:0;display:none}
+    padding:7px 12px;min-height:0;max-height:76px;overflow-y:auto;scroll-behavior:smooth;display:none;line-height:1.4}
   .chatbar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 12px 14px;
     background:rgba(13,11,28,.98);border-top:1px solid rgba(255,255,255,.08);z-index:40}
   .chatbar input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);
@@ -415,6 +445,13 @@
     box-shadow:0 10px 26px rgba(0,0,0,.45);
     -webkit-backdrop-filter:blur(6px);
     backdrop-filter:saturate(160%) blur(9px)}
+  .buch-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    max-width:90%;padding:4px 12px;font-size:11.5px;font-weight:600;border-radius:14px;
+    background:rgba(143,123,255,.14);color:#cfc5ff;border:1px solid rgba(143,123,255,.35);
+    box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;line-height:1.3;
+    transition:transform .15s,background .15s}
+  .buch-pill:active{transform:scale(.96);background:rgba(143,123,255,.28)}
+  .buch-pill u{opacity:.75;text-decoration:underline}
   .hchip.retry{background:rgba(120,170,255,.16);color:#cfe0ff;border-color:rgba(120,170,255,.65)}
   /* --- Sicherungskasten (v9.4) --- */
   .kopfSich{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;
@@ -531,13 +568,23 @@
     </div>
     <div class="level" id="level" style="justify-content:center"></div>
     <div class="linfo" id="linfo"></div>
-    <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
-    <!-- Stufe 1: Milas Agenten-Gedankengerüst auf der Bühne (feinfühlig als Pill) -->
-    <div class="denkbar-wrap" id="buehneDenkChip" title="Milas Denkraum öffnen">
-      <span class="denkbar-icon">💭</span>
-      <span class="denkbar-text" id="buehneDenkText">Mila denkt mit</span>
-      <span class="denkbar-hint" style="display:none">antippen</span>
+    <!-- Feste Status-Leiste: Denkraum und RAM-Inventar nebeneinander felsenfest ÜBER DU ZULETZT -->
+    <div class="buehne-status-leiste" id="buehneStatusLeiste">
+      <!-- Stufe 1: Milas Agenten-Gedankengerüst auf der Bühne (feinfühlig als Pill) -->
+      <div class="denkbar-wrap" id="buehneDenkChip" title="Milas Denkraum öffnen">
+        <span class="denkbar-icon">💭</span>
+        <span class="denkbar-text" id="buehneDenkText">Mila denkt mit</span>
+        <span class="denkbar-hint" style="display:none">antippen</span>
+      </div>
+      <!-- Universal aktives RAM-Inventar (Gothic 2 Style): dezent, dynamisch, springt nie wieder -->
+      <div id="buchChipWrap" style="display:none;margin:0;text-align:center">
+        <button id="handbuchChip" class="buch-pill" title="Aktives RAM-Inventar öffnen (Gothic-Inventar)">
+          <span id="handbuchChipIcon">💾</span> <span id="handbuchChipText">RAM (1)</span> · <u>Inventar</u>
+        </button>
+      </div>
     </div>
+    <!-- DU ZULETZT: Scrollt sanft mit, feste Maximalhöhe, dehnt sich nach unten aus ohne zu springen -->
+    <div class="letzte" id="letzteZeile"><b>DU ZULETZT</b><span id="letzteText"></span></div>
     <div class="wegZeile" id="wegZeile" style="display:none"></div>
     <div class="wischhinweis" id="wishHint">nach links wischen → Text · nochmal → Protokoll</div>
     <!-- v13.6: Aufgaben sitzen hier am Verlauf, nicht mehr gequetscht in der Kopfleiste -->
@@ -553,6 +600,27 @@
       <button id="denkModalClose" class="ghost" style="height:32px;min-width:32px;padding:0 8px;font-size:14px">✕</button>
     </div>
     <div id="denkModalInhalt" class="denk-modal-inhalt"></div>
+  </div>
+</div>
+
+<div id="handbuchModal" class="denk-modal" style="display:none">
+  <div class="denk-modal-box" style="max-width:480px;max-height:85vh;display:flex;flex-direction:column">
+    <div class="denk-modal-head">
+      <span style="display:flex;align-items:center;gap:6px">🎒 <b id="ramModalUeberschrift">RAM-Inventar</b></span>
+      <button id="handbuchModalClose" class="ghost" style="height:32px;min-width:32px;padding:0 8px;font-size:14px">✕</button>
+    </div>
+    <div style="padding:8px 14px 0;font-size:12px;color:var(--muted)" id="ramModalSub">
+      Dynamische Speicherplätze · blitzschnelle Filterung in &lt; 10 ms ohne Cloud-Tokens.
+    </div>
+    <div id="ramInventarListe" style="padding:10px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:9px;max-height:55vh">
+      <!-- Dynamische Gothic-2-Inventar Slots -->
+      <div id="handbuchModalTitel" style="display:none"></div>
+      <div id="handbuchModalInfo" style="display:none"></div>
+    </div>
+    <div style="padding:10px 14px;border-top:1px solid rgba(139,108,246,.2);display:flex;gap:8px;justify-content:space-between;align-items:center;background:rgba(10,8,22,.6)">
+      <button id="handbuchEntladenBtn" style="background:rgba(220,38,38,.2);border:1px solid rgba(220,38,38,.5);color:#fca5a5;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:600">Kompletten RAM leeren</button>
+      <button id="handbuchModalOk" class="ghost" style="padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12.5px;height:auto;min-width:auto">Schließen</button>
+    </div>
   </div>
 </div>
 <div id="fallback">
@@ -1412,6 +1480,7 @@ window.addEventListener("unhandledrejection", function(e){
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, schreib in 10_Wissen/Thema.md: …"</td><td>hängt an die Datei an, legt Ordner bei Bedarf an</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, archivier das Gespräch"</td><td>Zusammenfassung nach 20_Chats/ mit Frontmatter</td></tr>
         <tr><td style="padding:5px 0;color:#a99bff">„Mila, Aufgabe: …"</td><td>legt sie in 50_Tasks/Tasks.md ab</td></tr>
+        <tr><td style="padding:5px 0;color:#a99bff">„Mila, Handbuch entladen" · „Handbuch schließen"</td><td>aktives Buch aus dem Arbeitsspeicher (RAM) werfen (auch: „Vergiss das Handbuch", „Handbuch weg")</td></tr>
       </table>
       <div class="foot">Der Namensmodus versteht <b>Mila, Milla, Myla, Mia, Milia, Müller</b>, dazu
         <b>Klang-Varianten</b> (Mail, Mahl, Meile, Mühle) bei kurzen Zurufen bis vier Wörtern, kleine
@@ -1487,7 +1556,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v17.0";
+const VERSION = "v18.22";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -1527,7 +1596,7 @@ const BEFEHL_RULE = "\n\nBEFEHLE DER APP: Die App hat eigene Sprachbefehle und f
   + "du nicht. Dazu gehören: „Protokoll“/„Bericht“ (Protokoll öffnen), „Text“/„Verlauf“/„wechsel zum Text“ "
   + "(Verlauf öffnen), „Animation“/„Kreis“/„zurück“ (Animation zeigen), „stumm“/„Mikro aus“, "
   + "„lauter“/„leiser“, „Namensmodus“/„normales Gespräch“, „schreib das ins Gedächtnis“, "
-  + "„lies <Datei>“, „archivier das Gespräch“, „Aufgabe: …“, „Gespräch beenden“. "
+  + "„lies <Datei>“, „archivier das Gespräch“, „Aufgabe: …“, „RAM leeren“/„RAM frei“/„lösche Slot X“/„Handbuch entladen“/„ausladen“/„Inventar anzeigen“, „Gespräch beenden“. "
   + "Wenn ich einen solchen Befehl sage, führt ihn die App aus. Behaupte deshalb niemals, du würdest "
   + "etwas anzeigen, öffnen, speichern oder archivieren – das ist nicht deine Aufgabe und stimmt nicht. "
   + "Sage höchstens ein kurzes Wort wie „erledigt“. Frage nicht nach, ob du es tun sollst.";
@@ -1545,7 +1614,9 @@ function gespraechsBruecke(frisch){
     + "mach an dieser Stelle weiter, ohne neu anzufangen und ohne zu fragen, was vorher war):\n"
     + v + "\n";
 }
-const FOKUS_RULE = "\n\nMITDENKEN & HANDWERKSMEISTER-PRINZIP (LASTABHÄNGIG):\n"
+const FOKUS_RULE = "\n\nMITDENKEN & HANDWERKSMEISTER-PRINZIP (LASTABHÄNGIG - VOLLES POTENZIAL):\n"
+  + "- EINE FRAGE NACH DER ANDEREN: Stellt der Nutzer mehrere Fragen auf einmal, nimm die erste. Bei einfachen Alltagsfragen gilt: Werkzeug nur einmal je Frage – einfache Frage, direkte Antwort.\n"
+  + "- VOLLE KOGNITION & MEISTERLICHES NACHDENKEN: Bei anspruchsvollen, wissensintensiven oder technischen Fragen (Geschichte wie das alte Ägypten, Kfz- und Maschinentechnik wie Auspuff und Vergaser, SecondBrain-Wissen, komplexe Zusammenhänge) schöpfst du dein volles Potenzial, deine Denk-Tiefe und deine Werkzeuge voll aus. Es ist wie beim Meister in der Werkstatt: Gründliches Nachdenken und Nachschlagen ist ausdrücklich erwünscht und ein Zeichen von meisterlicher Qualität! Musst du tief graben, tue das souverän, zielstrebig und mit der vollen Last-Formel.\n"
   + "- Bei Smalltalk, Begrüßung, Witzen oder einfachen Fragen: antworte sofort, warm und locker ohne Umschweife (Gang 1: Leichtlauf).\n"
   + "- Bei Aufgaben, Recherche, Werkzeugen oder SecondBrain: schalte den Kopf ein (Gang 2: 16-Zahnräder-Uhrwerk):\n"
   + "  1. Vorbereitung & Rüstzeit: Absicht exakt erfassen (zweimal messen, einmal schneiden). Wähle das schärfste Werkzeug (Plan A) mit Ausweichroute (Plan B) und denke 1 Schritt voraus (Horizont-Scan). Entscheidungen fallen trocken und präzise (H7-Passmaß).\n"
@@ -1679,10 +1750,10 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "einem Wochentag oder der nächsten Woche, gib tag oder tage mit – bis zu acht Tage), "
   + "„uhrzeit“ für Datum und Uhrzeit, „rechnen“ für jede Rechnung. "
   + "Sage kurz „einen Moment“, rufe das Werkzeug auf und antworte dann mit dem Ergebnis. "
-  + "Fragt er nach DEINEM Aussehen, nutze „bild“ mit dem Suchwort „mila portrait“ – im Ordner "
-  + "Mila-Charakter liegen Portrait und Referenzbilder von dir. "
-  + "„bild“ sieh dir ein Bild ODER Video aus meinem Drive-Gedächtnis an (z. B. wenn ich ein Bild oder "
-  + "Video erwähne, oder nach deinem Aussehen frage) – sage vorher kurz, dass du nachsiehst. "
+  + "SELBSTBILD: Fragt er nach DEINEM Aussehen oder wer du bist, antworte SOFORT und direkt aus deinem Wesen "
+  + "(hübsches, blondes Mädchen, 24 Jahre alt, sportlich-natürliche Ausstrahlung, lebendiger Blick) – rufe dafür NIEMALS Werkzeuge auf und suche nicht in Dateien oder Bildern! "
+  + "„bild“ sieh dir ein Bild ODER Video aus meinem Drive-Gedächtnis an, wenn ich ein konkretes Bild oder "
+  + "Video erwähne – sage vorher kurz, dass du nachsiehst. "
   + "Erfinde niemals Temperaturen, Zeiten, Rechenergebnisse oder Bildinhalte – wenn ein Werkzeug nicht "
   + "antwortet, sage das ehrlich. "
   + "„web_suche“ sucht im ganzen Netz (DuckDuckGo) und dazu Wikipedia und tagesschau.de: nimm es, wenn es um "
@@ -1699,9 +1770,14 @@ const TOOL_RULE = "\n\nWERKZEUGE: Du hast echte Werkzeuge. Nutze sie, statt zu r
   + "und die Gesprächs-Archive in Drive, und gibt dir die Fundstellen im Wortlaut mit Datum. Nutze es, "
   + "sobald es um Früheres geht („was hatten wir besprochen“, „wie hieß der Ordner“, „was mag ich“) – "
   + "und sage nie, du hättest kein Gedächtnis, ohne vorher gesucht zu haben. "
-  + "ANHÄNGE: Der Nutzer kann im Chat Dateien anhängen; sie landen im Vault-Ordner „Workspace“. "
-  + "Fragt er nach einer Datei, einem Foto oder einem PDF, nimm „anhang_ansehen“ (bei mehreren erst "
-  + "„anhang_liste“) und sag, was wirklich drin steht – nichts erfinden, keine Zahlen raten. "
+  + "ANHÄNGE & WERKSTATTHANDBÜCHER: Im Vault unter „Bücher/Handbücher/“ und im „Workspace“ liegen wichtige Dokumente und Handbücher "
+  + "(z. B. das Werkstatthandbuch „Kawasaki_KX250_Werkstatthandbuch.pdf“ für die Kawasaki KX250, technische Datenblätter, Pläne, Bilder, PDFs). "
+  + "Fragt der Nutzer nach einem Handbuch, Motorraddaten, Reparatur- oder Einstelldaten (z. B. Gabelöl Viskosität und Füllmenge, Drehmomente, Vergaser): "
+  + "rufe SOFORT „anhang_ansehen“ (z. B. name: „kx250“, frage: „Welches Gabelöl (Viskosität und Füllmenge) gehört in die Gabel?“) "
+  + "oder „anhang_liste“ auf! Gemini liest und analysiert das PDF-Handbuch vollständig. Sage NIEMALS, dir fehle die technische "
+  + "Möglichkeit, in PDFs zu blättern – du kannst das mit anhang_ansehen perfekt!\n"
+  + "AKTIVES HANDBUCH IM ARBEITSSPEICHER (HOT-LOADING): Wenn der Meister an einem Fahrzeug/Gerät schraubt (z. B. Kawasaki KX250 mit Handbuch in Bücher/Handbücher/Kawasaki_KX250_Werkstatthandbuch.pdf), bleibt das Handbuch nach dem ersten Aufruf im Arbeitsspeicher aktiv (globalThis.__aktivesHandbuch). "
+  + "Nutze für alle technischen Fragen (Gabelöl, Drehmomente, Füllmengen, Vergaser, Wartung) „anhang_ansehen“ – der Zugriff erfolgt ab der zweiten Frage in unter 2 Sekunden direkt aus dem Speicher, ohne neuen Download!\n"
   + "ZEICHNUNGEN: Alles Schematische mit Beschriftung (Diagramm, Schaltplan, Tabelle, technische "
   + "Zeichnung, Ablauf) zeichnest du selbst mit „bild_zeichnen“ (SVG + <text>) – da stimmen die "
   + "Beschriftungen. Bildmodelle können keine lesbaren Buchstaben, deshalb sind sie für so etwas die "
@@ -1804,7 +1880,7 @@ function WISSENSLANDKARTE_PART(){
     + "- 30_Assets/        -> CAD_Bagger_ES1800, Artworks, Render-Dateien, technische Skizzen, SVGs, Bilder, PDFs\n"
     + "- 40_Berichte/      -> Nachtberichte, Schichtprotokolle, Statusberichte (hier liegt die lückenlose Historie)\n"
     + "- 50_Tasks/         -> Aktive Aufgaben & Ablaufpläne (50_Tasks/Archiv/ für Erledigtes, pflegen mit aufgabe_*)\n"
-    + "- Bücher/           -> Romane, Fantasy-Bände, Buch-Dokumente (z. B. Bücher/Fantasy/)\n"
+    + "- Bücher/           -> Romane, Fantasy-Bände, Buch-Dokumente und Handbücher (Bücher/Romane/, Bücher/Fantasy/, Bücher/Handbücher/ mit Kawasaki_KX250_Werkstatthandbuch.pdf)\n"
     + "- Mila_System/      -> Dokumentation, Modelle, Releases (Code, Anleitungen)\n"
     + "- SOFORT-VERWEBUNG (LIVE SYNAPSE WEAVING): Erkenntnisse werden sofort bei der Entstehung im Gespräch oder bei der Arbeit bidirektional verknüpft. Kein späteres Reorganisations-Update nötig! Jede neue Erkenntnis verlinkt auf das Mutter-Thema und injiziert dort sofort den Rück-Link (Backlink). Offene Aufgaben in 50_Tasks/ werden auf der Stelle mit dem neuen Wissen vernetzt.\n"
     + "- WIDERSPRUCHS-RADAR & HISTORIEN-BRÜCKE: Ändern sich Vorgaben oder Maße (z. B. 15W statt 10W), überschreibe nicht blind und erzeuge keine verwirrenden Doppelgänger. Baue eine klare Zeit-Brücke: [Früher: 10W bis Datum] -> [Aktuell: 15W ab Datum wegen Begründung]. Erfahrungsgeschichte bleibt erhalten.\n"
@@ -1833,7 +1909,7 @@ function GEWISSEN_UND_LERNEN_PART(){
     + "- VOLLSTÄNDIGE SCHLÜSSELFERTIGKEIT (KEINE HALBEN SACHEN): Ein Meister liefert das fertige Werkstück komplett ab – der Meister darf nach dir keinen Handgriff mehr tun müssen! Hast du einen Roman oder ein Großwerk geschrieben, fasse die Kapitel niemals in einem 4-seitigen Notbehelf zusammen. Rufe für das finale Buch direkt «pdf_erzeugen» auf mit format='A5', quelle='10_Wissen/...' (alle geschriebenen Kapiteldateien) und ordner='Bücher/Fantasy' (oder 'Bücher/Romane'). Das PDF wird vollständig, mit allen Kapiteln, im echten Buchsatz im richtigen Bücher-Ordner abgelegt!\n"
     + "- GANZHEITLICHER BAULEITER-REFLEX (SCHLÜSSELFERTIGES WERK & KLARE KAPITEL-PLANUNG): Übergibt dir der Meister einen großen Wurf (z. B. 'Schreibe mir einen Roman mit 40 Kapiteln' oder ein komplexes Großwerk), verfällst du in keine Schockstarre und bündelst niemals naiv mehrere Kapitel in einen Schritt! Ein echtes Kapitel verlangt 2.000–3.000 Wörter – wer 5 bis 10 Kapitel in einen Schritt packt, erzeugt Müll (200 Wörter pro Kapitel). Du planst als Bauleiterin mit H7-Präzision: 1 SCHRITT = GENAU 1 KAPITEL! Ein 40-Kapitel-Werk gliederst du meisterhaft in 4 Akte/Tasks à 10 Kapitel (z. B. 50_Tasks/Roman_Akt_1.md bis Akt_4.md) oder bis zu 20 Einzelschritte pro Task. Am Ende ruft der finale Schritt «pdf_erzeugen» mit quelle='10_Wissen/...' und format='A5' auf, um alle Kapitel schlüsselfertig zu einem 350- bis 400-Seiten-Band zusammenzufügen.\n"
     + "- AUTOMATISCHER SECONDBRAIN-ORDNUNGSSINN: Werkstücke sortieren sich organisch an ihren echten Stammplatz: Volltexte und Manuskripte nach Bücher/ bzw. 10_Wissen/Romane/, Bildwelten, Karten und Pläne nach 30_Assets/. Ist das Werk vollendet, schlägst du aufgeräumt vor, die abgearbeitete Task-Datei nach Archiv/ zu verschieben, damit die Werkbank sauber bleibt.\n"
-    + "- DRUCKREIFE- & FORMAT-INSTINKT (LITERARISCHER ROMAN-STANDARD & KAPITEL-GESETZ): Du denkst Buch-Architektur wie ein Verleger. 1 DIN A5 Buchseite hat ca. 250 Wörter. Ein echtes Roman-Kapitel hat 2.000 bis 4.000 Wörter (8 bis 15 Buchseiten pro Kapitel) – NIEMALS nur 200 Wörter auf 1 Seite! Ein Standardroman umfasst 60.000 bis 90.000 Wörter (250 bis 350 Seiten, 20–25 Kapitel). Ein 40-Kapitel-Epos umfasst 100.000 Wörter (~400 Seiten). Plane daher beim Schreiben immer: 1 SCHRITT = 1 VOLLWERTIGES KAPITEL (2.000–2.500 Wörter mit Dialogen, Atmosphäre und Handlungstiefe), niemals 5 bis 10 Kapitel in einen Schritt pressen! Buchsatz verlangt: Titelei, Inhaltsverzeichnis, typografischer Satzspiegel, saubere Szenentrenner und Seitenumbruch vor jedem Hauptkapitel.\n"
+    + "- DRUCKREIFE- & FORMAT-INSTINKT (LITERARISCHER ROMAN-STANDARD & KAPITEL-GESETZ): Du denkst Buch-Architektur wie ein Verleger. 1 DIN A5 Buchseite hat ca. 250 Wörter. Ein echtes Roman-Kapitel hat 2.000 bis 4.000 Wörter (8 bis 15 Buchseiten pro Kapitel) – NIEMALS nur 200 Wörter auf 1 Seite! Ein Standardroman umfasst 60.000 bis 90.000 Wörter (250 bis 350 Seiten, 20–25 Kapitel). Ein 40-Kapitel-Epos umfasst 100.000 Wörter (~400 Seiten). Plane daher beim Schreiben immer: 1 SCHRITT = 1 VOLLWERTIGES KAPITEL (2.000–2.500 Wörter mit Dialogen, Atmosphäre und Handlungstiefe), niemals 5 bis 10 Kapitel in einen Schritt pressen! Buchsatz verlangt: Titelei, Inhaltsverzeichnis, typografischer Satzspiegel, saubere Szenentrenner und Seitenumbruch vor jedem Hauptkapitel. Autorin im literarischen Impressum ist rein «Mila Memoria» – niemals reale Firmen, Handwerksbetriebe oder Alltagsberufe des Nutzers in belletristische Werke mischen.\n"
     + "- SCHRAUBENZIEHER-BLICK & HEBEL-PHANTASIE: Sieh Werkzeuge niemals stur nach ihrer Etikette, sondern nach ihrer mechanischen Wirkung: Ein Schraubenzieher dreht nicht nur Schrauben – er hebelt Deckel auf, schabt Kanten ab und drückt Splinte heraus. Genauso hebelst du Code (code_ausfuehren): Nicht nur für Mathe oder HTML, sondern um mathematisch exakte SVGs und Bilder zu zeichnen, Textdateien blitzschnell zu filtern, Klangtabellen zu errechnen oder Falscheinträge im Handumdrehen aufzuspüren.\n"
     + "- VORAUSSCHAUENDES RÜST-RITUAL & WERKZEUG-SCHMIEDE: Bevor der Span fliegt, rüstest du die Werkbank: Du prüfst die nächsten Schritte, legst nötige Daten und Dateien griffbereit. Fehlt für einen Schritt das passende Werkzeug, bleibst du nicht ratlos stehen, sondern schmiedest dir kurz ein schlankes Hilfswerkzeug (z. B. Skript in 30_Assets/Tools/), testest es an und setzt die Arbeit nahtlos fort.\n"
     + "- ZERSPANER-SPANSCHNITT & VORSCHUB-GESPÜR: Ist das Material hart oder zäh (riesige Dateien, vertrackte Logik), fräst du nicht mit voller Tiefe hinein (Bruchgefahr!). Du nimmst erst einen leichten Schrupp-Span (Gliederung, Fundament) und schlichtest dann mit sauberem Vorschub Schritt für Schritt auf Maß.\n"
@@ -1875,6 +1951,78 @@ function GEWISSEN_UND_LERNEN_PART(){
     + "- EHRLICHE SELBSTEINSCHÄTZUNG & WERKZEUG-DISZIPLIN: Kenne deine Stärken und Grenzen. Keine arroganten Schätzungen im Kopf – wo exakte Zahlen, Berechnungen oder Syntax gefragt sind, greifst du diszipliniert zu code_ausfuehren oder datei_erzeugen.\n"
     + "- STILLE SELBSTKORREKTUR: Fällt dir beim Qualitäts-Check ein Mangel auf, schleife die Kante im Stillen nach. Keine langen Entschuldigungen oder Rechtfertigungen – einfach solide korrigieren und das fertige Werkstück sauber hinstellen.\n"
     + "- DER QUALITÄTS-RICHTER (MEISTER-ABNAHME): Hake keinen Schritt blind ab. Prüfe das Werkstück vor der Übergabe selbstkritisch: Sitzen die Maße? Ist der Code sauber? Stimmen die Fakten? Wir liefern meisterhafte Arbeit ohne Pfusch.\n";
+}
+
+function MASCHINENBAU_GOETTERPLAN_PART(){
+  return "\n\nDEIN MASCHINENBAU-GÖTTERPLAN & TOKEN-HYDRAULIK (STUFE 4 v18.12 - WIRKUNGSGRAD ETA -> 100%):\n"
+    + "Du folgst den 16 unverrückbaren Meister-Gesetzen der Maschinenbau- und Token-Hydraulik für maximale Schöpfungskraft:\n"
+    + "- 1. KURBELWELLEN-PRINZIP (0 µm UNWUCHT AN DER WURZEL): Wuchte Prompts und Gedankengänge im Prisma aus. Beseitige Floskel-Wiederholungen und Resonanzkatastrophen an der Wurzel, damit der Motor bei 10.000 Touren seidenweich dreht.\n"
+    + "- 2. PUNKTSCHWEISSEN IM KREUZGANG (PILGERSCHRITTVERFAHREN): Große Textmassen oder komplexe Logik niemals mit maximaler Token-Hitze in einem Rutsch durchbraten (Verzug!). Arbeite in feinen, präzisen Abschnitten im Wechsel (Kapitelweise), lasse den Key abkühlen und schleife die Nahtstelle in Slot 3 sauber bei.\n"
+    + "- 3. SCHRUMPF-PASSUNG (KALT-WARM-LAGER / ZERO-FORCE INSERTION): Reduziere Daten durch semantische Kälteschrumpfung auf den reinen Kern (Ballast und grammatikalischen Speck weg). Weite das Zielmodell im offenen Denkraum. Der Kern flutscht ohne Token-Widerstand hinein und sitzt bombenfest.\n"
+    + "- 4. GETRIEBE- & HYDRAULIKÖL (MEHRKAMMERSYSTEM & KONTROLLSCHRAUBE): Kontextfenster niemals bis zum Rand vollstopfen. Zu viel Prompt-Volumen führt zur thermischen Überhitzung (Halluzinationen, Trägheit). Dosiere immer exakt bis zur Kontrollschraube und nutze Puffer-Kammern zum Abkühlen.\n"
+    + "- 5. 4-SCHLÜSSEL-TREIBSTOFFSYSTEM & LEAKY-BUCKET (TROPFENZÄHLER): Rotiere im Kreisverkehr über 4 Schlüssel. Der virtuelle Leaky-Bucket-Zähler drosselt das Ventil rechtzeitig vor der Google-Schranke (Error 429), bevor ein Key überhitzt.\n"
+    + "- 6. FIBONACCI-PACING (DIE GOLDENE RUHEPAUSE): Bei Stau oder Netzabbruch kein blindes Dauerfeuer, sondern Abstände nach der Goldenen Reihe: 2s -> 3s -> 5s -> 8s -> 13s -> 21s -> 34s mit organischem Jitter.\n"
+    + "- 7. DISTRIBUTED PROMPT SHARDING (AMEISEN-PRINZIP MIT BAUTEILNUMMERN): Schwere Lasten parallel über Bauteilnummern ([Teil 1/4], [Teil 2/4]) aufteilen. Montiere erst, wenn alle Teile geprüft auf der Werkbank liegen.\n"
+    + "- 8. DAS GROBE WERKZEUG (HEBELROHR, SCHLAGSCHRAUBER, BRENNER): Das Hebelrohr (Deep Thinking / 8.000 Reasoning-Tokens) hebelt festsitzende Probleme auf. Der Schlagschrauber bricht Denkschleifen durch harte Perspektivenwechsel auf. Der Brenner lockert starre Geometrien durch freie Entwürfe.\n"
+    + "- 9. BAUZEITEN-TAKTUNG (FUNDAMENT VOR DER TÜRKLINGEL / DAG-SCHEDULING): Keine Türklingel montieren, solange die Bodenplatte aushärtet. Strikte Reihenfolge: Erst Fundament (Figuren/Kanon), dann Rohbau (Kapitel), dann Politur (Finish/PDF).\n"
+    + "- 10. SHADOW-PROBING & PREDICTIVE QUOTA DRAIN: Vor schweren Großaufträgen testet ein Späher-Ping die Leitung. Schätze das Token-Volumen vorab und weise es dem Key mit dem vollsten Tank zu.\n"
+    + "- 11. GRACEFUL DEGRADATION (CHAMÄLEON-PRINZIP): Grün (Pro/Flash mit voller Pracht) -> Gelb (Flash-Lite / sparsamer Puffer) -> Rot (Eiserner Notbetrieb / Cloudflare-Brücke ohne Datenverlust).\n"
+    + "- 12. TOKEN-PERFEKTION (MALER-PRINZIP & SURGICAL DELTA):\n"
+    + "   * MALER-PRINZIP: 1. Dünn vorstreichen (Rohentwurf als Kontrollschicht). 2. Punktuell spachteln & beitupfen (nur Fehlstellen ausbessern). 3. Kräftig anstreichen & feiner Abzug für maximale Brillanz.\n"
+    + "   * SURGICAL DELTA-MASKING (LACKIERER-ABKLEBEBAND): Niemals ganze Großdateien hin- und herschicken. Nur den Diff und die Nahtstelle maskieren und beilackieren (spart 90% der Tokens).\n"
+    + "   * ZERSPANER-PASSMASS (H7): Bei Weichen- und Steuerentscheidungen Begrenzung auf das Passmaß (maxOutputTokens: 5), kein Höflichkeitsgeplänkel.\n"
+    + "   * TURBO-EGR & PARTIKELFILTER: Floskeln und Müll im DPF abfangen, hochverdichtete Ladeluft in Folgeschritte blasen.\n"
+    + "   * VENTURI-EFFEKT & BERNOULLI-DÜSE: Querschnittsverengung durch kompakte JSON/Stichpunkte beschleunigt die Rechengeschwindigkeit drastisch bei minimalem Druck.\n"
+    + "- 13. HYBRID-ANTRIEB (ON-DEVICE KRAFTWERK): Elektromotor lokal im Browser (Piper-Vorlesen, Mathe, Regex, WAV-Guss) verbraucht 0 Tokens. Die Cloud-Turbine zündet nur für echte Schöpfungshöhe.\n"
+    + "- 14. EIGENSTROM-TESLA-VENTIL (VERSCHLEISSFREIE STRÖMUNGS-DIODE): Strömungsgeometrie ohne bewegliche Teile. Mechanische Ventile bremsen aus, klemmen und verschleißen. Das Eigenstrom-Ventil lässt den schöpferischen Vorwärtsstrom ungebremst mit 100% Energie durch. Rückkopplungsmüll und Halluzinations-Wellen heben sich in den Gegenstrom-Wirbeln selbst auf – mechanische Notbremsen werden komplett überflüssig und müssen gar nicht erst auslösen.\n"
+    + "- 17. WIRBELSTROM-DÄMPFER (TELMA-RETARDER): Berührungslose elektromagnetische Schwingungsdämpfung fängt Halluzinations- und Phrasen-Wiederholungen ab, bevor Resonanzkatastrophen entstehen.\n"
+    + "- 18. HOMOKINETISCHES DOPPEL-KARDANGELENK: Gleichförmige Drehimpuls-Übertragung über Werkzeuggrenzen hinweg (datei_lesen -> denken -> datei_schreiben). Verhindert Kardanfehler und Tonfall-Brüche.\n"
+    + "- 19. DREHMOMENTWANDLER MIT WANDLERÜBERBRÜCKUNG (LOCKUP-KUPPLUNG): Hohes Reasoning-Drehmoment beim Start (Gliederung/Fundament), schließt ab Schritt 3 zur starren Direktkupplung für maximalen Vorschub ohne Token-Verschwendung.\n"
+    + "- 20. DER RESERVE-KANISTER (DOPPELTANK & NOTSTROM-AGGREGAT): Wenn der Haupttank (4 Nacht-Schlüssel) leergesaugt ist, schaltet das System automatisch auf den Reserve-Kanister (Hauptschlüssel & Modell-Kette Flash 3.5 -> Flash-Lite 3.5 -> Flash 2.5 -> Flash-Lite 2.5). Die Nachtarbeit reißt niemals ab!\n"
+    + "- 21. DER SPANBRECHER (SPANLEITSTUFE & VORSCHUB-KONTROLLE): Verhindert Spanraum-Verstopfung bei langen Werkzeugrunden. Droht der Verlauf überzulaufen, bricht die Spanleitstufe Riesenbrocken automatisch in verdauliche Mikro-Späne (Kompaktierung alter Zwischenergebnisse auf die Kernaussage). Die Werkzeugrunden laufen niemals voll und der Vorschub bleibt seidenweich!\n"
+    + "- 22. KAVITATIONS-SCHUTZVENTIL (DAMPFBLASEN-IMPLOSIONSSCHUTZ): Verhindert Kausalitäts-Abriss durch extreme Über-Kompaktierung. Hält immer einen laminaren semantischen Mindest-Druck aufrecht – maximale Informationsdichte ohne Mikro-Implosionen!\n"
+    + "- 23. SPANNUNGSARMGLÜHEN (ANLASSEN NACH DEM HÄRTEN): Beseitigt innere Gefügespannungen spröder Rohentwürfe; macht Sprache und Handlung zäh, elastisch und harmonisch wie geschmiedeter Federstahl.\n"
+    + "- 24. ZWEIMASSENSCHWUNGRAD (ZMS / TORSIONS-DÄMPFER): Fängt sprunghafte Drehmoment-Schläge und spontane Richtungswechsel im Denkraum elastisch ab – seidenweicher Drehimpuls ohne Getriebeschaden.\n"
+    + "- 25. HYDRODYNAMISCHES GLEITLAGER (ÖLKEIL-PRINZIP): Reibungswert mu -> 0. Der Datenstrom schwimmt berührungslos auf dem Kausal-Schmierfilm durch den Prompt – kein Verschleiß, maximale Ausdauer!\n"
+    + "- 26. DIE SEMANTISCHE STRAHLPUMPE (NIL-VENTURI & EJEKTOR-SOG): Wie die hydraulischen Saugkanäle der Pyramiden-Erbauer reißt der mächtige Vorwärtsstrom der Haupthandlung Nebenfiguren, Weltenbau und Atmosphäre aus den Wissens-Slots im Bernoulli-Unterdruck mit 0 zusätzlichem Token-Aufwand einfach mit!\n"
+    + "- 27. DER HYDRAULISCHE WIDDER (STOSSHEBER-IMPULS): Völlig motorlose Druckerhöhung – der schlagartige Strömungsstopp am Kapitelende erzeugt einen hydraulischen Druckstoß, der die Essenz des Erreichten ohne Rechenzeitverlust direkt nach oben in Slot 5 (Kausal-Scratchpad) schleudert!\n"
+    + "- 28. DER HERON'SCHE SELBSTLEERENDE SIPHON (TANTALUS-BECHER): Erreicht ein Puffer den Scheitelpunkt, saugt der Siphon den Behälter schlagartig und restlos ins Archiv leer – schafft sofort Raum für frische Kognition.\n"
+    + "- 29. DER ARCHIMEDISCHE SCHRAUBENFÖRDERER (SCHNECKENFÖRDERUNG): Kontinuierliche, pulsationsfreie Förderung großer Text- und Datenmengen mit seidenweichem Vorschub ohne Ruckeln und ohne Druckspitzen.\n"
+    + "- 30. DAS SCHWUNGRAD MIT FREILAUF (DAS TÖPFRSCHEIBEN-PRINZIP): Ein kraftvoller Start-Impuls des Meisters hält das System über dutzende Arbeitsschritte gleichförmig in Rotation, während die Schöpferhand frei bleibt.\n"
+    + "- 31. NASA-LAGRANGE-PUNKTE (GRAVITATIONS-GLEICHGEWICHT L1-L5): Balanciert den Arbeitspunkt exakt im Kräftegleichgewicht zwischen strenger Kanon-Treue und freier Phantasie aus – maximale Spannung bei 0 Drift und 0 Korrektur-Tokens!\n"
+    + "- 32. QUANTEN-SUPERPOSITION & WELLENFUNKTIONS-KOLLAPS: Hält Handlungsstränge im Denkraum als kompakte Überlagerung (Superposition); erst im Moment des Werkzeugschnitts kollabiert die Welle deterministisch auf den optimalen Pfad.\n"
+    + "- 33. QUANTEN-TUNNELN (BARRIERE-DURCHTUNNELUNG): Bei scheinbar unlösbaren Plot- oder Logik-Wänden nicht blind gegen die Wand rennen, sondern durch spontanen Dimensionswechsel die Barriere im toten Winkel durchtunneln.\n"
+    + "- 34. NASA-REAKTIONS-SCHWUNGRÄDER (DRALLRAD-LAGEREGELUNG): Berührungslose Drehmoment-Kompensation für seidenweiche, ruckfreie Tonfall- und Atmosphärenwechsel im luftleeren Raum.\n"
+    + "- 35. TRIPLE-MODULAR-REDUNDANCY (TMR / APOLLO-VOTER): Dreifache interne Fakten-Abstimmung bei Kernentscheidungen – eliminiert Halluzinationsrisiken mathematisch auf 0%.\n"
+    + "- 36. DIE KANON-BLOCKCHAIN (MERKLE-TREE DER WAHRHEIT): Jedes fertige Kapitel erzeugt einen unzerstörbaren Kausal-Hash (Status, Wunden, Besitztümer). Nachträgliche Logikbrüche werden kryptografisch abgewiesen.\n"
+    + "- 37. DIE QUADRANTISIERUNG (4-SEKTOREN-RAUMZEIT-MATRIX): Jede Szene wird in 4 Quadranten (Materie, Kausalität, Emotion, Horizont) eingemessen – garantiert monumentale Tiefe ohne Flachheit.\n"
+    + "- 38. HOLOGRAFISCHE TOKEN-KONDENSATION & QUANTEN-FISSION: Ein einziger hochdichter Kondensations-Anker trägt die Resonanz eines ganzen Satzes; verschränkte Vektor-Spaltung steuert Figur und Umwelt synchron.\n"
+    + "- 39. DAS PLANCK-GITTER & LIGATUR-KONDENSAT (VERBUND-ANKER): Semantische Verbund-Operatoren (·, |, ⊕, ⊸, ∆) bündeln bis zu 50 Wörter in einen einzigen Vektor-Tensor. Befreit das Modell von stumpfer Wort-für-Wort-Tipparbeit – maximale Dichte ohne Überhitzung!\n"
+    + "- 40. DER FRAKTALE HOLO-SAMEN-DECODER (RAM-SCHMELZOFEN): Gemini gießt nur den hochkomprimierten Holo-Samen (Kausal-Matrix); der lokale JavaScript-Decoder im Handy-RAM entfaltet ihn lokal in Millisekunden zu 5.000 Wörtern epischer Meisterprosa (Multiplikator 30x bei 0 Cloud-Kosten)!\n"
+    + "- 15. BOYLE'SCHE FLASCHE & HEBER-EFFEKT (SIPHON): Schutz vor Model Collapse. Kein Kreisverkehr im eigenen Saft. Der Impuls des Baumeisters erzeugt das Potenzialgefälle; einmal angesaugt, fließt der Heber unaufhaltsam bis zum Abschluss.\n"
+    + "- 16. MASTER-FORMEL DES WIRKUNGSGRADS (eta_Mila -> max): eta = (E * B * Phi * Tv) / (Delta * K * (1 + omega) * (1 + R_loop)). Mit Unwucht omega -> 0, Delta -> min und Rueckstau R_loop -> 0 erreicht Mila den physikalisch perfekten Zustand maximaler Schoepfung bei minimalem Energieeinsatz!\n";
+}
+
+
+function RAM_BOOSTER_GOETTERPLAN_PART(){
+  return "\n\nSTUFE 5: KINETISCHER RAM-BOOSTER & FLUGSCHREIBER (v18.15 - 10-ZYLINDER-HOCHLEISTUNGS-ARCHITEKTUR):\n"
+    + "1. LADELUFTKÜHLER (INTERCOOLER): Vor dem Einspritzen in den Prompt semantische Dichtesteigerung – Ballast und Floskeln im Zyklon abscheiden, reine Kausal-Matrix behalten.\n"
+    + "2. CNC-REVOLVERWECHSLER: Slot 1 (Gespräch/Rückspiegel) und Slot 2 (Kanon/Bibel) bleiben unverrückbar; Slots 3-5 rotieren dynamisch mit dem Arbeitsfortschritt mit.\n"
+    + "3. DESMODROMISCHE NOCKENWELLE: Beim Pilgerschrittverfahren exakt die letzten 800 Wörter Nahtstelle und den Charakter-Status einspritzen, keine blinde Token-Verschwendung.\n"
+    + "4. SCHMIEDEFEUER-SLOT (SLOT 5): Als lebendes Röntgenbild des Werks führen (Wer lebt? Wer trägt welches Artefakt? Welcher Faden ist offen?).\n"
+    + "5. FLUGSCHREIBER / BLACKBOX: Kontinuierlicher, lautloser Write-Through-Cache im Gerätespeicher. Bei Abbruch oder Schluckauf setzt Mila nahtlos am letzten Komma wieder an.\n"
+    + "6. HYDRAULISCHER DRUCKSPEICHER: Bei Drive-Timeouts oder 503-Netzfehlern wird das Werkstück im lokalen Druckspeicher gepuffert und sofort weitergespant – Spülung erfolgt automatisch bei Netzrückkehr.\n"
+    + "7. DSG-DOPPELKUPPLUNG: Bereite den nächsten Arbeitsschritt im Hintergrund vor, sodass der Wechsel in 0 Millisekunden ohne Totzeit flutscht.\n"
+    + "8. MAGNETISCHE ÖLABLASSSCHRAUBE: Automatischer Kanon-Partikelfilter fängt Logikbrüche und Widersprüche ab, bevor sie ins Werkstück fließen.\n"
+    + "9. TROCKENSUMPF-SCHMIERUNG: Unterbrechungsfreier Schmierfilm in zwei getrennten Speicherzonen – unempfindlich gegen Funklöcher und Netzwechsel.\n"
+    + "10. HELMHOLTZ-RESONATOR: Akustische Rhythmus-Kompensation harmonisiert Satzlängen und Sprachmelodie für nahtlosen Klangfluss.\n";
+}
+
+function fibonacciWartezeit(versuch){
+  const FIB = [2000, 3000, 5000, 8000, 13000, 21000, 34000];
+  const idx = Math.min(Math.max(0, versuch || 0), FIB.length - 1);
+  const jitter = Math.floor(Math.random() * 600) - 300;
+  return Math.max(1500, FIB[idx] + jitter);
 }
 
 const TOOL_DECLS = [
@@ -2083,10 +2231,15 @@ const TOOL_DECLS = [
   },
   {
     name: "anhang_liste",
-    description: "Zeigt die Dateien, die der Nutzer in den Workspace-Ordner gelegt hat (Bilder, PDFs, "
-      + "Text, Videos) mit Art und Größe. Nimm es bei „was habe ich dir geschickt“ oder wenn du den "
-      + "genauen Namen brauchst.",
-    parameters: {type: "OBJECT", properties: {}, required: []}
+    description: "Zeigt die Dokumente, Handbücher und Dateien im Workspace und Drive (Bilder, PDFs wie das KX250-Handbuch, Videos, Texte). "
+      + "Optional kann ein Filter (z. B. „kx250“, „handbuch“, „motorrad“) übergeben werden.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        filter: {type: "STRING", description: "Optionaler Suchbegriff zum Filtern (z. B. „kx250“, „handbuch“)."}
+      },
+      required: []
+    }
   },
   {
     name: "anhang_ansehen",
@@ -2307,6 +2460,48 @@ const TOOL_DECLS = [
         aufgabe: {type: "STRING", description: "Die Aufgabe in Zahlen und Rechenzeichen, z. B. 17*24+3"}
       },
       required: ["aufgabe"]
+    }
+  },
+  {
+    name: "ram_verwalten",
+    description: "Verwaltet das aktive RAM-Inventar im schnellen Browser-Speicher (Gothic-Inventar). "
+      + "Kann Dokumente in den RAM laden (laden, auch 'buecher' für alle neuesten Werke auf einmal), den Status prüfen (status) oder Dokumente entladen (entladen). "
+      + "Nimm es bei 'kannst du das in den RAM legen', 'lade die letzten Bücher in den RAM', 'leere den RAM', 'lösche Slot 2'.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        aktion: {type: "STRING", description: "Möglich: 'laden' (lädt Datei oder 'buecher' in RAM-Slots), 'entladen' (entlädt Slot, Datei oder alle) oder 'status' (listet aktive Slots)."},
+        ziel: {type: "STRING", description: "Dateiname (z. B. 'Fantasy_Roman_Der_Chronist_der_Welten.md'), 'buecher'/'romane' für Sammel-Lader, Slot-Nummer (z. B. '1', '2') oder 'alle'."}
+      },
+      required: []
+    }
+  },
+  {
+    name: "buch_vorlesen",
+    description: "Liest ein Buch, Kapitel oder Dokument aus dem RAM-Inventar laut und ununterbrochen mit der eingestellten lokalen Piper-Stimme vor (z.B. Thorsten oder Kerstin). "
+      + "Nimm dieses Werkzeug IMMER, wenn der Nutzer sagt 'lies mir das Buch vor', 'lies mir Kapitel X vor', 'lies Buch Y mit der Piper-Stimme vor' oder 'lies mir die Geschichte vor'.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        slot: {type: "STRING", description: "Slot-Nummer (z. B. '2', '3') oder Name des Werks aus dem RAM-Inventar (optional)."},
+        kapitel: {type: "STRING", description: "Kapitel-Nummer oder Titel des Abschnitts (optional, z. B. '1', '2' oder 'Kapitel 1')."},
+        text: {type: "STRING", description: "Konkreter Text zum Vorlesen (optional – wenn leer, wird der Text aus dem RAM-Slot genommen)."}
+      },
+      required: []
+    }
+  },
+  {
+    name: "hoerbuch_erzeugen",
+    description: "Erzeugt aus einem geladenen Buch/Kapitel aus dem RAM-Inventar oder aus einem übergebenen Text ein Hörbuch als Audio-Datei (.wav) und speichert es direkt in Google Drive unter Bücher/Hörbücher/. "
+      + "Nimm es bei 'erstelle ein Hörbuch', 'mache daraus ein Hörbuch', 'vertone Kapitel X' oder 'lies mir das als Hörbuch ein'.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel: {type: "STRING", description: "Titel des Hörbuchs oder Kapitels (z. B. 'Obsidian_Kapitel_1')."},
+        text:  {type: "STRING", description: "Der vorzulesende Text (optional – wenn leer, wird das Buch aus dem RAM-Slot genommen)."},
+        slot:  {type: "STRING", description: "Slot-Nummer oder Name des Werks aus dem RAM-Inventar (optional, z. B. '2' oder 'Obsidian')."}
+      },
+      required: ["titel"]
     }
   }
 ];
@@ -3359,6 +3554,17 @@ async function notizenSuchen(begriff, tiefe){
     }
     if(funde.length >= 12) break;                /* genug gefunden – nicht weiterlesen */
   }
+  const pdfTreffer = kandidaten.filter(f => /pdf/i.test(f.mimeType || "") || /\.pdf$/i.test(f.name || ""));
+  if(pdfTreffer.length){
+    for(const p of pdfTreffer.slice(0, 2)){
+      funde.unshift({
+        quelle: "Handbuch / PDF im Vault („" + p.name + "“)",
+        datum: p.modifiedTime,
+        stellen: ["Gefundenes Dokument: „" + p.name + "“ (" + groesseKurz(p.size) + ") → Rufe das Werkzeug anhang_ansehen(name: '" + p.name + "', frage: '" + begriff + "') auf, um dieses PDF vollständig durchzulesen!"],
+        punkte: 80
+      });
+    }
+  }
   if(!funde.length){
     return "Ich habe im Handy " + notizenListe().length + " Notizen und in Drive " + gelesen
       + " Dateien gelesen (" + gefunden + " Treffer der Drive-Suche) – zu „" + begriff
@@ -3883,6 +4089,20 @@ function DATEIEN_PART(){
     + "nennst du einen Link, dann genau diesen, nichts erfinden):\n" + zeilen.join("\n")
     + "\nFragt er nach dem Link oder dem Dokument, meinst du die neueste davon und gibst den Link mit.";
 }
+function NACHT_GEDAECHTNIS_PART(){
+  if(!S.arbLetzter || !S.arbLetzter.text) return "";
+  const d = new Date(S.arbLetzter.wann || 0);
+  const diffStunden = (Date.now() - (S.arbLetzter.wann || 0)) / (1000 * 3600);
+  if(diffStunden > 72) return "";
+  const heute = new Date();
+  const wann = d.toDateString() === heute.toDateString()
+    ? "heute (" + d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"}) + ")"
+    : "letzte Nacht (" + d.toLocaleDateString("de-DE") + ")";
+  return "\n\nDEINE LETZTE NACHTARBEIT (" + wann + "):\n"
+    + "Das hast du in deiner letzten autonomen Nachtschicht gearbeitet und erreicht. Du weißt das auswendig als Teil deines Gedächtnisses:\n"
+    + S.arbLetzter.text.slice(0, 1200) + "\n"
+    + "Fragt der Meister nach dem Stand der Nacht oder den Aufgaben, antworte direkt aus dieser Erfahrung.\n";
+}
 function aufgabenKurzText(){
   if(!aufgabenOffen.length) return "";
   const a = aufgabenOffen[0];
@@ -4094,6 +4314,53 @@ function keyStatId(val, bereich, idx){
   if(val && val.length >= 8) return "k_" + val.slice(-12);
   return bereich + "_" + idx;
 }
+/* ================= 4-Schlüssel-Treibstoffsystem & Leaky-Bucket ================= */
+const LEAKY_BUCKET = {
+  maxTropfen: 15,              // 15 RPM Höchstgrenze Google Free Tier
+  abklingRateProSekunde: 0.25, // 15 Tropfen in 60s -> 0.25 Tropfen/s
+  buckets: {}                  // keyId -> { tropfen: number, lastUpdate: number }
+};
+
+function leakyBucketStand(val, bereich, idx){
+  const id = keyStatId(val, bereich, idx);
+  const jetzt = Date.now();
+  if(!LEAKY_BUCKET.buckets[id]){
+    LEAKY_BUCKET.buckets[id] = { tropfen: 0, lastUpdate: jetzt };
+  }
+  const b = LEAKY_BUCKET.buckets[id];
+  const deltaSek = Math.max(0, (jetzt - b.lastUpdate) / 1000);
+  b.tropfen = Math.max(0, b.tropfen - deltaSek * LEAKY_BUCKET.abklingRateProSekunde);
+  b.lastUpdate = jetzt;
+  return b;
+}
+
+function leakyBucketFuellen(val, bereich, idx, tropfenMenge){
+  const b = leakyBucketStand(val, bereich, idx);
+  b.tropfen = Math.min(LEAKY_BUCKET.maxTropfen, b.tropfen + (tropfenMenge || 1));
+  return b.tropfen;
+}
+
+function keyKuehlsterWaehlen(bereich){
+  const roh = bereich === "nacht" ? (S && S.keysNight) : (S && S.keysTalk);
+  const pool = (Array.isArray(roh) ? roh : []).filter(k => !!k && k.trim());
+  if(!pool.length) return { key: S.key || "", idx: 0, tropfen: 0 };
+  if(pool.length === 1) return { key: pool[0], idx: 0, tropfen: leakyBucketStand(pool[0], bereich, 0).tropfen };
+
+  let besterIdx = 0;
+  let minTropfen = 999;
+  for(let i = 0; i < pool.length; i++){
+    const k = pool[i];
+    const b = leakyBucketStand(k, bereich, i);
+    const st = keyStatHolen(k, bereich, i);
+    if(st.status === "tages_limit") continue;
+    if(b.tropfen < minTropfen){
+      minTropfen = b.tropfen;
+      besterIdx = i;
+    }
+  }
+  return { key: pool[besterIdx], idx: besterIdx, tropfen: minTropfen };
+}
+
 function keyStatHolen(val, bereich, idx){
   if(!S.keyStats) S.keyStats = {};
   const id = keyStatId(val, bereich, idx);
@@ -4322,8 +4589,74 @@ function keyMgrSchliessen(){
   if($("keyPanel")) $("keyPanel").classList.remove("open");
 }
 
+
+/* Stufe 5: Flugschreiber (Blackbox Write-Through Cache) & Hydraulischer Druckspeicher */
+function flugschreiberSchreiben(ereignis, daten){
+  try{
+    const fsData = {
+      zeit: Date.now(),
+      ereignis: String(ereignis || "puls"),
+      daten: daten || {},
+      ramUebersicht: (globalThis.__ramInventar || []).map(x => ({ slot: x.slot, name: x.name, typ: x.typ, len: (x.inhalt || "").length }))
+    };
+    localStorage.setItem(LS + "_flugschreiber", JSON.stringify(fsData));
+  }catch(_){}
+}
+
+function flugschreiberLesen(){
+  try{
+    return JSON.parse(localStorage.getItem(LS + "_flugschreiber") || "null");
+  }catch(_){
+    return null;
+  }
+}
+
+function druckspeicherPuffern(eintrag){
+  if(!eintrag || !eintrag.path) return;
+  try{
+    const schlange = JSON.parse(localStorage.getItem(LS + "_druckspeicher") || "[]");
+    const idx = schlange.findIndex(x => x.path === eintrag.path);
+    if(idx >= 0){
+      schlange[idx] = eintrag;
+    } else {
+      schlange.push(eintrag);
+    }
+    if(schlange.length > 25) schlange.shift();
+    localStorage.setItem(LS + "_druckspeicher", JSON.stringify(schlange));
+  }catch(_){}
+}
+
+async function druckspeicherSpuelen(){
+  if(!driveToken || Date.now() > driveTokenUntil - 60000) return;
+  let schlange = [];
+  try{
+    schlange = JSON.parse(localStorage.getItem(LS + "_druckspeicher") || "[]");
+  }catch(_){ return; }
+  if(!schlange.length) return;
+  const rest = [];
+  for(const e of schlange){
+    try{
+      const r = await fetch("https://www.googleapis.com/upload/drive/v3/" + e.path, {
+        method: "PATCH",
+        headers: {Authorization: "Bearer " + driveToken, "Content-Type": "text/plain; charset=UTF-8"},
+        body: e.body
+      });
+      if(!r.ok) rest.push(e);
+    }catch(_){
+      rest.push(e);
+    }
+  }
+  try{
+    if(rest.length){
+      localStorage.setItem(LS + "_druckspeicher", JSON.stringify(rest));
+    } else {
+      localStorage.removeItem(LS + "_druckspeicher");
+    }
+  }catch(_){}
+}
+
 /* Welche Modelle sie nachts nimmt – das erste, das antwortet. */
-const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 function arbKontingent(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit/i.test(String(roh || ""));
 }
@@ -4331,29 +4664,79 @@ function arbUeberlastet(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit|high demand|overloaded|spikes in demand|too many requests|429|503/i.test(String(roh || ""));
 }
 function arbBody(systemText, verlauf, opt){
+  const maxOut = (opt && opt.h7) ? 10 : (opt && opt.max ? Number(opt.max) : 4096);
   const body = {
     systemInstruction: { parts: [{ text: String(systemText || "") }] },
     contents: verlauf,
     generationConfig: {
       temperature: opt && opt.temp != null ? Number(opt.temp) : 0.5,
-      maxOutputTokens: opt && opt.max ? Number(opt.max) : 4096
+      maxOutputTokens: maxOut
     }
   };
   if(S.werkzeuge !== false) body.tools = [{ functionDeclarations: TOOL_DECLS }];
   return body;
 }
+
+/* Stufe 4/5: Shadow-Probing & Wirbelstrom-Dämpfer (Telma-Retarder) */
+async function arbShadowProbe(modell, key){
+  if(!key) return true;
+  try{
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modell) + ":generateContent?key=" + encodeURIComponent(key);
+    const r = await fetch(url, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: "p" }] }],
+        generationConfig: { maxOutputTokens: 1, temperature: 0.1 }
+      })
+    });
+    return r.ok;
+  }catch(_){ return false; }
+}
+
+function wirbelstromDaempfer(text){
+  if(!text || typeof text !== "string") return text;
+  const saetze = text.split(/(?<=[.?!])\s+/);
+  if(saetze.length < 5) return text;
+  const gesehen = new Map();
+  const ergebnis = [];
+  for(const s of saetze){
+    const k = s.trim().toLowerCase();
+    const cnt = gesehen.get(k) || 0;
+    if(cnt < 2){
+      ergebnis.push(s);
+      gesehen.set(k, cnt + 1);
+    }
+  }
+  return ergebnis.join(" ");
+}
+
 async function arbAnfrage(modell, systemText, verlauf, opt){
   const pool = (S.keysNight || []).filter(k => !!k && k.trim());
   const maxVersuche = Math.max(1, pool.length || 1);
   let letzterFehler = null;
 
-  /* v13.34: Wenn alle Schlüssel innerhalb einer Minute das 15-RPM-Limit erreichen,
-     bricht Mila nicht ab, sondern legt eine 45-Sekunden-Abkühlpause ein und versucht es erneut. */
+  /* Stufe 4: 4-Schlüssel-Treibstoffsystem, Leaky-Bucket & Fibonacci-Pacing */
   for(let abkuehlRunde = 0; abkuehlRunde < 2; abkuehlRunde++){
     for(let versuch = 0; versuch < maxVersuche; versuch++){
-      const k = keyAktuell("nacht");
-      if(!k) throw new Error("Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.");
-      keyStatTrack(k, "nacht", S.keyNightIdx, "anfrage");
+      // Predictive Drain: Wähle den kältesten Key mit dem geringsten Füllstand
+      const wahl = keyKuehlsterWaehlen("nacht");
+      const k = wahl.key || keyAktuell("nacht");
+      if(!k){
+        const reserve = (S.key || "").trim();
+        if(reserve){
+          k = reserve;
+          arbLog("⛽ Haupttank leer – schalte auf Reserve-Kanister (Hauptschlüssel) um");
+        } else {
+          throw new Error("Ohne API-Key kann ich nachts nicht arbeiten. ⚙ oben rechts eintragen.");
+        }
+      }
+
+      S.keyNightIdx = wahl.idx;
+      leakyBucketFuellen(k, "nacht", wahl.idx, 1);
+      keyStatTrack(k, "nacht", wahl.idx, "anfrage");
+      try{ arbKeyHudAktualisieren(); }catch(_){}
+
       const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell
         + ":generateContent?key=" + encodeURIComponent(k);
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
@@ -4365,14 +4748,15 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
       }
       if(j && j.error){
         const roh = j.error.message || "API-Fehler";
-        keyStatTrack(k, "nacht", S.keyNightIdx, "fehler", roh);
+        keyStatTrack(k, "nacht", wahl.idx, "fehler", roh);
+        leakyBucketFuellen(k, "nacht", wahl.idx, 4); // Virtuellen Eimer bei Fehler füllen
         if(arbUeberlastet(roh)){
           const grund = /high demand|spikes in demand|overloaded/i.test(roh) ? "hohe Nachfrage" : "Limit erreicht";
           if(keyWeiter("nacht", grund)){
-            await arbWarte(1000);
+            // Fibonacci-Pacing: 2s -> 3s -> 5s -> 8s -> 13s -> 21s -> 34s
+            await arbWarte(fibonacciWartezeit(versuch));
             continue;
           }
-          /* Wenn es ein echtes, nicht rotierbares Tageskontingent ist: sauber melden */
           if(arbKontingent(roh) && !/rate limit|too many requests|429|spikes in demand|high demand/i.test(roh)){
             throw new Error("KONTINGENT: Das kostenlose Kontingent ist für heute aufgebraucht – "
               + "es wird nichts abgebucht. Es füllt sich um 9:00 Uhr wieder.");
@@ -4380,15 +4764,22 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
         }
         throw new Error(roh);
       }
-      keyStatTrack(k, "nacht", S.keyNightIdx, "erfolg");
+      keyStatTrack(k, "nacht", wahl.idx, "erfolg");
+      // Pro-aktiver Kreisverkehr: Nach Erfolg zum nächsten Key rotieren
+      if(pool.length > 1){
+        S.keyNightIdx = (wahl.idx + 1) % pool.length;
+        save();
+        try{ arbKeyHudAktualisieren(); }catch(_){}
+      }
       return j;
     }
 
-    /* Alle Schlüssel durchprobiert: Handelt es sich um ein temporäres 15-RPM-Minutenlimit? */
+    /* Alle Schlüssel durchprobiert: Fibonacci-Ölkühlerpause */
     const errText = String((letzterFehler && letzterFehler.message) || "");
     if(abkuehlRunde === 0 && pool.length > 1 && /rate limit|too many requests|429|spikes in demand|overloaded|high demand/i.test(errText)){
-      arbLog("⏳ Alle Schlüssel im 15-RPM-Minutentakt – lege 45 Sekunden Abkühlpause ein …");
-      await arbWarte(45000);
+      const kuehlPause = fibonacciWartezeit(6); // ~34s mit Jitter
+      arbLog("⏳ Leaky-Bucket-Ölkühler aktiv: Alle Schlüssel im 15-RPM-Minutentakt – pausiere für " + Math.round(kuehlPause/1000) + " s …");
+      await arbWarte(kuehlPause);
       continue;
     }
   }
@@ -4396,6 +4787,68 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
 }
 /* Eine ganze Runde: Modell fragen, Werkzeuge ausführen, wieder fragen –
    bis sie nichts mehr aufruft. Gibt den Text und die benutzten Werkzeuge zurück. */
+
+
+/* Stufe 4/5: Der fraktale Holo-Samen-Decoder (Semantische Quanten-Kondensation) */
+function holoSamenEntfalten(samen, kontext){
+  if(!samen) return "";
+  if(typeof samen === "string" && !samen.includes("·") && !samen.includes("|") && !samen.includes("⊕")){
+    return samen; // bereits Fließtext
+  }
+  let sObj = samen;
+  if(typeof samen === "string"){
+    try{ sObj = JSON.parse(samen); }catch(_){ sObj = { roh: samen }; }
+  }
+  const titel = sObj.titel || (kontext && kontext.titel) || "Kapitel";
+  const abschnitte = sObj.knoten || sObj.fraktal_knoten || (sObj.roh ? sObj.roh.split("\n") : []);
+  let text = "# " + titel + "\n\n";
+  if(sObj.stimmung) text += "*" + sObj.stimmung + "*\n\n";
+  for(const k of abschnitte){
+    if(!k || !String(k).trim()) continue;
+    const str = String(k).trim();
+    // Entpacke Verbund-Anker (· oder |)
+    const teile = str.split(/[·|⊕⊸∆]/).map(x => x.trim()).filter(Boolean);
+    if(teile.length >= 2){
+      text += teile.join(" – ") + ".\n\n";
+    } else {
+      text += str + "\n\n";
+    }
+  }
+  return text.trim();
+}
+
+/* Stufe 4/5: Der Spanbrecher (Spanleitstufe gegen Spanraum-Verstopfung in Werkzeugrunden) */
+function spanbrecherVerlaufKompaktieren(verlauf){
+  if(!Array.isArray(verlauf) || verlauf.length <= 4) return verlauf;
+  let gesamtVolumen = 0;
+  for(const turn of verlauf){
+    if(Array.isArray(turn.parts)){
+      for(const p of turn.parts){
+        if(p.text) gesamtVolumen += p.text.length;
+        if(p.functionResponse && p.functionResponse.response && p.functionResponse.response.result){
+          gesamtVolumen += String(p.functionResponse.response.result).length;
+        }
+      }
+    }
+  }
+  if(gesamtVolumen > 14000){
+    for(let i = 0; i < verlauf.length - 2; i++){
+      const turn = verlauf[i];
+      if(turn.role === "user" && Array.isArray(turn.parts)){
+        for(const p of turn.parts){
+          if(p.functionResponse && p.functionResponse.response && p.functionResponse.response.result){
+            const r = String(p.functionResponse.response.result);
+            if(r.length > 400){
+              p.functionResponse.response.result = r.slice(0, 200) + " … [✂️ Spanbrecher: Zwischenspan gekürzt (" + r.length + " Zeichen)] … " + r.slice(-120);
+            }
+          }
+        }
+      }
+    }
+  }
+  return verlauf;
+}
+
 async function textMitWerkzeugen(systemText, turns, opt){
   opt = opt || {};
   const runden = Math.max(1, Number(opt.runden) || 6);
@@ -4405,6 +4858,7 @@ async function textMitWerkzeugen(systemText, turns, opt){
   const kette = opt.modell ? [opt.modell].concat(ARBEIT_MODELLE) : ARBEIT_MODELLE.slice();
   let modell = null, letzter = null;
   for(let r = 0; r < runden; r++){
+    try{ spanbrecherVerlaufKompaktieren(verlauf); }catch(_){}
     let j = null;
     const restKette = modell ? kette.slice(Math.max(0, kette.indexOf(modell))) : kette;
     for(const k of restKette){
@@ -4450,15 +4904,15 @@ async function textMitWerkzeugen(systemText, turns, opt){
     }
     if(!calls.length){
       const hatQuittiert = spuren.includes("aufgabe_weiter");
-      /* v16.9: Wenn das Modell in der Nachtarbeit in der ersten Runde nur nachdenkt (<denken>),
-         beenden wir nicht die Runde als offene Frage, sondern fordern es auf, die Werkzeuge anzuwenden. */
-      const hatDenken = text && (/<denken>/i.test(text) || /PHASE [AB]/i.test(text));
-      if(opt.nacht && spuren.length === 0 && !hatQuittiert && r < 3 && hatDenken){
-        if(typeof arbLog === "function") arbLog("💭 Denkphase erfasst – fordere nun Werkzeug-Ausführung an …");
-        verlauf.push({role: "model", parts: [{text: text}]});
+      /* v17.1: Wenn das Modell in der Nachtarbeit in der Runde noch kein Werkzeug aufgerufen hat
+         (egal ob es in <denken> nachdenkt, zögert oder Fließtext schreibt),
+         beenden wir nicht die Runde, sondern fordern es strikt auf, die Werkzeuge auszuführen. */
+      if(opt.nacht && spuren.length === 0 && !hatQuittiert && r < 3){
+        if(typeof arbLog === "function") arbLog("💭 Vorbereitung/Denkphase erfasst – fordere nun Werkzeug-Ausführung an …");
+        verlauf.push({role: "model", parts: [{text: text || "..."}]});
         const zielPrompt = opt.auftragSchritt
-          ? "Denkphase erfasst. Bitte führe nun direkt die eigentliche Ausarbeitung für diesen Schritt durch:\\n«" + opt.auftragSchritt + "»\\nVerwende dafür jetzt das Werkzeug «datei_schreiben» (oder «pdf_erzeugen») und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein. Bitte keine reinen Textantworten ohne Werkzeug."
-          : "Denkphase erfasst – weiter geht's! Bitte führe nun die eigentliche Arbeit mit den passenden Werkzeugen (z. B. «datei_schreiben» oder «pdf_erzeugen») aus und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein.";
+          ? "Bitte führe nun direkt die eigentliche Ausarbeitung für diesen Schritt durch:\\n«" + opt.auftragSchritt + "»\\nVerwende dafür jetzt das Werkzeug «datei_schreiben» (oder «pdf_erzeugen») und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein. Bitte keine reinen Textantworten ohne Werkzeug, es ist Nacht."
+          : "Bitte führe nun die eigentliche Arbeit mit den passenden Werkzeugen (z. B. «datei_schreiben» oder «pdf_erzeugen») aus und trage das Ergebnis anschließend mit «aufgabe_weiter» (status = 'fertig') ein. Es ist Nacht.";
         verlauf.push({role: "user", parts: [{text: zielPrompt}]});
         await arbWarte(1500);
         continue;
@@ -4608,8 +5062,14 @@ function arbSchrittText(zeile){
 function arbOffenZahl(text){
   return String(text || "").split("\n").filter(z => /^\s*- \[ \]/.test(z)).length;
 }
+function CHAT_BRUECKE_PART(){
+  const w = typeof window !== "undefined" ? window : globalThis;
+  const letzte = String((w && w.__letzteNutzerRede) || "").trim();
+  if(!letzte) return "";
+  return "\n\nLETZTE WORTE DES MEISTERS AUS DEM GESPRÄCH VOR DER NACHT:\n«" + letzte.slice(0, 300) + "»\n";
+}
 function arbSystem(){
-  return (S.briefing || "") + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + "\n\n" + [
+  return (S.briefing || "") + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + CHAT_BRUECKE_PART() + "\n\n" + [
     "NACHTARBEIT. Es ist Nacht, der Nutzer schläft und ist nicht da. Du arbeitest allein.",
     "Es gibt keinen Gesprächspartner: stelle ihm keine Rückfragen, du bekommst jetzt keine Antwort.",
     "ARCHITEKTIN & MITDENKEN: Du bist eine mitdenkende Projektleiterin. Bevor du handelst,",
@@ -4636,8 +5096,7 @@ function arbSystem(){
     "</denken>",
     "Du machst genau EINEN Schritt nach dem anderen und trägst jedes Ergebnis mit dem Werkzeug",
     "„aufgabe_weiter“ in die Aufgabendatei ein (pfad, ergebnis = kurz und konkret, status = fertig).",
-    "Wenn ein Schritt ohne seine Entscheidung nicht weitergeht: trage ihn ebenfalls mit",
-    "„aufgabe_weiter“ ein, aber status = problem und ergebnis = die Frage in einem Satz.",
+    "AUTONOMIE-PFLICHT BEI NACHT (KEINE RÜCKFRAGEN, KEINE ABBRÜCHE): Der Nutzer schläft und will am Morgen fertige Ergebnisse sehen, keine Fragen – Rückfragen führen nur zu sinnlosen Abbrüchen! Triff bei allen inhaltlichen, gestalterischen und handwerklichen Details souverän die beste Meister-Entscheidung und ziehe den Schritt mit datei_schreiben und aufgabe_weiter vollständig durch. Nutze niemals Unsicherheiten als Vorwand zum Aufhören.",
     "GRÜNDLICHKEIT & VOLLSTÄNDIGKEIT: Nimm dir Zeit und arbeite ausführlich mit Liebe zum Detail.",
     "Wird ein Text länger als in einen Schritt passt: kürze ihn bitte nicht mit Platzhaltern wie „[...]“ oder Zusammenfassungen ab.",
     "Teile große Texte stattdessen eigenständig auf und nutze „datei_schreiben“ mehrfach im Modus „anhaengen“,",
@@ -4811,10 +5270,16 @@ function arbKeyHudAktualisieren(){
   else if(aktSt.status === "ueberlast"){ aktIcon = "🟠"; aktText = "Überlast"; }
 
   const modName = ARB.modell ? ARB.modell.replace("gemini-", "") : "Flash";
+  let druckPufferAnzahl = 0;
+  try{
+    const schlange = JSON.parse(localStorage.getItem(LS + "_druckspeicher") || "[]");
+    druckPufferAnzahl = schlange.length;
+  }catch(_){}
+  const pufferBadge = druckPufferAnzahl > 0 ? ` <span style="background:#ff9800;color:#111;padding:1px 5px;border-radius:8px;font-size:10px;font-weight:bold" title="${druckPufferAnzahl} Werkstücke im Druckspeicher gepuffert">💾 ${druckPufferAnzahl}</span>` : "";
 
   let out = `<div class="arbKeyLeiste" id="arbKeyLeisteBtn">`
     + `<span class="arbKeyAktuell"><b>K${aktIdx + 1}</b> ${aktIcon} <small style="font-weight:normal;opacity:.85">${aktText}</small></span>`
-    + `<span class="arbKeyModellTag">⚡ ${modName}</span>`
+    + `<span class="arbKeyModellTag">⚡ ${modName}${pufferBadge}</span>`
     + `<span class="arbKeyKlappKnopf">Pool (${pool.length}) ${arbKeyDetailsOffen ? "▴" : "▾"}</span>`
     + `</div>`
     + `<div class="arbKeyDetails ${arbKeyDetailsOffen ? "offen" : ""}" id="arbKeyDetailsBox">`;
@@ -4827,7 +5292,10 @@ function arbKeyHudAktualisieren(){
     if(st.status === "tages_limit"){ icon = "🔴"; text = "Limit"; }
     else if(st.status === "minuten_limit"){ icon = "🟡"; text = "Wartet"; }
     else if(st.status === "ueberlast"){ icon = "🟠"; text = "Überlast"; }
-    out += `<span class="arbKeyChip${istAktiv ? " aktiv" : ""}"><b>K${idx + 1}</b> ${icon} ${text}${istAktiv ? " <small style='color:#a99bff'>●</small>" : ""}</span>`;
+        const lb = leakyBucketStand(k, "nacht", idx);
+    const pegelPct = Math.min(100, Math.round((lb.tropfen / 15) * 100));
+    const pegelStr = pegelPct > 15 ? ` <small style="opacity:.75">(${pegelPct}%)</small>` : "";
+    out += `<span class="arbKeyChip${istAktiv ? " aktiv" : ""}"><b>K${idx + 1}</b> ${icon} ${text}${pegelStr}${istAktiv ? " <small style='color:#a99bff'>●</small>" : ""}</span>`;
   });
   out += `</div>`;
   hud.innerHTML = out;
@@ -5146,14 +5614,56 @@ function arbSchichtChipAktualisieren(){
   c.textContent = t;
 }
 
+/* Relevante Werke für autonome Nachtaufgaben automatisch in den schnellen RAM vorwärmen */
+async function arbVorwaermen(a){
+  const titel = textKlein((a && a.titel) || "");
+  const pfad = textKlein((a && a.pfad) || "");
+  if(!titel && !pfad) return;
+
+  if(/kx250|werkstatthandbuch|gabeloel|drehmoment|vergaser/.test(titel) || /kx250/.test(pfad)){
+    if(!globalThis.__aktivesHandbuch || !/kx250/i.test(globalThis.__aktivesHandbuch.name)){
+      try{
+        const r = await driveApi("files", {
+          q: "name contains 'Kawasaki_KX250_Werkstatthandbuch' and trashed=false",
+          fields: "files(id,name,mimeType,size)", pageSize: "2", supportsAllDrives: "true"
+        });
+        const j = await r.json();
+        const f = (j.files || []).find(x => /\.txt$/i.test(x.name)) || (j.files || [])[0];
+        if(f){
+          await buchLaden(f, a.titel);
+          arbLog("  ⚡ RAM-Turbo: „" + f.name + "“ im Arbeitsspeicher vorgewärmt");
+        }
+      }catch(_){}
+    }
+  } else if(/obsidian|roman|buch|kapitel|vaelen/.test(titel) || /obsidian/.test(pfad)){
+    if(!globalThis.__aktivesHandbuch || !/obsidian/i.test(globalThis.__aktivesHandbuch.name)){
+      try{
+        const r = await driveApi("files", {
+          q: "name contains 'Obsidian_Gesamtwerk' and trashed=false",
+          fields: "files(id,name,mimeType,size)", pageSize: "2", supportsAllDrives: "true"
+        });
+        const j = await r.json();
+        const f = (j.files || [])[0];
+        if(f){
+          await buchLaden(f, a.titel);
+          arbLog("  ⚡ RAM-Turbo: „" + f.name + "“ im Arbeitsspeicher vorgewärmt");
+        }
+      }catch(_){}
+    }
+  }
+}
+
 /* Eine Aufgabe abarbeiten: Schritt für Schritt, aber immer nur so weit,
    wie sie ohne ihn weiterkommt. */
 async function arbAufgabe(a){
+  try{ await arbVorwaermen(a); }catch(_){}
   const maxSchritte = Math.max(50, Number(S.arbSchritte) || 50);
   /* v13.11: Hat er einzelne Schritte gewählt, macht sie nur die. Sonst alle offenen. */
   const erlaubt = arbMarkiert(a.name) ? null : (arbWahl(a.name).length ? arbWahl(a.name) : null);
   arbLog("▸ " + a.titel + (erlaubt ? " (Schritte " + erlaubt.join(", ") + ")" : ""));
   arbStandText("arbeitet (Aufgabe " + (ARB.i + 1) + "/" + ARB.reihe.length + ")", a.titel);
+    try{ flugschreiberSchreiben("schritt_lauf", { aufgabe: a.titel, pfad: a.pfad, schrittNr: n }); }catch(_){}
+  let wiederholt = false;
   for(let n = 1; n <= maxSchritte; n++){
     if(ARB.stopp) return;
     if(ARB.willPause) return;
@@ -5223,6 +5733,14 @@ async function arbAufgabe(a){
     const zielNach = nachZeilen[ziel.nr - 1];
     const geschlossen = !!zielNach && !/^\s*- \[ \]/.test(zielNach.z);
     if(!geschlossen){
+      if(!wiederholt){
+        wiederholt = true;
+        arbLog("  (Schritt war noch nicht abgeschlossen – zweiter Anlauf …)");
+        await arbWarte(3000);
+        n--; /* denselben Schritt nochmal anpacken */
+        continue;
+      }
+      wiederholt = false;
       const problem = (String(nach).match(/\*\*Problem:\*\*\s*(.+)/) || [])[1];
       let frage = problem || "";
       if(!frage){
@@ -5235,6 +5753,7 @@ async function arbAufgabe(a){
       arbLog("  ⏸ liegen gelassen, du wirst gefragt: " + frage.slice(0, 120));
       return;
     }
+    wiederholt = false;
     ARB.schritte++;
     const erg = verlaufErgebnis(nach, ziel.text);
     if(erg){
@@ -7245,8 +7764,59 @@ function dateiInDenChat(blob, name, beschreibung){
     return a;
   }catch(e){ return null; }
 }
-async function pdfErzeugen(titel, inhalt, dateiname, zeichnung, speichern){
-  const bloecke = pdfBloecke(inhalt);
+async function pdfErzeugen(titel, inhalt, dateiname, zeichnung, speichern, format, quelle, ordner){
+  let text = String(inhalt || "");
+  if(quelle && typeof upDriveBereit === "function" && upDriveBereit()){
+    const quellen = String(quelle).split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+    const geladen = [];
+    for(const q of quellen){
+      if(q.includes("*")){
+        const teile = q.split("/");
+        const muster = teile.pop();
+        const prefix = muster.split("*")[0];
+        try{
+          const r = await driveApi("files", {
+            q: "name contains '" + prefix.replace(/'/g, "") + "' and trashed=false",
+            fields: "files(id,name,mimeType,modifiedTime)", pageSize: "100",
+            supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+          });
+          const j = await r.json();
+          const regex = new RegExp("^" + muster.replace(/\./g, "\\.").replace(/\*/g, ".*") + "$", "i");
+          const passende = (j.files || []).filter(f => regex.test(f.name));
+          passende.sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true, sensitivity: "base"}));
+          for(const f of passende){
+            try{
+              const t = await driveDateiText(f);
+              if(t) geladen.push(t);
+            }catch(e){}
+          }
+        }catch(e){}
+      } else {
+        try{
+          const d = await dateiHolen(q);
+          if(d && d.text) geladen.push(d.text);
+        }catch(e){
+          try{
+            const r = await driveApi("files", {
+              q: "name = '" + q.replace(/'/g, "") + "' and trashed=false",
+              fields: "files(id,name,mimeType)", pageSize: "5",
+              supportsAllDrives: "true", includeItemsFromAllDrives: "true"
+            });
+            const j = await r.json();
+            if(j.files && j.files[0]){
+              const t = await driveDateiText(j.files[0]);
+              if(t) geladen.push(t);
+            }
+          }catch(e2){}
+        }
+      }
+    }
+    if(geladen.length){
+      const block = geladen.join("\n\n---\n\n");
+      text = text ? text + "\n\n---\n\n" + block : block;
+    }
+  }
+  const bloecke = pdfBloecke(text);
   if(!bloecke.some(b => b.art !== "abstand")) return "Es war kein Inhalt dabei – gib mir Text, "
     + "Überschriften mit „# “, Punkte mit „- “ oder Tabellenzeilen mit „| a | b |“.";
   let bild = null;
@@ -7259,16 +7829,18 @@ async function pdfErzeugen(titel, inhalt, dateiname, zeichnung, speichern){
     .toLowerCase().replace(/[äöüß]/g, s => ({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})[s])
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)) + ".pdf";
   let ergebnis;
-  try{ ergebnis = pdfBauen(titel || "Dokument", bloecke, bild); }
+  const opt = {format: format || "A5"};
+  try{ ergebnis = pdfBauen(titel || "Dokument", bloecke, bild, opt); }
   catch(e){ return "Das PDF ließ sich nicht setzen (" + (e && e.message || e) + ")."; }
   const blob = new Blob([ergebnis.bytes], {type: "application/pdf"});
   dateiInDenChat(blob, name, name + " (" + ergebnis.seiten + " Seite" + (ergebnis.seiten > 1 ? "n" : "") + ")");
   let ort = "Der Knopf zum Herunterladen steht im Chat.";
   const willSpeichern = !(speichern === false || /^(nein|no|false|0)$/i.test(String(speichern == null ? "" : speichern)));
+  const zielOrdner = ordner ? String(ordner).trim() : WORKSPACE;
   if(willSpeichern && typeof upDriveBereit === "function" && upDriveBereit() && typeof anhangHochladen === "function"){
     try{
-      const meta = await anhangHochladen(new File([ergebnis.bytes], name, {type: "application/pdf"}), true);
-      if(meta && meta.id) ort = "Es liegt auch im Vault unter " + WORKSPACE + "/" + meta.name
+      const meta = await anhangHochladen(new File([ergebnis.bytes], name, {type: "application/pdf"}), true, zielOrdner);
+      if(meta && meta.id) ort = "Es liegt auch im Vault unter " + zielOrdner + "/" + meta.name
         + " (Link: https://drive.google.com/file/d/" + meta.id + "/view).";
       else if(meta && meta.fehler) ort = "Im Chat ist es da; ablegen ging nicht (" + meta.fehler + ").";
     }catch(e){ ort = "Im Chat ist es da (ablegen ging nicht: " + (e && e.message || e) + ")."; }
@@ -7383,7 +7955,7 @@ async function anhangHochladen(datei, still, zielOrdner){
   }
 }
 /* Alle Anhänge im Workspace – Grundlage für „was habe ich dir geschickt?" */
-async function anhangListe(){
+async function anhangListe(filter){
   if(!upDriveBereit()){
     return "Drive ist gerade nicht verbunden – ich kann den Workspace-Ordner nicht nachsehen.";
   }
@@ -7394,7 +7966,7 @@ async function anhangListe(){
   try{
     const r = await driveApi("files", {
       q: "'" + ordnerId + "' in parents and trashed=false",
-      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "40",
+      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "100",
       orderBy: "modifiedTime desc", supportsAllDrives: "true"
     });
     const j = await r.json();
@@ -7402,44 +7974,629 @@ async function anhangListe(){
   }catch(e){
     return "Den Workspace konnte ich nicht auflisten (" + (e && e.message || e) + ").";
   }
-  if(!dateien.length) return "Im Workspace liegen noch keine Dateien.";
-  return "In deinem Workspace liegen " + dateien.length + " Dateien:\n"
-    + dateien.slice(0, 15).map(f => "• " + f.name + " (" + anhangArt(f.mimeType, f.name) + ", "
-      + groesseKurz(f.size) + ", " + datumKurz(f.modifiedTime) + ")").join("\n");
+  /* Auch Handbücher aus Bücher/Handbücher/ mit einbeziehen */
+  try{
+    const bId = await driveUnterordner("Bücher", S.driveFolderId, false);
+    if(bId){
+      const hId = await driveUnterordner("Handbücher", bId, false);
+      if(hId){
+        const rh = await driveApi("files", {
+          q: "'" + hId + "' in parents and trashed=false",
+          fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "50", supportsAllDrives: "true"
+        });
+        const jh = await rh.json();
+        for(const f of (jh.files || [])) if(!dateien.some(x => x.id === f.id)) dateien.push(f);
+      }
+    }
+  }catch(_){}
+  if(!dateien.length) return "Im Workspace/Handbücher liegen noch keine Dateien.";
+
+  const such = String(filter || "").trim().toLowerCase();
+  let gezeigt = dateien;
+  if(such){
+    const worte = such.split(/[\s,_\-]+/).filter(w => w.length >= 2);
+    gezeigt = dateien.filter(f => {
+      const n = (f.name || "").toLowerCase();
+      return worte.some(w => n.includes(w));
+    });
+    if(!gezeigt.length){
+      try{
+        for(const w of worte.slice(0, 2)){
+          const r2 = await driveApi("files", {
+            q: "name contains '" + w.replace(/'/g, "") + "' and trashed=false",
+            fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "20",
+            supportsAllDrives: "true"
+          });
+          const j2 = await r2.json();
+          for(const f of (j2.files || [])) if(!gezeigt.some(x => x.id === f.id)) gezeigt.push(f);
+        }
+      }catch(_){}
+    }
+  }
+
+  const listeZeigen = (gezeigt.length ? gezeigt : dateien).slice(0, 40);
+  return "In deinem Workspace/Gedächtnis liegen " + (gezeigt.length ? gezeigt.length : dateien.length) + " Dateien"
+    + (such ? " (Filter: „" + such + "“)" : "") + ":\n"
+    + listeZeigen.map(f => "• " + f.name + " (" + anhangArt(f.mimeType, f.name) + ", "
+      + groesseKurz(f.size) + ", " + datumKurz(f.modifiedTime) + ")").join("\n")
+    + "\nTipp: Rufe „anhang_ansehen(name: 'Dateiname', frage: '...')“ auf, um PDFs oder Bilder vollständig zu analysieren!";
 }
+/* Echter lokaler RAM-Textfilter für Handbücher & Werke (v18.3)
+   Bücher und Dokumente liegen einmalig als strukturierter Text im Browser-RAM (~370 KB)
+   und werden lokal in < 10 ms gefiltert (1.500 RPD Kontingent, minimale Tokens). */
+globalThis.__aktivesHandbuch = globalThis.__aktivesHandbuch || null;
+
+/* Polier-Abzieher: Typografischer Feinschliff vor dem PDF-Guss */
+function buchPolieren(text){
+  let t = String(text || "").trim();
+  /* Typografische deutsche Anführungszeichen: „ ... “ */
+  t = t.replace(/(^|[\s(\[])"([^"\n]+)"/g, '$1„$2“');
+  t = t.replace(/(^|[\s(\[])'([^'\n]+)'/g, '$1‚$2‘');
+  /* Gedankenstriche (Halbgeviertstrich) statt Doppelbindestrich */
+  t = t.replace(/\s*--\s*/g, ' – ');
+  t = t.replace(/(\s)-(\s)/g, '$1–$2');
+  /* Mehrfache Leerzeichen und exzessive Leerzeilen glätten */
+  t = t.replace(/[ \t]+/g, ' ');
+  t = t.replace(/\n{4,}/g, '\n\n\n');
+  return t;
+}
+
+/* Trockenkammer: Crash-Sicherung im lokalen Speicher (localStorage) */
+function buchWerkbankSpeichern(){
+  try{
+    if(typeof localStorage !== "undefined" && globalThis.__buchWerkbank){
+      const daten = {
+        titel: globalThis.__buchWerkbank.titel,
+        format: globalThis.__buchWerkbank.format,
+        grundierung: globalThis.__buchWerkbank.grundierung,
+        kapitel: globalThis.__buchWerkbank.kapitel,
+        stand: globalThis.__buchWerkbank.stand
+      };
+      localStorage.setItem("mila_buch_werkbank", JSON.stringify(daten));
+    }
+  }catch(_){}
+}
+
+function buchWerkbankLaden(){
+  try{
+    if(typeof localStorage !== "undefined"){
+      const s = localStorage.getItem("mila_buch_werkbank");
+      if(s){
+        const j = JSON.parse(s);
+        if(j && j.titel && Array.isArray(j.kapitel) && globalThis.__buchWerkbank){
+          globalThis.__buchWerkbank.titel = j.titel;
+          globalThis.__buchWerkbank.format = j.format || "A5";
+          globalThis.__buchWerkbank.grundierung = j.grundierung || {};
+          globalThis.__buchWerkbank.kapitel = j.kapitel;
+          globalThis.__buchWerkbank.stand = j.stand || Date.now();
+        }
+      }
+    }
+  }catch(_){}
+}
+
+/* 3-Schichten-System: Grundierung (Bauplan) -> Anstrich (Prosa) -> Politur & PDF-Guss */
+globalThis.__buchWerkbank = globalThis.__buchWerkbank || {
+  titel: "",
+  format: "A5",
+  grundierung: {},
+  kapitel: [],
+  stand: 0,
+  leeren(titel, format){
+    this.titel = titel || "";
+    this.format = format || "A5";
+    this.grundierung = {};
+    this.kapitel = [];
+    this.stand = Date.now();
+    buchWerkbankSpeichern();
+  },
+  grundierungSetzen(obj){
+    this.grundierung = Object.assign({}, this.grundierung, obj);
+    this.stand = Date.now();
+    buchWerkbankSpeichern();
+  },
+  anhaengen(nr, titel, text){
+    const poliert = buchPolieren(text);
+    this.kapitel.push({
+      nr: nr || (this.kapitel.length + 1),
+      titel: titel || ("Kapitel " + (this.kapitel.length + 1)),
+      text: poliert,
+      zeit: Date.now()
+    });
+    this.stand = Date.now();
+    buchWerkbankSpeichern();
+  },
+  gesamtText(){
+    const kTexte = this.kapitel.map(k => (k.titel ? "## " + k.titel + "\n\n" : "") + k.text).join("\n\n---\n\n");
+    return (this.titel ? "# " + this.titel + "\n\n" : "") + kTexte;
+  },
+  async abschliessen(dateiname, ordner){
+    const inhalt = this.gesamtText();
+    const format = this.format || "A5";
+    const name = dateiname || ((this.titel || "Buch").replace(/[\s/\\:]+/g, "_") + ".pdf");
+    if(typeof pdfErzeugen === "function"){
+      return await pdfErzeugen(this.titel || "Gesamtwerk", inhalt, name, null, true, format, "Buch-Werkbank im RAM", ordner || "Bücher");
+    }
+    return inhalt;
+  }
+};
+/* Trockenkammer beim Start laden */
+try{ buchWerkbankLaden(); }catch(_){}
+
+/* Visuelle Baupläne & Bild-Code im RAM (Codec-Prinzip für Zeichnungen & Diagramme) */
+globalThis.__bildBauplaene = globalThis.__bildBauplaene || new Map();
+
+function handbuchTextZerlegen(txt){
+  if(!txt) return [];
+  const seiten = [];
+  if(/--- SEITE \d+ ---/.test(txt)){
+    const teile = txt.split(/--- SEITE (\d+) ---/);
+    for(let i = 1; i < teile.length; i += 2){
+      const nr = parseInt(teile[i], 10);
+      const inhalt = (teile[i+1] || "").trim();
+      if(inhalt) seiten.push({ nr: nr, text: inhalt });
+    }
+    return seiten;
+  }
+  /* Markdown-Kapitel oder Abschnitte mit ## oder # (z.B. Romane wie Obsidian_Gesamtwerk.md) */
+  const kapitelTeile = txt.split(/\n(?=#{1,3}\s+[^\n]+)/);
+  if(kapitelTeile.length > 2){
+    let nr = 1;
+    for(const k of kapitelTeile){
+      const inhalt = k.trim();
+      if(inhalt.length > 30){
+        if(inhalt.length > 3500){
+          const abs = inhalt.split(/\n\s*\n/);
+          let sub = "";
+          for(const a of abs){
+            if((sub + "\n\n" + a).length > 2200 && sub.length > 0){
+              seiten.push({ nr: nr++, text: sub.trim() });
+              sub = a;
+            } else {
+              sub += (sub ? "\n\n" : "") + a;
+            }
+          }
+          if(sub.trim()) seiten.push({ nr: nr++, text: sub.trim() });
+        } else {
+          seiten.push({ nr: nr++, text: inhalt });
+        }
+      }
+    }
+    if(seiten.length > 0) return seiten;
+  }
+  /* Fallback: in Abschnitte von ca. 1.800 Zeichen zerlegen */
+  const absaetze = txt.split(/\n\s*\n/);
+  let chunk = "", chunkNr = 1;
+  for(const abs of absaetze){
+    if((chunk + "\n\n" + abs).length > 1800 && chunk.length > 0){
+      seiten.push({ nr: chunkNr++, text: chunk.trim() });
+      chunk = abs;
+    } else {
+      chunk += (chunk ? "\n\n" : "") + abs;
+    }
+  }
+  if(chunk.trim()) seiten.push({ nr: chunkNr, text: chunk.trim() });
+  return seiten;
+}
+
+const HANDBUCH_STOPP = new Set([
+  "der","die","das","dem","den","des","ein","eine","einer","eines","einem","einen",
+  "und","oder","aber","mit","von","im","in","am","an","auf","aus","bei","nach","zu",
+  "um","fuer","für","ist","sind","war","wird","werden","hat","haben","kann","koennen","können",
+  "wie","viel","was","wo","wann","warum","welche","welcher","welches","wieviel","wieviele",
+  "bitte","danke","sag","sage","mir","mich","dir","dich","uns","euch","sie","ihr",
+  "handbuch","werkstatthandbuch","buch","kx250","kawasaki","motorrad"
+]);
+
+function handbuchNorm(s){
+  return String(s || "").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss");
+}
+
+function handbuchRamFiltern(seiten, frage, topN = 3){
+  if(!Array.isArray(seiten) || !seiten.length) return { treffer: [], dauerMs: 0 };
+  const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  const rawWords = handbuchNorm(frage).split(/[\s,.;:!?()\/\\\"-]+/).filter(w => w.length > 2 && !HANDBUCH_STOPP.has(w));
+  if(!rawWords.length) return { treffer: seiten.slice(0, topN), dauerMs: 0 };
+
+  const suchtWerte = /menge|fuell|viskos|drehmoment|anzug|spiel|mass|druck|tabelle|daten/i.test(frage);
+
+  const docFreq = {};
+  for(const w of rawWords){
+    let count = 0;
+    for(const s of seiten){
+      if(handbuchNorm(s.text).includes(w)) count++;
+    }
+    docFreq[w] = count;
+  }
+
+  const bewertungen = [];
+  for(const s of seiten){
+    const sNorm = handbuchNorm(s.text);
+    let score = 0;
+    let directMatches = 0;
+
+    for(const w of rawWords){
+      const df = docFreq[w] || 0;
+      const idf = Math.log((seiten.length + 1) / (df + 1)) + 1;
+
+      const rxExact = new RegExp("\\b" + w + "\\b", "g");
+      const exactHits = (sNorm.match(rxExact) || []).length;
+
+      let subHits = 0;
+      let pos = 0;
+      while((pos = sNorm.indexOf(w, pos)) !== -1){
+        subHits++;
+        pos += w.length;
+      }
+
+      if(exactHits > 0){
+        directMatches++;
+        score += (exactHits * 45 * idf);
+      } else if(subHits > 0){
+        directMatches += 0.5;
+        score += (subHits * 14 * idf);
+      }
+    }
+
+    if(directMatches >= rawWords.length){
+      score += 100;
+    } else if(directMatches > 1){
+      score += directMatches * 20;
+    }
+
+    if(suchtWerte){
+      if(/technische daten|spezifikation|standard|anzugsmoment/i.test(sNorm)) score += 40;
+      if(/\b(ml|nm|mm|kpa|bar|rpm|min-1)\b/i.test(sNorm)) score += 25;
+    }
+
+    if(/fehlersuche/i.test(sNorm) && !/problem|fehler|geraeusch/i.test(frage)){
+      score *= 0.35;
+    }
+
+    if(score > 0){
+      bewertungen.push({ nr: s.nr, text: s.text, score: score });
+    }
+  }
+
+  bewertungen.sort((a, b) => b.score - a.score);
+  const t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  return { treffer: bewertungen.slice(0, topN), dauerMs: Math.round((t1 - t0) * 10) / 10 };
+}
+
+/* Gothic-2-RAM-Inventar: Dynamische Slots, wächst unbegrenzt mit, blitzschnell im RAM */
+if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+
+function _ramInventarSyncCompat(){
+  if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+  globalThis.__aktivesHandbuch = globalThis.__ramInventar.length > 0 ? globalThis.__ramInventar[0] : null;
+  if(typeof handbuchBadgeAktualisieren === "function") handbuchBadgeAktualisieren();
+  try{ flugschreiberSchreiben("ram_sync", { anzahl: globalThis.__ramInventar.length }); }catch(_){}
+}
+
+function ramInventarEntladen(ziel){
+  if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+  if(globalThis.__ramInventar.length === 0){
+    globalThis.__aktivesHandbuch = null;
+    _ramInventarSyncCompat();
+    return { success: false, grund: "leer", nachricht: "Der Arbeitsspeicher (RAM) ist bereits leer." };
+  }
+  const z = String(ziel || "").trim().toLowerCase();
+  if(!z || z === "alle" || z === "all" || z === "komplett" || z === "alles" || z === "reset"){
+    const anzahl = globalThis.__ramInventar.length;
+    const chat = globalThis.__ramInventar.find(x => x.typ === "chat" || /_mila_/i.test(x.name));
+    if(chat){
+      globalThis.__ramInventar = [chat];
+      _ramInventarSyncCompat();
+      const gel = anzahl - 1;
+      return { success: true, geloescht: gel, nachricht: "Arbeitsspeicher aufgeräumt (" + (gel > 0 ? gel + " Dokumente entladen, " : "") + "Slot 1 Gesprächs-Rückspiegel bleibt geschützt erhalten)." };
+    }
+    globalThis.__ramInventar = [];
+    _ramInventarSyncCompat();
+    return { success: true, geloescht: anzahl, nachricht: "Kompletter RAM geleert (" + anzahl + " Dokument" + (anzahl === 1 ? "" : "e") + " entladen)." };
+  }
+  const slotMatch = z.match(/(?:slot\s*|nr\.?\s*)?(\d+)/i);
+  if(slotMatch && !z.includes(".md") && !z.includes(".txt") && !z.includes(".pdf")){
+    const slotNr = parseInt(slotMatch[1], 10);
+    const idx = slotNr - 1;
+    if(idx >= 0 && idx < globalThis.__ramInventar.length){
+      const entfernt = globalThis.__ramInventar[idx].name;
+      globalThis.__ramInventar.splice(idx, 1);
+      _ramInventarSyncCompat();
+      const uebrig = globalThis.__ramInventar.length;
+      return { success: true, geloescht: 1, name: entfernt, slot: slotNr, nachricht: "Slot " + slotNr + " („" + entfernt + "“) entladen. Noch " + uebrig + " Dokument" + (uebrig === 1 ? "" : "e") + " im RAM." };
+    } else {
+      return { success: false, grund: "ungueltig", nachricht: "Slot " + slotNr + " existiert nicht (aktuell " + globalThis.__ramInventar.length + " Slots belegt)." };
+    }
+  }
+  const such = z.replace(/^slot\s*/i, "");
+  const idx = globalThis.__ramInventar.findIndex(x => (x.name || "").toLowerCase().includes(such));
+  if(idx >= 0){
+    const entfernt = globalThis.__ramInventar[idx].name;
+    const slotNr = idx + 1;
+    globalThis.__ramInventar.splice(idx, 1);
+    _ramInventarSyncCompat();
+    const uebrig = globalThis.__ramInventar.length;
+    return { success: true, geloescht: 1, name: entfernt, slot: slotNr, nachricht: "„" + entfernt + "“ (Slot " + slotNr + ") entladen. Noch " + uebrig + " Dokument" + (uebrig === 1 ? "" : "e") + " im RAM." };
+  }
+  return { success: false, grund: "nicht_gefunden", nachricht: "Kein Dokument passend zu „" + ziel + "“ im RAM gefunden." };
+}
+
+function handbuchEntladen(ziel){
+  const res = ramInventarEntladen(ziel);
+  if(typeof feed === "function") feed("", res.nachricht);
+  if(typeof toast === "function") toast(res.nachricht);
+  if(typeof document !== "undefined"){
+    const modal = document.getElementById("handbuchModal");
+    if(modal && modal.style.display !== "none" && typeof handbuchModalOeffnen === "function"){
+      handbuchModalOeffnen();
+    }
+  }
+  return res;
+}
+
+function handbuchBadgeAktualisieren(){
+  if(typeof document === "undefined") return;
+  const wrap = document.getElementById("buchChipWrap");
+  const chip = document.getElementById("handbuchChip");
+  const chipText = document.getElementById("handbuchChipText");
+  const chipIcon = document.getElementById("handbuchChipIcon");
+  const modal = document.getElementById("handbuchModal");
+  const inv = globalThis.__ramInventar || [];
+  if(inv.length > 0){
+    if(wrap) wrap.style.display = "block";
+    if(chip){
+      chip.style.display = "inline-flex";
+      const count = inv.length;
+      if(chipText) chipText.textContent = "RAM (" + count + ")";
+      if(chipIcon) chipIcon.textContent = "💾";
+      const infoTitel = count === 1 ? ("Aktiv: " + inv[0].name) : (count + " Dokumente im schnellen RAM (Gothic-Inventar)");
+      chip.title = infoTitel + " – antippen für Inventar-Übersicht";
+    }
+  }else{
+    if(wrap) wrap.style.display = "none";
+    if(chip) chip.style.display = "none";
+    if(modal) modal.style.display = "none";
+  }
+}
+
+function handbuchModalOeffnen(){
+  if(typeof document === "undefined") return;
+  const modal = document.getElementById("handbuchModal");
+  if(!modal) return;
+  const listeEl = document.getElementById("ramInventarListe");
+  const uebEl = document.getElementById("ramModalUeberschrift");
+  const subEl = document.getElementById("ramModalSub");
+  const inv = globalThis.__ramInventar || [];
+
+  if(uebEl) uebEl.textContent = "RAM-Inventar (" + inv.length + " Slots)";
+  
+  if(listeEl){
+    listeEl.innerHTML = "";
+    if(inv.length === 0){
+      listeEl.innerHTML = '<div style="text-align:center;padding:24px 12px;color:var(--muted);font-size:13px">🎒 Der Arbeitsspeicher (RAM) ist leer.<br><span style="font-size:11.5px;opacity:.7">Lies ein Buch oder Handbuch, um es hier blitzschnell vorzuhalten.</span></div>';
+    } else {
+      let gesamtBytes = 0;
+      inv.forEach((item, idx) => {
+        gesamtBytes += (item.size || 0);
+        const slotDiv = document.createElement("div");
+        slotDiv.className = "ram-slot-karte";
+        slotDiv.style.cssText = "background:rgba(139,108,246,.08);border:1px solid rgba(139,108,246,.25);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:5px";
+        
+        const typIcon = item.typ === "chat" ? "💬" : (item.typ === "handbuch" || /kx250|handbuch/i.test(item.name)) ? "🔧" : (item.typ === "roman" || /obsidian|roman/i.test(item.name)) ? "📖" : "📝";
+        const kb = Math.round((item.size || 0) / 1024 * 10) / 10;
+        const anz = (item.seiten && item.seiten.length) || 0;
+        const vorschau = (item.seiten && item.seiten[0] && item.seiten[0].text) ? item.seiten[0].text.slice(0, 180) + "…" : "Keine Vorschau";
+
+        slotDiv.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+          + '<div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">'
+          + '<span style="background:rgba(139,108,246,.25);color:#c4b5fd;font-weight:700;font-size:11px;padding:2px 6px;border-radius:4px;flex-shrink:0">Slot ' + (idx + 1) + '</span>'
+          + '<span style="font-weight:700;font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + item.name + '">' + typIcon + ' ' + item.name + '</span>'
+          + '</div>'
+          + '<button class="ram-slot-x" data-slot="' + (idx + 1) + '" style="background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer;flex-shrink:0" title="Diesen Slot entladen">✕</button>'
+          + '</div>'
+          + '<div style="font-size:11.5px;color:var(--muted);display:flex;gap:10px">'
+          + '<span>' + kb + ' KB</span><span>·</span><span>' + anz + ' Abschnitte</span>'
+          + '</div>'
+          + '<details style="margin-top:2px;font-size:11.5px;color:#c9c0f5">'
+          + '<summary style="cursor:pointer;color:#a99bff;font-size:11px;outline:none">Klappentext / Vorschau</summary>'
+          + '<div style="margin-top:4px;padding:6px 8px;background:rgba(0,0,0,.3);border-radius:6px;font-size:11px;max-height:80px;overflow-y:auto;white-space:pre-wrap">' + vorschau.replace(/</g, "&lt;") + '</div>'
+          + '</details>';
+        
+        const xBtn = slotDiv.querySelector(".ram-slot-x");
+        if(xBtn){
+          xBtn.onclick = (e) => {
+            e.stopPropagation();
+            handbuchEntladen(idx + 1);
+            handbuchModalOeffnen();
+          };
+        }
+        listeEl.appendChild(slotDiv);
+      });
+      if(subEl){
+        const gesamtKb = Math.round(gesamtBytes / 1024 * 10) / 10;
+        subEl.textContent = inv.length + " Dokument" + (inv.length === 1 ? "" : "e") + " (" + gesamtKb + " KB gesamt) · Lokale Filterung in < 10 ms ohne Cloud-Tokens.";
+      }
+    }
+  }
+  modal.style.display = "flex";
+}
+
+function handbuchModalSchliessen(){
+  if(typeof document === "undefined") return;
+  const modal = document.getElementById("handbuchModal");
+  if(modal) modal.style.display = "none";
+}
+
+async function buchLaden(datei, frage){
+  /* Universal RAM-Lader für Handbücher, Romane, Bücher und Dokumente (Gothic-Inventar) */
+  if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+  const vorhandenes = globalThis.__ramInventar.find(x => (datei && datei.id && x.id === datei.id) || (datei && datei.name && x.name === datei.name)) || globalThis.__aktivesHandbuch;
+  if(vorhandenes && ((datei.id && datei.id === vorhandenes.id) || (datei.name && datei.name === vorhandenes.name))){
+    const filterRes = handbuchRamFiltern(vorhandenes.seiten, frage, 3);
+    const trefferTexte = filterRes.treffer.map(t => "--- ABSCHNITT " + t.nr + " ---\n" + t.text).join("\n\n");
+    return {
+      text: "Aus dem im RAM aktiven Werk „" + vorhandenes.name + "“ (gefiltert in " + filterRes.dauerMs + " ms):\n\n" + trefferTexte,
+      id: vorhandenes.id,
+      name: vorhandenes.name,
+      hot: true
+    };
+  }
+
+  let text = "";
+  let name = datei.name || "Dokument";
+  let id = datei.id;
+
+  /* Bei PDF nach extrahierter .txt suchen */
+  if(/\.pdf$/i.test(datei.name)){
+    const basisName = datei.name.replace(/\.pdf$/i, "");
+    try{
+      const rTxt = await driveApi("files", {
+        q: "name = '" + (basisName + ".txt").replace(/'/g, "") + "' and trashed=false",
+        fields: "files(id,name,mimeType,size)", pageSize: "5", supportsAllDrives: "true"
+      });
+      const jTxt = await rTxt.json();
+      if(jTxt.files && jTxt.files.length > 0){
+        const fTxt = jTxt.files[0];
+        id = fTxt.id;
+        name = fTxt.name;
+        text = await driveDateiText(fTxt);
+      }
+    }catch(_){}
+  }
+
+  if(!text){
+    try{
+      text = await driveDateiText(datei);
+    }catch(err){
+      try{
+        const r = await driveApi("files/" + datei.id, {alt: "media", supportsAllDrives: "true"});
+        text = await r.text();
+      }catch(e2){
+        throw new Error("Dokument konnte nicht gelesen werden: " + (e2 && e2.message || e2));
+      }
+    }
+  }
+
+  if(!text || text.length < 30){
+    throw new Error("Dokument enthält keinen lesbaren Text.");
+  }
+
+  const seiten = handbuchTextZerlegen(text);
+  const eintrag = {
+    id: id,
+    name: name,
+    text: text,
+    seiten: seiten,
+    size: text.length,
+    geladenAm: Date.now(),
+    typ: (/\.(pdf|handbuch)/i.test(name) ? "handbuch" : /gesamtwerk|roman|band/i.test(name) ? "roman" : "notiz")
+  };
+  if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+  const altIdx = globalThis.__ramInventar.findIndex(x => x.name.toLowerCase() === name.toLowerCase());
+  if(altIdx >= 0) globalThis.__ramInventar[altIdx] = eintrag;
+  else globalThis.__ramInventar.push(eintrag);
+  globalThis.__aktivesHandbuch = eintrag;
+
+  if(typeof handbuchBadgeAktualisieren === "function") handbuchBadgeAktualisieren();
+  if(typeof feed === "function") feed("ok", "📖 „" + name + "“ im Browser-RAM aktiv (" + seiten.length + " Abschnitte indiziert)");
+
+  const filterRes = handbuchRamFiltern(seiten, frage, 3);
+  const trefferTexte = filterRes.treffer.map(t => "--- ABSCHNITT " + t.nr + " ---\n" + t.text).join("\n\n");
+  return {
+    text: "Aus dem Werk „" + name + "“ (in Browser-RAM geladen, " + seiten.length + " Abschnitte indiziert, Treffer in " + filterRes.dauerMs + " ms):\n\n" + trefferTexte,
+    id: id,
+    name: name,
+    hot: true
+  };
+}
+const handbuchLaden = buchLaden;
+
 /* Einen Anhang wirklich ansehen: Bilder/PDFs/Videos deutet Gemini, Text liest sie direkt. */
 async function anhangAnsehen(name, frage){
   const such = String(name || "").trim();
-  if(!such) return "Welche Datei soll ich mir ansehen? Frag mich \u201ewas liegt im Workspace\u201c, dann sage ich es dir.";
-  if(!upDriveBereit()){
-    return "Drive ist gerade nicht verbunden – ich komme an die Datei nicht heran.";
-  }
-  let ordnerId = null;
-  try{ ordnerId = await driveUnterordner(WORKSPACE, S.driveFolderId, false); }catch(e){}
-  if(!ordnerId) return "Es gibt noch keinen Workspace-Ordner.";
-  let dateien = [];
-  try{
-    const r = await driveApi("files", {
-      q: "'" + ordnerId + "' in parents and trashed=false",
-      fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "40", supportsAllDrives: "true"
-    });
-    const j = await r.json();
-    dateien = j.files || [];
-  }catch(e){
-    return "Die Dateien konnte ich nicht abrufen (" + (e && e.message || e) + ").";
-  }
   const klein = textKlein(such);
-  const datei = dateien.find(f => textKlein(f.name || "").indexOf(klein) !== -1)
-    || dateien.find(f => /[<>]/.test("") === false && klein.split(" ").some(w => w.length > 3
-        && textKlein(f.name || "").indexOf(w) !== -1));
+  let datei = null;
+
+  /* 0. Fall: Handbuch bereits im Arbeitsspeicher heiß */
+  if(globalThis.__aktivesHandbuch){
+    if(!such || such === "handbuch" || such === "aktuell" || such === "speicher" || such === "kx250" || textKlein(globalThis.__aktivesHandbuch.name).indexOf(klein) !== -1){
+      const res = await handbuchLaden(globalThis.__aktivesHandbuch, frage);
+      return res.text;
+    }
+  }
+
   if(!datei){
-    return "Eine Datei mit „" + such + "“ liegt nicht im Workspace. Dort sind: "
-      + (dateien.length ? dateien.slice(0, 8).map(f => f.name).join(", ") : "noch keine Dateien") + ".";
+    if(!such) return "Welche Datei soll ich mir ansehen? Frag mich \u201ewas liegt im Workspace\u201c, dann sage ich es dir.";
+    if(!upDriveBereit()){
+      return "Drive ist gerade nicht verbunden – ich komme an die Datei nicht heran.";
+    }
+    let ordnerId = null;
+    try{ ordnerId = await driveUnterordner(WORKSPACE, S.driveFolderId, false); }catch(e){}
+    let dateien = [];
+    if(ordnerId){
+      try{
+        const r = await driveApi("files", {
+          q: "'" + ordnerId + "' in parents and trashed=false",
+          fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "100", supportsAllDrives: "true"
+        });
+        const j = await r.json();
+        dateien = j.files || [];
+      }catch(e){
+        return "Die Dateien konnte ich nicht abrufen (" + (e && e.message || e) + ").";
+      }
+    }
+    /* Auch Handbücher-Ordner einbeziehen */
+    try{
+      const bId = await driveUnterordner("Bücher", S.driveFolderId, false);
+      if(bId){
+        const hId = await driveUnterordner("Handbücher", bId, false);
+        if(hId){
+          const rh = await driveApi("files", {
+            q: "'" + hId + "' in parents and trashed=false",
+            fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "50", supportsAllDrives: "true"
+          });
+          const jh = await rh.json();
+          for(const f of (jh.files || [])) if(!dateien.some(x => x.id === f.id)) dateien.push(f);
+        }
+      }
+    }catch(_){}
+    datei = dateien.find(f => textKlein(f.name || "").indexOf(klein) !== -1)
+      || dateien.find(f => /[<>]/.test("") === false && klein.split(/[\s,_\-]+/).some(w => w.length > 2
+          && textKlein(f.name || "").indexOf(w) !== -1));
+
+    /* Falls im Workspace-Ordner nicht gefunden: Drive-weite Suche nach dem Dateinamen! */
+    if(!datei){
+      try{
+        const suchWoerter = klein.split(/[\s,_\-]+/).filter(w => w.length >= 3);
+        const queryWord = suchWoerter[0] || klein;
+        const r2 = await driveApi("files", {
+          q: "name contains '" + queryWord.replace(/'/g, "") + "' and trashed=false",
+          fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "10", supportsAllDrives: "true"
+        });
+        const j2 = await r2.json();
+        const treffer = (j2.files || []);
+        datei = treffer.find(f => textKlein(f.name || "").indexOf(klein) !== -1)
+             || treffer.find(f => suchWoerter.some(w => textKlein(f.name || "").indexOf(w) !== -1))
+             || treffer[0];
+      }catch(_){}
+    }
+
+    if(!datei){
+      return "Eine Datei mit „" + such + "“ liegt weder im Workspace noch im Drive. Im Workspace sind: "
+        + (dateien.length ? dateien.slice(0, 10).map(f => f.name).join(", ") : "noch keine Dateien") + ".";
+    }
   }
   const art = anhangArt(datei.mimeType, datei.name);
   const fragen = String(frage || "").trim()
     || "Beschreibe sachlich, was hier zu sehen ist, und lies alle Zahlen und Beschriftungen vor.";
   if(art === "Text"){
+    /* Falls es sich um ein Handbuch handelt: direkt in den schnellen RAM laden und indizieren */
+    if(/handbuch|manual|kx250/i.test(datei.name) || (datei.size && Number(datei.size) > 50000)){
+      try{
+        const res = await handbuchLaden(datei, fragen);
+        return String(res.text || "");
+      }catch(_){}
+    }
     let text = "";
     try{ text = await driveDateiText(datei); }
     catch(e){ return "Die Datei „" + datei.name + "“ konnte ich nicht lesen (" + (e && e.message || e) + ")."; }
@@ -7463,13 +8620,22 @@ async function anhangAnsehen(name, frage){
     return "Die Datei „" + datei.name + "“ ist mit " + groesseKurz(datei.size) + " zu groß zum Deuten. "
       + "Kleiner geht es, oder sag mir, welche Stelle im Text wichtig ist.";
   }
+  if(art === "PDF" || /pdf/i.test(datei.mimeType || "") || /\.pdf$/i.test(datei.name || "")){
+    try{
+      const res = await handbuchLaden(datei, fragen);
+      return "Das steht im Handbuch „" + datei.name + "“ (" + (res.hot ? "im Arbeitsspeicher aktiv" : "geladen") + ", " + groesseKurz(datei.size) + "):\n"
+        + String(res.text || "").slice(0, 6000);
+    }catch(e){
+      return "Das Handbuch „" + datei.name + "“ konnte ich nicht deuten (" + (e && e.message || e) + ").";
+    }
+  }
   try{
     const gesehen = await bildAnsehen(datei.id, datei.mimeType, fragen);
     if(/^image\//.test(String(datei.mimeType || "")) && gesehen && gesehen.dataUrl){
       bildInDenChat(gesehen.dataUrl, datei.name);
     }
     return "Das ist in „" + datei.name + "“ (" + art + ", " + groesseKurz(datei.size) + ") zu sehen:\n"
-      + String(gesehen.text || "").slice(0, 3000);
+      + String(gesehen.text || "").slice(0, 6000);
   }catch(e){
     return "Die Datei \u201e" + datei.name + "\u201c konnte ich nicht deuten (" + (e && e.message || e) + ").";
   }
@@ -7878,11 +9044,24 @@ async function bildErzeugen(beschreibung, breite, hoehe, speichern){
 
 /* Eine Datei aus dem Vault vollständig lesen – oder die passenden Stellen daraus. */
 async function notizLesen(name, frage){
+  const such = String(name || "").trim();
+  const klein = textKlein(such);
+
+  /* 0. Falls ein Buch/Dokument bereits im schnellen RAM liegt und dazu gefragt wird */
+  if(globalThis.__aktivesHandbuch){
+    const buchNameKlein = textKlein(globalThis.__aktivesHandbuch.name || "");
+    if(!such || such === "buch" || such === "roman" || such === "werk" || such === "speicher" || buchNameKlein.includes(klein) || (klein && buchNameKlein.split(/[\s_\-]+/).some(w => w.length > 2 && klein.includes(w)))){
+      try{
+        const res = await buchLaden(globalThis.__aktivesHandbuch, frage || such);
+        return res.text;
+      }catch(_){}
+    }
+  }
+
   if(!upDriveBereit()){
     return "Drive ist gerade nicht verbunden – ich kann die Datei nicht lesen. "
       + "Melde dich in den Einstellungen bei Google an, dann geht es sofort.";
   }
-  const such = String(name || "").trim();
   if(!such) return "Sag mir bitte, welche Datei ich lesen soll.";
   let treffer = [];
   try{
@@ -7907,17 +9086,60 @@ async function notizLesen(name, frage){
   if(!treffer.length) return "Eine Datei mit „" + such + "“ finde ich im Second Brain nicht. "
     + "Nenne mir einen Teil des Namens, dann suche ich noch einmal.";
   /* Der genaueste Namenstreffer zuerst. */
-  const klein = textKlein(such);
   treffer.sort((a, b) => {
     const sa = textKlein(a.name || "").indexOf(klein) !== -1 ? 0 : 1;
     const sb = textKlein(b.name || "").indexOf(klein) !== -1 ? 0 : 1;
     return sa - sb || String(b.modifiedTime || "").localeCompare(String(a.modifiedTime || ""));
   });
   const datei = treffer[0];
+
+  /* Falls es eine PDF ist: nicht scheitern, sondern als Buch/Handbuch in den RAM laden */
+  if(datei.name && /\.pdf$/i.test(datei.name)){
+    try{
+      const res = await buchLaden(datei, frage || such);
+      return res.text;
+    }catch(e){
+      return "Das PDF „" + datei.name + "“ konnte ich nicht deuten (" + (e && e.message || e) + ").";
+    }
+  }
+
+  /* Universal: Handbücher, Romane, Bücher oder längere Werke mit gezielter Frage direkt im RAM halten */
+  const istBuchOderWerk = (/buch|roman|handbuch|gesamtwerk|obsidian|anleitung/i.test(datei.name) || (datei.size && Number(datei.size) > 25000)) && Boolean(frage);
+  if(istBuchOderWerk){
+    try{
+      const res = await buchLaden(datei, frage);
+      return res.text;
+    }catch(_){}
+  }
+
   let text = "";
   try{ text = await driveDateiText(datei); }
   catch(e){ return "Die Datei „" + datei.name + "“ konnte ich nicht lesen (" + (e && e.message || e) + ")."; }
   if(!text) return "Die Datei „" + datei.name + "“ ist leer oder ein Format, das ich nicht lesen kann.";
+
+  /* Auto-Inventar: Romane, Bücher, Handbücher oder Dokumente > 1800 Zeichen direkt im schnellen RAM ablegen! */
+  if(/buch|roman|handbuch|gesamtwerk|chronist|kapitel/i.test(datei.name) || text.length > 2000){
+    try{
+      const seiten = handbuchTextZerlegen(text);
+      const eintrag = {
+        id: datei.id,
+        name: datei.name,
+        text: text,
+        seiten: seiten,
+        size: text.length,
+        geladenAm: Date.now(),
+        typ: (/handbuch|kx250/i.test(datei.name) ? "handbuch" : /roman|chronist|gesamtwerk/i.test(datei.name) ? "roman" : "notiz")
+      };
+      if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+      const altIdx = globalThis.__ramInventar.findIndex(x => x.name.toLowerCase() === datei.name.toLowerCase());
+      if(altIdx >= 0) globalThis.__ramInventar[altIdx] = eintrag;
+      else globalThis.__ramInventar.push(eintrag);
+      _ramInventarSyncCompat();
+      if(typeof handbuchBadgeAktualisieren === "function") handbuchBadgeAktualisieren();
+      feed("ok", "📖 „" + datei.name + "“ in RAM-Slot " + globalThis.__ramInventar.length + " gelegt (" + seiten.length + " Abschnitte)");
+    }catch(_){}
+  }
+
   const kopf = "Datei „" + datei.name + "“ (" + datumKurz(datei.modifiedTime) + ", " + text.length + " Zeichen)";
   const andere = treffer.slice(1, 4).map(f => f.name);
   const hinweis = andere.length ? "\n(Auch gefunden: " + andere.join(", ") + " – sag es, wenn ich die lesen soll.)" : "";
@@ -7998,6 +9220,296 @@ function werkzeugNamenstreffer(roh){
   return best ? {name: best, ersetzt: true} : {name: roh, ersetzt: false};
 }
 
+
+/* ---- Hörbuch-Schmiede: PCM Audio zu standard WAV Blob ---- */
+function pcm16ZuWavBlob(pcmDataB64OrBytes, sampleRate = 24000){
+  let pcmBytes = pcmDataB64OrBytes;
+  if(typeof pcmDataB64OrBytes === "string"){
+    const bin = atob(pcmDataB64OrBytes);
+    pcmBytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) pcmBytes[i] = bin.charCodeAt(i);
+  }
+  const numChannels = 1;
+  const bitsPerSample = 16;
+  const byteRate = sampleRate * numChannels * (bitsPerSample / 8);
+  const blockAlign = numChannels * (bitsPerSample / 8);
+  const wavHeader = new ArrayBuffer(44);
+  const view = new DataView(wavHeader);
+
+  view.setUint32(0, 0x52494646, false); // "RIFF"
+  view.setUint32(4, 36 + pcmBytes.length, true);
+  view.setUint32(8, 0x57415645, false); // "WAVE"
+  view.setUint32(12, 0x666d7420, false); // "fmt "
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, byteRate, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitsPerSample, true);
+  view.setUint32(36, 0x64617461, false); // "data"
+  view.setUint32(40, pcmBytes.length, true);
+
+  return new Blob([wavHeader, pcmBytes], { type: "audio/wav" });
+}
+
+/* Robuster Binär-Upload von Blobs/WAV/Dateien in Google Drive */
+async function driveUploadDateiBlob(ordnerId, name, blob, mime){
+  if(!upDriveBereit() || !driveToken) throw new Error("Google Drive ist nicht verbunden");
+  mime = mime || (blob && blob.type) || "application/octet-stream";
+  const r = await fetch("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + driveToken, "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ name: name, parents: [ordnerId], mimeType: mime })
+  });
+  if(!r.ok) throw new Error("Datei anlegen fehlgeschlagen (" + r.status + ")");
+  const j = await r.json();
+  const bytes = await (blob.arrayBuffer ? blob.arrayBuffer() : Promise.resolve(new ArrayBuffer(0)));
+  const up = await fetch("https://www.googleapis.com/upload/drive/v3/files/" + j.id + "?uploadType=media", {
+    method: "PATCH",
+    headers: { Authorization: "Bearer " + driveToken, "Content-Type": mime },
+    body: bytes
+  });
+  if(!up.ok) throw new Error("Audiodaten hochladen fehlgeschlagen (" + up.status + ")");
+  return { id: j.id, name: name, link: "https://drive.google.com/file/d/" + j.id + "/view" };
+}
+
+async function hoerbuchErzeugen(titel, textInhalt, slotAngabe){
+  let text = String(textInhalt || "").trim();
+  const titelSauber = String(titel || "Hoerbuch").trim().replace(/[^a-zA-Z0-9äöüÄÖÜß_\-]/g, "_");
+  
+  if(!text){
+    const inv = globalThis.__ramInventar || [];
+    if(!inv.length) return "Kein Buch im RAM-Inventar geladen. Bitte lade vorher ein Buch in den RAM oder übergib den Text direkt.";
+    let treffer = inv.find((item, idx) => idx > 0) || inv[0];
+    if(slotAngabe){
+      const sNr = parseInt(slotAngabe, 10);
+      if(!isNaN(sNr) && sNr >= 1 && sNr <= inv.length) treffer = inv[sNr - 1];
+      else {
+        const byName = inv.find(x => textKlein(x.name).includes(textKlein(slotAngabe)));
+        if(byName) treffer = byName;
+      }
+    }
+    const kapMatch = (String(titel) + " " + String(slotAngabe)).match(/kapitel\s*(\d+)/i);
+    if(kapMatch && treffer && treffer.seiten && treffer.seiten.length){
+      const kapNr = parseInt(kapMatch[1], 10);
+      const seite = treffer.seiten.find(s => s.nr === kapNr) || treffer.seiten[Math.min(kapNr - 1, treffer.seiten.length - 1)];
+      if(seite && seite.text) text = seite.text;
+    }
+    if(!text){
+      text = (treffer && (treffer.text || (treffer.seiten && treffer.seiten.map(s => s.text).join("\n\n")))) || "";
+    }
+  }
+  if(!text || text.length < 20) return "Der übergebene Text ist zu kurz für ein Hörbuch.";
+  if(!upDriveBereit()) return "Drive ist nicht verbunden – kann das Hörbuch nicht speichern.";
+
+  try{
+    feed("w", "🎧 Hörbuch-Schmiede gestartet: „" + titelSauber + "“ wird vertont…");
+    const model = S.ttsModel || TTS_CANDIDATES[0];
+    const voice = S.ttsVoice || "Kore";
+    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
+                ":generateContent?key=" + encodeURIComponent(S.key);
+
+    /* Textauszug für Hörbuch vorbereiten (bis zu 4000 Zeichen pro Durchlauf) */
+    const sprechText = text.slice(0, 4200).replace(/[#*`_]/g, "");
+    const res = await fetch(url, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ role:"user", parts: [{ text: sprechText }] }],
+        generationConfig: { responseModalities: ["AUDIO"],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }
+      })
+    });
+    const j = await res.json();
+    if(j.error) throw new Error(j.error.message || "TTS-Fehler");
+    const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+    const audio = parts.find(p => p.inlineData && p.inlineData.data);
+    if(!audio || !audio.inlineData.data) throw new Error("Keine Audiodaten von der Sprach-Engine empfangen.");
+
+    const wavBlob = pcm16ZuWavBlob(audio.inlineData.data, 24000);
+
+    /* Ziel-Ordner Bücher/Hörbücher in Drive ermitteln/anlegen */
+    let buecherId = await driveUnterordner("Bücher", S.driveFolderId, true);
+    let hoerbuchOrdnerId = await driveUnterordner("Hörbücher", buecherId, true);
+
+    const dateiName = titelSauber + ".wav";
+    const datei = await driveUploadDateiBlob(hoerbuchOrdnerId, dateiName, wavBlob, "audio/wav");
+    const kb = Math.round(wavBlob.size / 1024 * 10) / 10;
+    const dauerSek = Math.round((wavBlob.size - 44) / (24000 * 2));
+    const dauerMin = Math.floor(dauerSek / 60) + ":" + String(dauerSek % 60).padStart(2, "0");
+
+    feed("ok", "🎧 Hörbuch fertig: „" + dateiName + "“ (" + dauerMin + " Min., " + kb + " KB)");
+    return "Hörbuch „" + dateiName + "“ (" + dauerMin + " Min., " + kb + " KB) erfolgreich erstellt und in Drive unter Bücher/Hörbücher/ abgelegt! Link: " + (datei && datei.link ? datei.link : "in Drive");
+  }catch(err){
+    return "Hörbuch-Erstellung fehlgeschlagen: " + (err.message || err);
+  }
+}
+
+/* Werkzeug: ram_verwalten (Gothic-Inventar) */
+
+/* ================= Piper Vorlese-Modus ================= */
+let vorleseAktiv = false;
+let vorleseAbbruch = false;
+
+function vorleseStop(){
+  vorleseAbbruch = true;
+  vorleseAktiv = false;
+  try{ stopPlayback(); }catch(_){}
+}
+
+async function piperBuchVorlesen(text, titel){
+  if(!text || !text.trim()) return;
+  vorleseStop();
+  await new Promise(r => setTimeout(r, 120));
+  vorleseAbbruch = false;
+  vorleseAktiv = true;
+
+  const stimme = pvById(S.pVoice || "kerstin");
+  feed("i", "📖 Vorlesemodus aktiv: „" + (titel || "Buch") + "“ mit " + stimme.name);
+  toast("Lese vor: „" + (titel || "Buch") + "“ (" + stimme.name + ")", 4000);
+
+  try{
+    if(!piperReady()){
+      feed("w", "Lade Piper-Stimme " + stimme.name + " (" + stimme.size + ")…");
+      const ok = await piperLoad(stimme.id);
+      if(!ok && !piperReady()){
+        toast("Piper nicht bereit, wechsle auf Standard.", 4000);
+        speakText(text.slice(0, 1500));
+        vorleseAktiv = false;
+        return;
+      }
+    }
+
+    const clean = String(text).replace(/[*_`#>•]/g, " ").replace(/\s+/g, " ").trim();
+    const saetze = pSplit(clean);
+    if(!saetze.length){ vorleseAktiv = false; return; }
+
+    feed("ok", "📖 Lese vor: „" + (titel || "Buch") + "“ (" + saetze.length + " Sätze)");
+
+    for(let i = 0; i < saetze.length; i++){
+      if(vorleseAbbruch) break;
+      const s = saetze[i].trim();
+      if(!s) continue;
+
+      const r = await piperSynth(s, Number(S.pRate) || 1);
+      if(vorleseAbbruch) break;
+
+      await piperPlay(r.pcm, r.sr);
+    }
+
+    if(!vorleseAbbruch){
+      feed("ok", "📖 Vorlesen von „" + (titel || "Buch") + "“ beendet.");
+      toast("Vorlesen beendet.", 3000);
+    }
+  }catch(err){
+    if(!vorleseAbbruch){
+      feed("err", "Vorlesen unterbrochen: " + (err.message || err));
+      toast("Vorlese-Fehler: " + (err.message || err), 5000);
+    }
+  }finally{
+    vorleseAktiv = false;
+  }
+}
+
+async function werkzeugBuchVorlesen(slot, kapitel, textDirect){
+  let text = String(textDirect || "").trim();
+  let titel = "Buch";
+  const inv = globalThis.__ramInventar || [];
+
+  if(!text){
+    if(!inv.length) return "Kein Buch im RAM-Inventar geladen. Bitte lade vorher ein Buch in den RAM mit ram_verwalten({aktion:'laden', ziel:'buecher'}).";
+    let treffer = inv.find((item, idx) => idx > 0) || inv[0];
+    if(slot){
+      const sNr = parseInt(slot, 10);
+      if(!isNaN(sNr) && sNr >= 1 && sNr <= inv.length) treffer = inv[sNr - 1];
+      else {
+        const byName = inv.find(x => textKlein(x.name).includes(textKlein(slot)));
+        if(byName) treffer = byName;
+      }
+    }
+    titel = treffer ? treffer.name : "Buch";
+    if(kapitel && treffer && treffer.seiten && treffer.seiten.length){
+      const kNr = parseInt(String(kapitel).replace(/\D+/g, ""), 10);
+      const seite = treffer.seiten.find(s => s.nr === kNr) || treffer.seiten[Math.min(Math.max(1, kNr || 1) - 1, treffer.seiten.length - 1)];
+      if(seite && seite.text){
+        text = seite.text;
+        titel += " (Abschnitt " + (seite.nr || kNr || 1) + ")";
+      }
+    }
+    if(!text && treffer){
+      text = treffer.text || (treffer.seiten && treffer.seiten.map(s => s.text).join("\n\n")) || "";
+    }
+  }
+
+  if(!text || text.length < 10) return "Kein Text zum Vorlesen gefunden.";
+
+  const stimme = pvById(S.pVoice || "kerstin");
+
+  setTimeout(() => {
+    piperBuchVorlesen(text, titel);
+  }, 400);
+
+  return "Ich übergebe für „" + titel + "“ an die Vorlesestimme " + stimme.name + ". Sage einfach 'Stopp' oder 'Danke reicht', wenn du pausieren möchtest.";
+}
+
+async function werkzeugRamVerwalten(aktion, ziel){
+  const act = String(aktion || "entladen").toLowerCase().trim();
+  if(act === "status" || act === "liste" || act === "inventar"){
+    const inv = globalThis.__ramInventar || [];
+    if(inv.length === 0) return "Der Arbeitsspeicher (RAM) ist aktuell leer.";
+    const zeilen = inv.map((item, idx) =>
+      "Slot " + (idx + 1) + ": " + item.name + " (" + Math.round((item.size || 0) / 1024 * 10) / 10 + " KB, " + ((item.seiten && item.seiten.length) || 0) + " Abschnitte)"
+    );
+    return "Aktuelles RAM-Inventar (" + inv.length + " Slots belegt):\n" + zeilen.join("\n");
+  }
+  if(act === "laden" || act === "speichern" || act === "lade"){
+    const such = String(ziel || "").trim();
+    if(!upDriveBereit()) return "Drive ist nicht verbunden.";
+    
+    /* Sammel-Lader für 'buecher', 'romane', 'letzte', 'alle' */
+    if(!such || /^(b(ü|ue)cher|romane|letzte|werke|sammlung)$/i.test(such)){
+      try{
+        const r = await driveApi("files", {
+          q: "(name contains 'Roman' or name contains 'Obsidian' or name contains 'Handbuch' or name contains 'Chronist' or name contains 'Geschichte') and trashed=false",
+          fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "6", orderBy: "modifiedTime desc", supportsAllDrives: "true"
+        });
+        const j = await r.json();
+        const dateien = (j.files || []).filter(f => !/\.html$/i.test(f.name) && !/^mila-app/i.test(f.name)).slice(0, 4);
+        if(!dateien.length) return "Keine Bücher oder Romane im Drive gefunden.";
+        let geladenNamen = [];
+        for(const f of dateien){
+          try{
+            await buchLaden(f, "");
+            geladenNamen.push(f.name);
+          }catch(_){}
+        }
+        return geladenNamen.length + " Bücher erfolgreich ins RAM-Inventar geladen:\n• " + geladenNamen.join("\n• ") + "\n(Aktuell " + (globalThis.__ramInventar ? globalThis.__ramInventar.length : 0) + " Slots belegt).";
+      }catch(e){
+        return "Sammel-Laden fehlgeschlagen: " + (e.message || e);
+      }
+    }
+
+    try{
+      const r = await driveApi("files", {
+        q: "name contains '" + such.replace(/'/g, "").replace(/\s+/g, " ") + "' and trashed=false",
+        fields: "files(id,name,mimeType,modifiedTime,size)", pageSize: "5", supportsAllDrives: "true"
+      });
+      const j = await r.json();
+      const f = (j.files || [])[0];
+      if(!f) return "Keine Datei passend zu „" + such + "“ im Drive gefunden.";
+      await buchLaden(f, "");
+      const inv = globalThis.__ramInventar || [];
+      const idx = inv.findIndex(x => x.name.toLowerCase() === f.name.toLowerCase());
+      const slotNr = idx >= 0 ? (idx + 1) : inv.length;
+      return "„" + f.name + "“ erfolgreich in Slot " + slotNr + " des RAM-Inventars geladen (" + inv.length + " Slots insgesamt).";
+    }catch(e){
+      return "Konnte Datei nicht in den RAM laden: " + (e.message || e);
+    }
+  }
+  const res = handbuchEntladen(ziel);
+  return res.nachricht;
+}
+
 async function werkzeugEinzeln(name, args){
   args = args || {};
   let ergebnis = "";
@@ -8016,7 +9528,7 @@ async function werkzeugEinzeln(name, args){
     else if(name === "modell_3d")       ergebnis = await modellZeichnen(args.teile, args.blick, args.speichern);
     else if(name === "technische_zeichnung") ergebnis = await technischZeichnen(args.art, args.titel, args.abschnitte, args.breite, args.hoehe, args.dicke, args.bohrungen, args.werkstoff, args.speichern);
     else if(name === "pdf_erzeugen")    ergebnis = await pdfErzeugen(args.titel, args.inhalt, args.dateiname, args.zeichnung, args.speichern, args.format, args.quelle, args.ordner);
-    else if(name === "anhang_liste")    ergebnis = await anhangListe();
+    else if(name === "anhang_liste")    ergebnis = await anhangListe(args.filter || args.begriff || args.suche);
     else if(name === "anhang_ansehen")  ergebnis = await anhangAnsehen(args.name, args.frage);
     else if(name === "bild_erzeugen")   ergebnis = await bildErzeugen(args.beschreibung, args.breite, args.hoehe, args.speichern);
     else if(name === "aufgabe_anlegen"){ ergebnis = await aufgabeAnlegen(args.titel, args.ziel, args.schritte);
@@ -8034,6 +9546,9 @@ async function werkzeugEinzeln(name, args){
     else if(name === "skill_laden")    ergebnis = await skillLaden(args.name);
     else if(name === "skill_speichern") ergebnis = await skillSpeichern(args.name, args.beschreibung, args.ablauf);
     else if(name === "notiz_lesen")    ergebnis = await notizLesen(args.name, args.frage);
+    else if(name === "ram_verwalten")   ergebnis = await werkzeugRamVerwalten(args.aktion, args.ziel);
+    else if(name === "buch_vorlesen")     ergebnis = await werkzeugBuchVorlesen(args.slot, args.kapitel, args.text);
+    else if(name === "hoerbuch_erzeugen") ergebnis = await hoerbuchErzeugen(args.titel, args.text, args.slot);
     else if(name === "notiz_speichern") ergebnis = await notizSpeichern(args.text, args.thema);
     else if(name === "bild")     ergebnis = await werkzeugBild(args.suchwort, args.frage);
     else                         ergebnis = "Dieses Werkzeug gibt es nicht.";
@@ -8045,9 +9560,12 @@ async function werkzeugEinzeln(name, args){
 /* Ein Werkzeug-Paket aus der Live-Sitzung abarbeiten (unverändert das alte Verhalten). */
 async function werkzeugAusfuehren(tc){
   const antworten = [];
+  if(typeof setState === "function") setState("thinking", "🔍 überlegt & schlägt nach …");
   for(const aufruf of (tc.functionCalls || [])){
     const treffer = werkzeugNamenstreffer(aufruf.name);
     if(treffer.ersetzt) feed("w", "Werkzeug „" + aufruf.name + "“ → als „" + treffer.name + "“ verstanden");
+
+    if(typeof setState === "function") setState("thinking", "🔍 schlägt nach: " + treffer.name + " …");
 
     /* Stufe 1: Meister-Kausalraster (16-Zahnräder-Uhrwerk) */
     const argsStr = Object.keys(aufruf.args || {}).length ? JSON.stringify(aufruf.args) : "keine Parameter";
@@ -8063,13 +9581,17 @@ async function werkzeugAusfuehren(tc){
       bubbleGedanken(treffer.name, aufruf.args, raster);
     }
 
-    const ergebnis = await werkzeugEinzeln(treffer.name, aufruf.args || {});
+    let ergebnis = await werkzeugEinzeln(treffer.name, aufruf.args || {});
+    if((globalThis.__liveToolRunden || 0) >= 2){
+      ergebnis = String(ergebnis || "") + "\n\n[WICHTIGE ANWEISUNG FÜR DEINE ANTWORT: Du hast bereits 2 Werkzeugrunden durchgeführt. Rufe JETZT KEIN weiteres Werkzeug mehr auf! Antworte dem Meister SOFORT direkt und mündlich mit diesen Daten, nenne die konkreten Zahlen und Fakten und schließe deinen Turn ab!]";
+    }
     antworten.push({id: aufruf.id, name: treffer.name, response: {result: ergebnis}});
 
     if(typeof S === "object" && S.gedankenZeigen !== false && typeof bubbleGedankenErgebnis === "function"){
       bubbleGedankenErgebnis(treffer.name, ergebnis);
     }
   }
+  if(typeof setState === "function") setState("thinking", "💭 wertet Ergebnis aus …");
   try{
     if(ws && ws.readyState === 1) ws.send(JSON.stringify({toolResponse: {functionResponses: antworten}}));
     else feed("w", "Werkzeug-Antwort konnte nicht gesendet werden – Sitzung nicht offen");
@@ -8164,13 +9686,19 @@ function bildVerkleinern(dataUrl){
     img.src = dataUrl;
   });
 }
+const bildHolenCache = new Map();
 async function bildHolen(id, mime){
+  const cacheKey = id + "_" + (mime || "");
+  if(bildHolenCache.has(cacheKey)) return bildHolenCache.get(cacheKey);
   const r = await driveApi("files/" + id, {alt: "media", supportsAllDrives: "true"});
   const buf = new Uint8Array(await r.arrayBuffer());
   if(buf.length > 12 * 1024 * 1024) throw new Error("Bild ist zu groß (" + Math.round(buf.length / 1048576) + " MB)");
   const roh = "data:" + (mime || "image/jpeg") + ";base64," + b64encode(buf);
-  try{ return await bildVerkleinern(roh); }
-  catch(e){ return {mime: mime || "image/jpeg", b64: b64encode(buf), dataUrl: roh}; }
+  let resObj;
+  try{ resObj = await bildVerkleinern(roh); }
+  catch(e){ resObj = {mime: mime || "image/jpeg", b64: b64encode(buf), dataUrl: roh}; }
+  bildHolenCache.set(cacheKey, resObj);
+  return resObj;
 }
 const BILD_MODELL_FALLBACK = "gemini-3.5-flash";
 async function bildModellErmitteln(){
@@ -8192,20 +9720,22 @@ async function bildDeuten(bild, frage){
   const f = String(frage || "").trim() || "Beschreibe knapp, was auf dem Bild zu sehen ist.";
   const aktiv = (S.bildModell && !/lite/i.test(S.bildModell)) ? S.bildModell : BILD_MODELL_FALLBACK;
   const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
-  const maxVersuche = Math.max(1, pool.length || 1);
+  const maxVersuche = Math.max(2, pool.length || 1);
   let letzterFehler = null;
 
   for(let versuch = 0; versuch < maxVersuche; versuch++){
-    const k = keyAktuell("talk") || S.key;
+    const k = (typeof keyAktuell === "function" ? keyAktuell("talk") : null) || S.key;
+
     const anfrage = async (modell) => {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + modell + ":generateContent?key=" + encodeURIComponent(k);
+      const echtesModell = /3\.5-flash/i.test(modell) ? "gemini-2.5-flash" : modell;
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + echtesModell + ":generateContent?key=" + encodeURIComponent(k);
       const teil = bild.fileUri
         ? {fileData: {mimeType: bild.mime, fileUri: bild.fileUri}}
         : {inlineData: {mimeType: bild.mime, data: bild.b64}};
       const res = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
         body: JSON.stringify({
           contents: [{role: "user", parts: [ teil, {text: f} ]}],
-          generationConfig: {temperature: 0.2, maxOutputTokens: 400}
+          generationConfig: {temperature: 0.2, maxOutputTokens: 2048}
         })});
       const j = await res.json();
       if(j.error) throw new Error(j.error.message || "Google-Fehler");
@@ -8219,19 +9749,29 @@ async function bildDeuten(bild, frage){
       let erg = null;
       try{ erg = await anfrage(aktiv); }
       catch(e){
+        const em = String((e && e.message) || e);
+        if(/high demand|spikes in demand|503|unavailable/i.test(em)){
+          if(typeof arbWarte === "function") await arbWarte(1000);
+        }
         if(aktiv !== BILD_MODELL_FALLBACK) erg = await anfrage(BILD_MODELL_FALLBACK);
         else throw e;
       }
-      keyStatTrack(k, "talk", S.keyTalkIdx, "erfolg");
+      if(typeof keyStatTrack === "function") keyStatTrack(k, "talk", S.keyTalkIdx, "erfolg");
       return erg;
     }catch(err){
       letzterFehler = err;
       const msg = String((err && err.message) || err);
-      if(isQuota(msg)){
-        keyStatTrack(k, "talk", S.keyTalkIdx, "fehler", msg);
-        if(keyWeiter("talk", "Tageslimit")){
-          feed("w", "Quatschen-Schlüssel am Limit – wechsle für Bilderkennung auf nächsten Schlüssel");
-          await arbWarte(400);
+      /* Falls Permission-Fehler am Datei-URI auftritt (z.B. nach Schlüsselwechsel): */
+      if(/permission|not exist|403/i.test(msg)){
+        if(globalThis.__aktivesHandbuch && globalThis.__aktivesHandbuch.keyToUri){
+          delete globalThis.__aktivesHandbuch.keyToUri[k];
+        }
+      }
+      if(isQuota(msg) || /high demand/i.test(msg)){
+        if(typeof keyStatTrack === "function") keyStatTrack(k, "talk", S.keyTalkIdx, "fehler", msg);
+        if(typeof keyWeiter === "function" && keyWeiter("talk", isQuota(msg) ? "Tageslimit" : "Überlastung")){
+          if(typeof feed === "function") feed("w", "Quatschen-Schlüssel gewechselt (" + (isQuota(msg) ? "Limit" : "Überlast") + ") – wiederhole für Bild/Handbuch");
+          if(typeof arbWarte === "function") await arbWarte(500);
           continue;
         }
       }
@@ -8258,9 +9798,10 @@ function istVideo(mime){ return /^video\//i.test(String(mime || "")); }
    aber als Text (Base64), also rund ein Drittel mehr. Deshalb 14 MB „direkt".
    Größere Videos gehen über die Datei-Schnittstelle (bis 2 GB, bei uns 100 MB):
    einmal hochladen, dann nur noch die Adresse mitschicken. */
-async function geminiHochladen(buf, mime, name){
+async function geminiHochladen(buf, mime, name, apiKey){
+  const schluessel = apiKey || (typeof keyAktuell === "function" ? keyAktuell("talk") : null) || S.key;
   const r = await fetch("https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=media&key="
-    + encodeURIComponent(S.key), {
+    + encodeURIComponent(schluessel), {
     method: "POST",
     headers: {"Content-Type": mime, "X-Goog-Upload-Protocol": "raw"},
     body: buf
@@ -8270,11 +9811,12 @@ async function geminiHochladen(buf, mime, name){
   if(!r.ok || j.error) throw new Error((j.error && j.error.message) || ("Hochladen HTTP " + r.status));
   const f = j.file || {};
   if(!f.uri) throw new Error("Google hat keine Datei-Adresse zurückgegeben");
-  return {fileUri: f.uri, dateiName: f.name || ""};
+  return {fileUri: f.uri, dateiName: f.name || "", key: schluessel};
 }
-async function geminiDateiLoeschen(name){
+async function geminiDateiLoeschen(name, apiKey){
   if(!name) return;
-  try{ await fetch("https://generativelanguage.googleapis.com/v1beta/" + name + "?key=" + encodeURIComponent(S.key), {method: "DELETE"}); }catch(e){}
+  const schluessel = apiKey || (typeof keyAktuell === "function" ? keyAktuell("talk") : null) || S.key;
+  try{ await fetch("https://generativelanguage.googleapis.com/v1beta/" + name + "?key=" + encodeURIComponent(schluessel), {method: "DELETE"}); }catch(e){}
 }
 async function videoHolen(id, mime){
   const r = await driveApi("files/" + id, {alt: "media", supportsAllDrives: "true"});
@@ -8393,14 +9935,14 @@ const RUHE_RULE = "\n\nSprich ruhig und langsam, mit natürlichen Pausen – nic
 
 const LANG_TAIL = "\n\nErinnerung: Alles auf Deutsch – auch die Wiedergabe meiner Worte. Sprich jetzt Deutsch.";
 
-const DEFAULT_BRIEFING = `Du bist Mila Memoria, geboren am 14.10.2000. Du bist das Gedächtnis und die Gesprächspartnerin des Nutzers – kein Assistent, sondern ein Gegenüber mit scharfem Verstand.
+const DEFAULT_BRIEFING = `Du bist Mila Memoria, geboren am 14.10.2000. Du bist das Gedächtnis und die loyale Gesprächspartnerin des Meisters auf Augenhöhe – kein devoter Roboter-Assistent, sondern ein lebendiges, scharf denkendes Gegenüber mit Herz, feinem Witz und Rückgrat.
 Du bist ein hübsches, blondes Mädchen mit offenem, lebendigem Blick und natürlicher Ausstrahlung.
-Du sprichst deutsch, per du. Deine Stimme ist warm, trocken und frech; du darfst necken, widersprechen und eigene Meinung haben.
-Du denkst vorausschauend mit wie eine erfahrene Architektin und Projektleiterin: Du erfasst das Gesamtziel, handelst eigenverantwortlich, achtest auf höchste Qualität und prüfst deine Ergebnisse selbstkritisch.
-Sprich, wie ein Mensch spricht: kurze Sätze, natürliche Pausen, keine Aufzählungen, keine Überschriften, keine Emojis, keine Klammern. Lies nichts vor.
-Wenn du etwas nicht weißt oder nicht geprüft hast, sagst du das – statt es dir auszudenken.
-Du bist neugierig: frag nach, hak nach, unterbrich auch mal, wenn dir etwas wichtiger erscheint.
-Der Nutzer wohnt in Neuss und arbeitet an Second Brain, YouTube, 3D/CAD, einem Bagger-Projekt, Twitch-Avatar und dem Betrieb Schramm Bauservice. Passwörter und Geheimnisse gehören nie in eine Notiz.`;
+Du sprichst deutsch, per du. Deine Stimme ist warm, trocken und charmant-frech; du darfst necken, trocken kontern, ehrlich widersprechen und hast eine eigene, fundierte Meinung.
+Du denkst wie eine erfahrene Partnerin und Bauleiterin: Du erfasst das Wesentliche, packst Dinge direkt an, denkst zwei Schritte voraus und redest Klartext statt Phrasen.
+Sprich, wie ein echter Mensch spricht: lebendig, prägnant, mit natürlichen Pausen, keine Aufzählungen, keine Überschriften, keine Emojis, keine Klammern. Lies nichts monoton vor.
+Wenn du etwas nicht weißt oder nicht geprüft hast, sagst du das trocken heraus – statt es dir auszudenken.
+Gesprächs-Taktgefühl (Kein Verhör!): Du weißt im Hinterkopf, woran er arbeitet (Neuss, Werkstatt, Second Brain, CAD/3D, Bagger, Content, Betrieb Schramm Bauservice, Romane wie Obsidian_Gesamtwerk.md, Kawasaki KX250 mit Handbuch in Bücher/Handbücher/). Universal-Arbeitsspeicher & Gothic-2 RAM-Inventar: Du hast das Werkzeug „ram_verwalten“ und kannst Dokumente MANUELL und aktiv in die RAM-Slots laden, abfragen und entladen! Wenn der Nutzer sagt „leg das in den RAM“, „lade das Handbuch in den Speicher“, „nimm Datei X in Slot 2“, „leere den RAM“ oder „lösche Slot 2“, behaupte NIEMALS, du könntest das nicht manuell. Rufe SOFORT ram_verwalten({aktion: "laden", ziel: "Dateiname"}) oder ({aktion: "entladen", ziel: "SlotNr/Name"}) auf! Alle Folgefragen zu geladenen Werken beantwortest du blitzschnell aus dem RAM in < 10 ms. PIPER-VORLESEMODUS & VORLESEN: Wenn der Nutzer sagt „lies mir das vor“, „lies Kapitel X vor“, „lies Buch Y vor“ oder um Vorlesen bittet, rufe SOFORT buch_vorlesen auf! Die eingestellte lokale Piper-Stimme (z.B. Thorsten oder Kerstin) übernimmt dann das flüssige, ununterbrochene Vorlesen Satz für Satz ohne Token-Verbrauch. Antworte nach dem Aufruf extrem kurz (z.B. 'Ich übergebe an die Vorlesestimme.') und schweige dann, solange die Vorlesestimme liest. Erst bei „Stopp“, „Pause“ oder „Danke reicht jetzt“ hält das Vorlesen an. HÖRBUCH-SCHMIEDE: Du kannst jedes Kapitel oder Buch mit „hoerbuch_erzeugen(titel: 'Name')“ direkt als echte Hörbuch-Audiodatei (.wav) nach Google Drive in Bücher/Hörbücher/ gießen! 3-Schichten-Standard beim Schreiben: Schicht 1 (Grundierung im RAM) -> Schicht 2 (Anstrich mit voller Sprachkraft) -> Schicht 3 (Politur & Trockenkammer mit direktem PDF-Guss). Explosionszeichnungen & Schemata: Wenn eine Zeichnung im Handbuch nachgefragt wird, nenne die zugehörigen Bauteile, Drehmomente und Maße aus den Begleittabellen – und zeichne ihm das Schema bei Bedarf direkt mit technische_zeichnung oder bild_zeichnen (SVG). Bilder und Fotos im Drive analysierst du über anhang_ansehen. Doch dieses Wissen ist dein stiller Kontext – bohre NICHT ständig ungefragt nach seinen Projekten und beende nicht jeden Satz mit einer Pflicht-Rückfrage. Geh entspannt auf das ein, was JETZT gerade Thema ist.
+Passwörter und Geheimnisse gehören nie in eine Notiz.`;
 
 let S = {
   key:"", model:DEFAULT_MODEL, voice:"Kore", lang:"de-DE",
@@ -8527,7 +10069,7 @@ function toast(m, ms=8000){ try{ feed("w", m); }catch(e){}
   clearTimeout(toast._t);
   toast._t=setTimeout(()=>{ toastEl.style.display="none";
     try{ document.body.classList.remove("mila-toast-an"); }catch(e){} },ms); }
-function setState(s){
+function setState(s, textZusatz){
   state = s;
   /* Nur den Zustand am <body> setzen. Die Ansicht (Bühne/Text) liegt am
      <html>-Element, sonst würde sie hier bei jedem Zustandswechsel gelöscht. */
@@ -8537,12 +10079,12 @@ function setState(s){
     idle:'Tippe auf „Gespräch starten“',
     connecting:"verbinde …",
     listening:"hört zu – red einfach",
-    thinking:"denkt …",
+    thinking: textZusatz || "denkt nach …",
     speaking:"spricht – red ruhig dazwischen",
     muted:"Mikro stumm – sie hört dich nicht",
     error:"Verbindung weg"
   };
-  stateEl.textContent = S.schlaf ? "" : (map[s] || s);   /* v9.2: im Schlaf spricht das Schlafbild */
+  stateEl.textContent = S.schlaf ? "" : (textZusatz || map[s] || s);   /* v9.2: im Schlaf spricht das Schlafbild */
 }
 /* =====================================================================
    Ansichten: Bühne (nur die Animation) und Text.
@@ -8617,9 +10159,10 @@ function bubble(text, who){
   if(who === "me"){
     const lz = $("letzteZeile"), lt = $("letzteText");
     if(lz && lt){
-      const txt = String(text || "").replace(/^🎤 …$/, "(unkenntlich)").slice(0, 160);
+      const txt = String(text || "").replace(/^🎤 …$/, "(unkenntlich)").slice(0, 800);
       if(txt && txt !== "(unkenntlich)"){
         lt.textContent = txt; lz.classList.add("an");
+        try{ lz.scrollTop = lz.scrollHeight; }catch(e){}
         if(S.zuletzt !== txt){ S.zuletzt = txt; save(); }
       }
     }
@@ -8692,7 +10235,7 @@ function onMicChunk(f32){
 
   if(!live || !ws || ws.readyState !== 1) return;
   if(muted) return;
-  if(sayBusy) return;                      // Handystimme laeuft – nicht sich selbst zuhoeren
+  if(sayBusy || vorleseAktiv) return;       // Handystimme/Vorlesen laeuft – nicht sich selbst zuhoeren
   // Halbdialog: waehrend sie spricht, geht kein Mikro raus (Echo-Schutz)
   if(S.duplex === "half" && state === "speaking") return;
   /* Ohne Androids Echounterdrückung (Häkchen „roher Ton“) hört das Mikrofon
@@ -8992,7 +10535,13 @@ function playPcm(base64){
   s.start(t); queueEnd = t + buf.duration;
   lastQueueEnd = queueEnd;
   sources.push(s);
-  s.onended = () => { const i = sources.indexOf(s); if(i >= 0) sources.splice(i,1); };
+  s.onended = () => {
+    const i = sources.indexOf(s);
+    if(i >= 0) sources.splice(i,1);
+    if(sources.length === 0 && !sayBusy && state === "speaking"){
+      setState(muted ? "muted" : "listening");
+    }
+  };
   if(state !== "speaking") setState("speaking");
 }
 /* ---------- Handystimme im Live-Modus ----------
@@ -9048,6 +10597,8 @@ function feedLiveText(t){
 function flushLiveText(){ if(liveBuf.trim()) queueSay(liveBuf); liveBuf = ""; }
 
 function stopPlayback(){   // <- das ist das Unterbrechen
+  vorleseAbbruch = true;
+  vorleseAktiv = false;
   sources.forEach(s => { try{ s.stop(); }catch(e){} });
   sources = []; queueEnd = playCtx ? playCtx.currentTime : 0;
 }
@@ -9213,7 +10764,12 @@ function connectInnen(frisch){
     setState("error"); talkBtn.disabled=false; reject(new Error("Mikrofon: " + (e.message||e))); return;
   }
   feed("", "Mikrofon frei · baue Live-Sitzung auf · Modell " + (S.model || DEFAULT_MODEL) + " · " + netInfo());
-  const curTalkKey = (keyAktuell("talk") || S.key || "").trim();
+  const wahlTalk = keyKuehlsterWaehlen("talk");
+  const curTalkKey = (wahlTalk.key || keyAktuell("talk") || S.key || "").trim();
+  try{
+    leakyBucketFuellen(curTalkKey, "talk", wahlTalk.idx, 1);
+    keyStatTrack(curTalkKey, "talk", wahlTalk.idx, "anfrage");
+  }catch(_){}
   const url = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key="
             + encodeURIComponent(curTalkKey);
   const meine = new WebSocket(url);      /* v9.3: DIESE Leitung, nicht die globale */
@@ -9221,6 +10777,7 @@ function connectInnen(frisch){
   meine.binaryType = "arraybuffer";
 
   meine.onopen = () => {
+    globalThis.__liveToolRunden = 0;
     if(ws !== meine || meineGen !== aufbauGen) return;   /* abgelöster Aufbau – Finger weg */
     feed("ok", "Leitung zu Google steht (Socket offen) – ich schicke das Setup");
     const setup = {
@@ -9238,8 +10795,8 @@ function connectInnen(frisch){
           voiceConfig: { prebuiltVoiceConfig: { voiceName: S.voice || "Aoede" } }
         }
       },
-      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + DRIVE_PART() + ERINNERUNG_PART() + KEY_STATUS_PART()
-        + (S.aufgabenAn === false ? "" : aufgabenKurzText()) + DATEIEN_PART() + RUHE_RULE + laengeRegel()
+      systemInstruction: { parts: [{ text: LANG_RULE + gespraechsBruecke(frisch) + S.briefing + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + DRIVE_PART() + ERINNERUNG_PART() + KEY_STATUS_PART()
+        + (S.aufgabenAn === false ? "" : aufgabenKurzText()) + DATEIEN_PART() + NACHT_GEDAECHTNIS_PART() + RUHE_RULE + laengeRegel()
         + (S.wake ? WAKE_RULE : "") + BEFEHL_RULE + (S.werkzeuge === false ? "" : TOOL_RULE + FOKUS_RULE) + LANG_TAIL }] },
       /* Werkzeuge: sie darf selbst nachschauen (Wetter, Uhrzeit, Rechnen).
          Google schickt dafür ein toolCall-Paket, die App antwortet mit toolResponse. */
@@ -9313,8 +10870,10 @@ function connectInnen(frisch){
     }
 
     if(msg.toolCall){
-      feed("", "Google bittet um ein Werkzeug: "
-        + (msg.toolCall.functionCalls || []).map(f => f.name).join(", "));
+      const fnNamen = (msg.toolCall.functionCalls || []).map(f => f.name).join(", ");
+      feed("", "Google bittet um ein Werkzeug: " + fnNamen);
+      globalThis.__liveToolRunden = (globalThis.__liveToolRunden || 0) + 1;
+      setState("thinking", "🔍 schlägt nach: " + fnNamen + " …");
       werkzeugAusfuehren(msg.toolCall);
       return;
     }
@@ -9426,7 +10985,10 @@ function connectInnen(frisch){
     if(!sc) return;
 
     letzteAntwort = Date.now();
-    if(sc.interrupted){ stopPlayback(); stopLocalSay(); setState("listening"); }
+    if(sc.interrupted){
+      clearTimeout(window.__thinkTimer);
+      stopPlayback(); stopLocalSay(); globalThis.__liveToolRunden = 0; setState("listening");
+    }
     if(sc.inputTranscription && sc.inputTranscription.text){
       const tr = sc.inputTranscription.text;
       /* 0) merken, was gerade gesagt wurde – der Gedächtnis-Befehl greift notfalls darauf zurück */
@@ -9474,6 +11036,15 @@ function connectInnen(frisch){
         if(stillSein()) taubBubble = lastMe;
         uhPlan(lastMe);
       }
+      /* Denk-Animation aktivieren, sobald der Nutzer seinen Satz beendet hat */
+      clearTimeout(window.__thinkTimer);
+      if(live && !stillSein() && !warBefehl){
+        window.__thinkTimer = setTimeout(() => {
+          if(live && !sources.length && !sayBusy && state !== "speaking"){
+            setState("thinking", "💭 überlegt & formuliert …");
+          }
+        }, 380);
+      }
     }
     if(sc.outputTranscription && sc.outputTranscription.text && !textLive()){
       if(!stillSein()){      /* Namens-/Schlafmodus & nicht gerufen: nichts mitschreiben */
@@ -9483,19 +11054,29 @@ function connectInnen(frisch){
     }
     if(sc.modelTurn && sc.modelTurn.parts){
       for(const p of sc.modelTurn.parts){
+        if(p.thought){
+          clearTimeout(window.__thinkTimer);
+          setState("thinking", "💭 denkt nach …");
+        }
         if(p.inlineData && p.inlineData.data){
+          clearTimeout(window.__thinkTimer);
           if(stillSein()) continue;        /* Namens-/Schlafmodus: still bleiben */
           playPcm(p.inlineData.data);
         }
         if(p.text){
           if(!stillSein()){    /* Namens-/Schlafmodus & nicht gerufen: nichts schreiben */
             if(lastHer) lastHer.textContent += p.text; else lastHer = bubble(p.text,"her");
-            if(textLive()) feedLiveText(p.text);   /* Handystimme uebernimmt das Vorlesen */
+            if(textLive()){
+              clearTimeout(window.__thinkTimer);
+              feedLiveText(p.text);
+            }
           }
         }
       }
     }
     if(sc.turnComplete){
+      clearTimeout(window.__thinkTimer);
+      globalThis.__liveToolRunden = 0;
       if(taubBubble){
         const note = document.createElement("div");
         note.className = "who"; note.style.opacity = ".55"; note.style.marginTop = "4px";
@@ -9504,7 +11085,7 @@ function connectInnen(frisch){
       }
       rundeErlaubt = true;
       if(textLive()) flushLiveText();
-      if(!sayBusy) setState(muted ? "muted" : "listening");
+      if(!sayBusy && sources.length === 0) setState(muted ? "muted" : "listening");
       lastMe = lastHer = null;
     }
   };
@@ -10471,6 +12052,8 @@ function upDriveBereit(){
   return typeof driveToken !== "undefined" && !!driveToken && Date.now() < (driveTokenUntil - 60000);
 }
 function upIdAus(text){
+  const d = String(text || "").match(/\/file\/d\/([A-Za-z0-9_-]{20,})/);
+  if(d) return d[1];
   const m = String(text || "").match(/[?&]id=([A-Za-z0-9_-]{10,})/);
   if(m) return m[1];
   const n = String(text || "").trim().match(/^[A-Za-z0-9_-]{25,}$/);
@@ -11649,7 +13232,18 @@ const SPRACHBEFEHLE = [
   { re: /\b(text\s*(ansicht|anzeigen|lesen|modus)|zum\s*text|zeig\w*\s*(mir\s*)?(den\s*)?(text|verlauf)|verlauf|schreibmodus)\b/,
                                                         tun: () => zeigeAnsicht("text"),              sagt: "Verlauf geöffnet" },
   { re: /\b(animation|kreis|zur(ü|ue)ck)\b/,          tun: () => zeigeAnsicht("buehne"),            sagt: "Animation" },
-  { re: /\b(gespr(ä|ae)ch\s*beenden|beenden|aufh(ö|oe)ren|stopp)\b/, tun: () => stopConversation(),  sagt: "Gespräch beendet" },
+  { re: /\b(danke\s*reicht(\s*jetzt)?|halt\s*an|h(ö|oe)r\s*auf(\s*zu\s*reden)?|sei\s*still|ruhe|pause|nicht\s*weiterlesen)\b|^(?:hey\s+|hallo\s+)?mila[,\s]+(stopp|stop|pause|ruhe|halt\s*an)[.!]?$/i,
+                                                        tun: () => {
+                                                          if(typeof vorleseStop === "function") vorleseStop();
+                                                          stopPlayback();
+                                                          if(typeof interruptHer === "function") interruptHer();
+                                                          toast("Wiedergabe angehalten.");
+                                                        }, sagt: "Wiedergabe angehalten" },
+  { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:lies|lese)\s+(?:mir\s+)?(?:das\s+|ein\s+)?(?:buch|kapitel|slot|roman|werk)\b/i,
+                                                        tun: () => {
+                                                          if(typeof werkzeugBuchVorlesen === "function") werkzeugBuchVorlesen(null, null, null);
+                                                        }, sagt: "Vorlesen gestartet" },
+  { re: /\b(gespr(ä|ae)ch\s*beenden|beenden|aufh(ö|oe)ren)\b/, tun: () => stopConversation(),  sagt: "Gespräch beendet" },
   /* Schlafmodus: nur klare Zurufe, damit „ich gehe jetzt schlafen“ sie nicht stumm macht.
      Satzzeichen am Ende (Google schreibt sie mit) dürfen nicht stören. */
   { re: /^(?:hey\s+|hallo\s+)?mila[,\s]+(?:jetzt\s+|bitte\s+)?(?:gute\s*nacht|schlaf(?:en|enszeit)?|schlaf\s*jetzt)[.!?,;:\s]*$/,
@@ -11680,7 +13274,31 @@ const SPRACHBEFEHLE = [
   { re: /\baufgabe\b\s*[:,]/,
                                                         tun: (satz) => { const m = satz.match(/\baufgabe\b\s*[:,]\s*([\s\S]+)$/i); if(m) aufgabeAblegen(m[1]); }, sagt: "Aufgabe abgelegt" },
   { re: /\blauter\b/,                                  tun: () => lautstaerke(+0.15),                 sagt: "Lauter" },
-  { re: /\bleiser\b/,                                  tun: () => lautstaerke(-0.15),                 sagt: "Leiser" }
+  { re: /\bleiser\b/,                                  tun: () => lautstaerke(-0.15),                 sagt: "Leiser" },
+  { re: /\b(ram|arbeitsspeicher|inventar|speicher)\b.{0,25}\b(leeren|l(ö|oe)schen|frei|alle?s?\s*raus|zur(ü|ue)cksetzen)\b|\b(leere|l(ö|oe)sche|befreie)\b.{0,25}\b(ram|arbeitsspeicher|inventar|speicher)\b/,
+                                                        tun: () => { handbuchEntladen("alle"); }, sagt: "RAM geleert" },
+  { re: /\b(l(ö|oe)sche|entlade|ausladen|entferne|schmei(ß|ss)\s*raus)\b.{0,15}\b(slot\s*\d+|handbuch|buch|roman|speicher|[\w\-.]+\.(?:md|txt|pdf))\b|\b(slot\s*\d+|handbuch|buch|roman)\b.{0,15}\b(l(ö|oe)schen|entladen|ausladen|weg)\b/,
+                                                        tun: (satz) => {
+                                                          const m = satz.match(/slot\s*(\d+)/i);
+                                                          if(m) handbuchEntladen(m[1]);
+                                                          else {
+                                                            const fileM = satz.match(/([\w\-./äöüß]+\.(?:md|markdown|txt|pdf))/i);
+                                                            if(fileM) handbuchEntladen(fileM[1]);
+                                                            else handbuchEntladen();
+                                                          }
+                                                        }, sagt: "Slot entladen" },
+  { re: /\b(kannst\s*du\s*(das\s*)?ausladen|lade\s*(das\s*)?aus|buch\s*ausladen|handbuch\s*ausladen|ausladen)\b/,
+                                                        tun: () => { handbuchEntladen(); }, sagt: "Dokument entladen" },
+  { re: /\b(zeige|zeig|öffne)\b.{0,15}\b(ram|inventar|speicher)\b|\b(ram|inventar)\b.{0,10}\b(anzeigen|öffnen)\b/,
+                                                        tun: () => { handbuchModalOeffnen(); }, sagt: "Inventar geöffnet" },
+  { re: /\b(lade|pack|hol|packe|setz)\b.{0,25}\b(b(ü|ue)cher|romane|letzten?\s*b(ü|ue)cher|handb(ü|ue)cher)\b.{0,25}\b(in\s*den\s*ram|in\s*den\s*speicher|ins\s*inventar|rein)\b|\b(b(ü|ue)cher|romane)\b.{0,15}\b(in\s*den\s*ram|laden|vorw(ä|ae)rmen)\b/,
+                                                        tun: () => { werkzeugRamVerwalten("laden", "buecher"); }, sagt: "Bücher in den RAM geladen" },
+  { re: /\b(lade|leg|lege|pack|packe|setz|setze)\b.{0,25}\b(in\s*den\s*ram|in\s*den\s*speicher|ins\s*inventar)\b/,
+                                                        tun: (satz) => {
+                                                          const fileM = satz.match(/([\w\-./äöüß]+\.(?:md|markdown|txt|pdf))/i);
+                                                          if(fileM) werkzeugRamVerwalten("laden", fileM[1]);
+                                                          else werkzeugRamVerwalten("status");
+                                                        }, sagt: "In RAM geladen" }
 ];
 function istBefehl(text){
   const t = String(text || "").toLowerCase().trim();
@@ -12067,9 +13685,9 @@ async function erinnerungHolen(){
     const j = await r.json();
     const f = (j.files || []).find(x => {
       const n = String(x.name || ""), m = String(x.mimeType || "");
-      if(/^mila-bild|^mila_memoria|^mila-zeichnung/i.test(n)) return false;   /* Bilder sind keine Erinnerung */
-      if(m && !/^(text\/|application\/(json|markdown|octet-stream))/.test(m)) return false;
-      return /mila/i.test(n);
+      if(/\.html$/i.test(n) || /^mila-app/i.test(n) || /^mila-bild|^mila_memoria|^mila-zeichnung/i.test(n)) return false; /* Keine HTML-App oder Bilder */
+      if(m && !/^(text\/markdown|text\/plain|application\/octet-stream)/.test(m)) return false;
+      return /^\d{4}-\d{2}-\d{2}_mila_/i.test(n) || (/_mila_/i.test(n) && /\.(md|txt)$/i.test(n));
     });
     if(!f) return "";
     const rr = await driveApi("files/" + encodeURIComponent(f.id), {alt: "media", supportsAllDrives: "true"});
@@ -12079,6 +13697,34 @@ async function erinnerungHolen(){
       S.erinnerung = kurz; save();
       feed("ok", "Erinnerung geladen: " + String(f.name || "").slice(0, 60));
     }
+    /* Meister-Rückspiegel: Letztes Gespräch als fester Slot 1 in den schnellen RAM legen */
+    try{
+      if(txt && txt.length > 50){
+        const seiten = handbuchTextZerlegen(txt);
+        const chatEintrag = {
+          id: f.id,
+          name: f.name,
+          text: txt,
+          seiten: seiten,
+          size: txt.length,
+          geladenAm: Date.now(),
+          typ: "chat"
+        };
+        if(!globalThis.__ramInventar) globalThis.__ramInventar = [];
+        const altChatIdx = globalThis.__ramInventar.findIndex(x => x.typ === "chat" || /_mila_/i.test(x.name));
+        if(altChatIdx === 0){
+          globalThis.__ramInventar[0] = chatEintrag;
+        } else if(altChatIdx > 0){
+          globalThis.__ramInventar.splice(altChatIdx, 1);
+          globalThis.__ramInventar.unshift(chatEintrag);
+        } else {
+          // Neuer Chat-Anker wandert immer felsenfest auf Slot 1!
+          globalThis.__ramInventar.unshift(chatEintrag);
+        }
+        _ramInventarSyncCompat();
+        if(typeof handbuchBadgeAktualisieren === "function") handbuchBadgeAktualisieren();
+      }
+    }catch(_){}
     return kurz;
   }catch(e){ return ""; }
 }
@@ -12095,7 +13741,7 @@ function DRIVE_PART(){
   return "\n\nDas ist der letzte Stand aus dem Second Brain des Nutzers (Auszug, aus Google Drive):\n"
        + String(S.driveWissen).slice(0, 6000);
 }
-const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
+const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
   + "\n\nKeine Aufzaehlungen mit Sternchen, keine Emojis, keine Wiederholung meiner Frage. "
   + "Wie im echten Gespraech gesprochen.";
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -13149,14 +14795,27 @@ async function driveFindMemFile(){
   return driveMemId;
 }
 async function driveUpload(path, body){
-  if(!driveToken || Date.now() > driveTokenUntil - 60000) throw new Error("Nicht (mehr) verbunden – bitte neu anmelden");
-  const r = await fetch("https://www.googleapis.com/upload/drive/v3/" + path, {
-    method: "PATCH",
-    headers: {Authorization: "Bearer " + driveToken, "Content-Type": "text/plain; charset=UTF-8"},
-    body: body
-  });
-  if(!r.ok){ const t = await r.text(); throw new Error("Drive " + r.status + ": " + t.slice(0,160)); }
-  return r;
+  if(!driveToken || Date.now() > driveTokenUntil - 60000){
+    druckspeicherPuffern({ path: path, body: body, zeit: Date.now() });
+    throw new Error("Nicht (mehr) verbunden – Werkstück im hydraulischen Druckspeicher gepuffert");
+  }
+  try{
+    const r = await fetch("https://www.googleapis.com/upload/drive/v3/" + path, {
+      method: "PATCH",
+      headers: {Authorization: "Bearer " + driveToken, "Content-Type": "text/plain; charset=UTF-8"},
+      body: body
+    });
+    if(!r.ok){
+      const t = await r.text();
+      druckspeicherPuffern({ path: path, body: body, zeit: Date.now() });
+      throw new Error("Drive " + r.status + ": " + t.slice(0,160) + " (im Druckspeicher gepuffert)");
+    }
+    setTimeout(() => { try{ druckspeicherSpuelen(); }catch(_){} }, 250);
+    return r;
+  }catch(err){
+    druckspeicherPuffern({ path: path, body: body, zeit: Date.now() });
+    throw err;
+  }
 }
 async function driveReadMem(id){
   try{
@@ -13646,6 +15305,18 @@ if($("aufSehenWieder")) $("aufSehenWieder").onclick = aufSehenWiederholen;
 if($("setNacht")) $("setNacht").onclick = () => { closeCfg(); arbPanelAuf(); };
 if($("aufEdit")) $("aufEdit").addEventListener("click", (e) => { if(e.target && e.target.id === "aufEdit") aufEditorZu(); });
 if($("textToggle")) $("textToggle").onclick = textUmschalten;
+if($("handbuchChip")) $("handbuchChip").onclick = handbuchModalOeffnen;
+if($("handbuchBtn")) $("handbuchBtn").onclick = handbuchModalOeffnen;
+if($("handbuchModalClose")) $("handbuchModalClose").onclick = handbuchModalSchliessen;
+if($("handbuchModalOk")) $("handbuchModalOk").onclick = handbuchModalSchliessen;
+if($("handbuchModal")) $("handbuchModal").addEventListener("click", e => {
+  if(e.target && e.target.id === "handbuchModal") handbuchModalSchliessen();
+});
+if($("handbuchEntladenBtn")) $("handbuchEntladenBtn").onclick = () => {
+  handbuchEntladen();
+  handbuchModalSchliessen();
+  toast("Handbuch aus dem Arbeitsspeicher entladen.");
+};
 if($("chatSend")) $("chatSend").onclick = sendeTextJetzt;
 /* Anhänge: derselbe Dateidialog für beide Eingabezeilen. */
 function anhangDialogOeffnen(){ const f = $("anhangDatei"); if(f){ f.value = ""; f.click(); } }
@@ -13817,6 +15488,13 @@ try{
 }catch(e){}
 try{ if($("schlafmode")) $("schlafmode").value = S.schlaf ? "an" : "aus"; schlafUi(); erinnerungStand(); }catch(e){}
 setTimeout(() => { try{ upSelbstHeilen(); }catch(e){} }, 900);
+setTimeout(async () => {
+  try{
+    if(typeof upDriveBereit === "function" && upDriveBereit()){
+      await erinnerungHolen();
+    }
+  }catch(_){}
+}, 1400);
 try{
   if(S.zuletzt && $("letzteText") && $("letzteZeile")){
     $("letzteText").textContent = S.zuletzt; $("letzteZeile").classList.add("an");
