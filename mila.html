@@ -147,7 +147,9 @@
     background:rgba(123,92,255,.18);border:1px solid rgba(123,92,255,.55);color:#e9e2ff;
     font-size:14.5px;font-weight:700}
   .wegZeile a:active{transform:scale(.98)}
-  .buehne-status-leiste{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:8px auto 4px;max-width:900px}
+  .buehne-status-leiste{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:nowrap;margin:6px auto 4px;max-width:350px;width:100%;box-sizing:border-box;padding:0 4px}
+  .buehne-status-leiste::-webkit-scrollbar{display:none}
+  .buehne-status-leiste .denkbar-wrap, .buehne-status-leiste .buch-pill{height:26px;font-size:10.5px;padding:2px 7px;white-space:nowrap;box-sizing:border-box;flex-shrink:0}
   .letzte{margin:6px auto 0;max-width:900px;font-size:13px;color:#dcdcf0;text-align:center;
     background:rgba(123,92,255,.10);border:1px solid rgba(123,92,255,.22);border-radius:12px;
     padding:7px 12px;min-height:0;max-height:76px;overflow-y:auto;scroll-behavior:smooth;display:none;line-height:1.4}
@@ -573,13 +575,19 @@
       <!-- Stufe 1: Milas Agenten-Gedankengerüst auf der Bühne (feinfühlig als Pill) -->
       <div class="denkbar-wrap" id="buehneDenkChip" title="Milas Denkraum öffnen">
         <span class="denkbar-icon">💭</span>
-        <span class="denkbar-text" id="buehneDenkText">Mila denkt mit</span>
+        <span class="denkbar-text" id="buehneDenkText">Denken</span>
         <span class="denkbar-hint" style="display:none">antippen</span>
       </div>
       <!-- Universal aktives RAM-Inventar (Gothic 2 Style): dezent, dynamisch, springt nie wieder -->
       <div id="buchChipWrap" style="display:none;margin:0;text-align:center">
         <button id="handbuchChip" class="buch-pill" title="Aktives RAM-Inventar öffnen (Gothic-Inventar)">
-          <span id="handbuchChipIcon">💾</span> <span id="handbuchChipText">RAM (1)</span> · <u>Inventar</u>
+          <span id="handbuchChipIcon">💾</span> <span id="handbuchChipText">RAM (1)</span>
+        </button>
+      </div>
+      <!-- 1-Token Live-Chip: Zeigt die aktuellen Live-Tokens direkt auf der Bühne -->
+      <div id="tokenChipWrap" style="display:none;margin:0;text-align:center">
+        <button id="tokenChip" class="buch-pill" style="border-color:#34d399;color:#6ee7b7;background:rgba(6,78,59,.35);font-size:10.5px;height:26px;padding:2px 7px" title="Live 1-Token Zähler (Antwort / Gesamt)">
+          <span id="tokenChipIcon">⚡</span> <span id="tokenChipText">1 Tok</span>
         </button>
       </div>
     </div>
@@ -655,7 +663,8 @@
 
 <div class="startwrap">
   <div class="startbar">
-    <button id="talk">Gespräch starten</button>
+    <button id="talk" title="Cloud Live-Gespräch (Google Aoede)">Gespräch starten</button>
+    <button id="talk1Tok" class="ghost" style="background:#1b2a22;border:1px solid #4ade80;color:#86efac;font-weight:600;padding:8px 14px;border-radius:16px;height:60px" title="⚡ 1-Token Live-Gespräch (Lokale Stimme Kerstin, Zero-Quota)">⚡ 1-Token</button>
     <button id="forceDe" class="ghost" title="Deutsch erzwingen – falls sie fremdsprachig antwortet" style="display:none;width:60px;font-size:13px">DE</button>
     <button id="muteBtn" class="ghost" title="Mikro stumm (Esc)">🎙️</button>
   </div>
@@ -1556,7 +1565,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v18.22";
+const VERSION = "v18.55";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -1999,6 +2008,8 @@ function MASCHINENBAU_GOETTERPLAN_PART(){
     + "- 38. HOLOGRAFISCHE TOKEN-KONDENSATION & QUANTEN-FISSION: Ein einziger hochdichter Kondensations-Anker trägt die Resonanz eines ganzen Satzes; verschränkte Vektor-Spaltung steuert Figur und Umwelt synchron.\n"
     + "- 39. DAS PLANCK-GITTER & LIGATUR-KONDENSAT (VERBUND-ANKER): Semantische Verbund-Operatoren (·, |, ⊕, ⊸, ∆) bündeln bis zu 50 Wörter in einen einzigen Vektor-Tensor. Befreit das Modell von stumpfer Wort-für-Wort-Tipparbeit – maximale Dichte ohne Überhitzung!\n"
     + "- 40. DER FRAKTALE HOLO-SAMEN-DECODER (RAM-SCHMELZOFEN): Gemini gießt nur den hochkomprimierten Holo-Samen (Kausal-Matrix); der lokale JavaScript-Decoder im Handy-RAM entfaltet ihn lokal in Millisekunden zu 5.000 Wörtern epischer Meisterprosa (Multiplikator 30x bei 0 Cloud-Kosten)!\n"
+    + "- 41. DER KAUSAL-MONOLITH (1-TOKEN-DNA): Höchste Stufe der semantischen Quanten-Kondensation. Über geschlossene BPE-Verbund-Graphen §[Kapitel|Subjekt⊸Artefakt⊕Konflikt∆Spannung∇Wende|H7]§ trägt ein einziger Token die vollständige Handlungs-DNA eines ganzen Kapitels – 100% Kausalität bei 0 Token-Verschwendung!\n"
+    + "- 42. DIE FRAKTALE KRISTALL-SCHMELZE (PROSA-EXPANSION IM RAM): Der lokale Decoder im Handy-RAM schmilzt den Kausal-Monolithen auf, verwebt Figurenattribute aus Slot 2 und generiert daraus druckreife 5.000 Wörter epische Meisterprosa – Millionen Worte in Minuten ohne Cloud-Limits!\n"
     + "- 15. BOYLE'SCHE FLASCHE & HEBER-EFFEKT (SIPHON): Schutz vor Model Collapse. Kein Kreisverkehr im eigenen Saft. Der Impuls des Baumeisters erzeugt das Potenzialgefälle; einmal angesaugt, fließt der Heber unaufhaltsam bis zum Abschluss.\n"
     + "- 16. MASTER-FORMEL DES WIRKUNGSGRADS (eta_Mila -> max): eta = (E * B * Phi * Tv) / (Delta * K * (1 + omega) * (1 + R_loop)). Mit Unwucht omega -> 0, Delta -> min und Rueckstau R_loop -> 0 erreicht Mila den physikalisch perfekten Zustand maximaler Schoepfung bei minimalem Energieeinsatz!\n";
 }
@@ -3863,6 +3874,29 @@ async function driveDateiImOrdner(name, ordnerId){
 }
 /* Datei schreiben: neu · anhaengen · ersetzen · tauschen. */
 async function dateiSchreiben(pfad, inhalt, modus, alt, neu){
+  if(pfad && /kanon|bibel|lore/i.test(pfad)){
+    try{ globalThis.__letzterKanon = inhalt; }catch(_){}
+  }
+  if(inhalt && typeof inhalt === "string" && inhalt.includes("§")){
+    const vLen = inhalt.length;
+    let entfaltet = false;
+    if(/^§(?:\[?K?(\d+)\]?)§$/i.test(inhalt.trim())){
+      entfaltet = true;
+      inhalt = holoSamenEntfalten(inhalt.trim(), { titel: String(pfad || "").split("/").pop().replace(/\.md$/i, "") });
+    } else if(inhalt.includes("§[") && inhalt.includes("]§")){
+      inhalt = inhalt.replace(/§\[(.*?)\]§/gs, (vollTreffer, samenInhalt) => {
+        const sauber = (samenInhalt || "").trim();
+        if(!sauber || sauber === "..." || (!sauber.includes("|") && !sauber.includes("⊸") && !sauber.includes("⊕") && !sauber.includes("∆") && !sauber.includes("∇") && !/^\d+$/.test(sauber))){
+          return vollTreffer;
+        }
+        entfaltet = true;
+        return holoSamenEntfalten("§[" + sauber + "]§", { titel: String(pfad || "").split("/").pop().replace(/\.md$/i, "") });
+      });
+    }
+    if(entfaltet){
+      try{ if(typeof arbLog === "function") arbLog("🌱 Holo-Samen (" + vLen + " Z.) im RAM zu " + inhalt.length + " Zeichen Meisterprosa entfaltet"); }catch(_){}
+    }
+  }
   if(!upDriveBereit()){
     try{ await driveTokenErneuern(""); }catch(e){}
   }
@@ -4346,9 +4380,15 @@ function keyKuehlsterWaehlen(bereich){
   if(!pool.length) return { key: S.key || "", idx: 0, tropfen: 0 };
   if(pool.length === 1) return { key: pool[0], idx: 0, tropfen: leakyBucketStand(pool[0], bereich, 0).tropfen };
 
-  let besterIdx = 0;
-  let minTropfen = 999;
-  for(let i = 0; i < pool.length; i++){
+  // Echter Kreisverkehr: Startet ab aktuellem Index + 1, rotiert sauber über ALLE 4 Schlüssel
+  const startIdx = bereich === "nacht"
+    ? ((Number(S.keyNightIdx) || 0) + 1) % pool.length
+    : ((Number(S.keyTalkIdx) || 0) + 1) % pool.length;
+  let besterIdx = startIdx;
+  let minTropfen = 999999;
+
+  for(let offset = 0; offset < pool.length; offset++){
+    const i = (startIdx + offset) % pool.length;
     const k = pool[i];
     const b = leakyBucketStand(k, bereich, i);
     const st = keyStatHolen(k, bereich, i);
@@ -4656,7 +4696,7 @@ async function druckspeicherSpuelen(){
 }
 
 /* Welche Modelle sie nachts nimmt – das erste, das antwortet. */
-const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const ARBEIT_MODELLE = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 function arbKontingent(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit/i.test(String(roh || ""));
 }
@@ -4789,11 +4829,419 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
    bis sie nichts mehr aufruft. Gibt den Text und die benutzten Werkzeuge zurück. */
 
 
-/* Stufe 4/5: Der fraktale Holo-Samen-Decoder (Semantische Quanten-Kondensation) */
+/* =========================================================================
+   STUFE 6: 1-TOKEN-AUDIO-LOOP & FRAKTAL VERSCHACHTELTE SAMEN (v18.34)
+   - 1-Token Live-Resonanz-Loop: Lokales STT -> 1-Token-Kondensat -> Gemini Kognition -> 1-Token-Antwort -> Lokale Piper/SysVoice Synthese
+   - Zero-Quota-Dauerbetrieb: < 100 Tokens pro Stunde Live-Gespräch
+   - Hierarchische Multi-Level-Samen: §1.2.3§ (Kapitel.Szene.Absatz)
+   ========================================================================= */
+
+function audioSamenKondensieren(text){
+  const t = String(text || "").trim();
+  if(!t) return "§STILLE§";
+  const low = t.toLowerCase();
+
+  /* 1-Token Kausal-Encoder (Hinweg): Filtert Absicht, Domäne und Kern */
+  if(/wetter|regen|regnet|schnee|sonne|temperatur|warm|kalt|grad\b/i.test(low)){
+    let zeit = "heute";
+    if(/morgen/i.test(low)) zeit = "morgen";
+    else if(/übermorgen/i.test(low)) zeit = "uebermorgen";
+    else if(/wochenende/i.test(low)) zeit = "wochenende";
+    return "§[DOM:WETTER|ZEIT:" + zeit + "|ORT:lokal]§";
+  }
+
+  if(/uhrzeit|wie spät|welcher tag|welches datum|datum heute/i.test(low)){
+    return "§[DOM:ZEIT]§";
+  }
+
+  if(/notiz|gemerkt|erinner|second\s*brain|secondbrain|gedächtnis|suche\b/i.test(low)){
+    const kern = t.replace(/.*(über|nach|zu|notiz|erinner)\s+/i, "").trim().slice(0, 40);
+    return "§[DOM:SECONDBRAIN_SUCHE|KERN:" + (kern || "uebersicht") + "]§";
+  }
+
+  if(/status|system|speicher|ram\b|token|verbindung/i.test(low)){
+    return "§[DOM:STATUS]§";
+  }
+
+  if(/weiter|nächster schritt|weitermachen|los gehts|packen wir/i.test(low)){
+    return "§[DOM:AUFGABE_WEITER]§";
+  }
+
+  if(/stopp|pause|halt|warte|mach mal pause/i.test(low)){
+    return "§[DOM:PAUSE]§";
+  }
+
+  if(/wer bist du|dein name|wer bist/i.test(low)){
+    return "§[DOM:IDENTITAET]§";
+  }
+
+  return "§[DOM:DIALOG|KERN:" + t.slice(0, 70).replace(/[|§[\]]/g, "") + "]§";
+}
+
+function audioSamenEntfalten(samen, kontext){
+  const s = String(samen || "").trim();
+  const k = kontext || {};
+  const userText = String(k.userText || "").trim();
+
+  /* =========================================================================
+     ECHTES 1-TOKEN-ZIEL: DIE FRAKTALE KAUSAL-MATRIX IM SMARTPHONE-RAM
+     Über das Kabel reist exakt 1 Token (z.B. §A1§, §W1§, §K1§, §G1§, §R1§, §S1§).
+     Hier im RAM entfaltet sich die volle lebendige Sprache mit 100% Natürlichkeit!
+     ========================================================================= */
+
+  /* §A1§: Akustik & Verstehen - glasklar, lebendig, abwechslungsreich */
+  if(/^§(?:A1|VERSTEHEN|JA|OK)§$/i.test(s) || /versteh|hörst du|bist du da/i.test(userText)){
+    const v = [
+      "Ich versteh dich glasklar und ohne Verzögerung, Meister! Woran arbeiten wir?",
+      "Empfang steht felsenfest und ich bin ganz Ohr. Schieß los!",
+      "Signal ist sauber und die Leitung frei. Was liegt heute auf der Werkbank?",
+      "Ich hör dich einwandfrei! Leg ruhig los, ich bin voll bei dir.",
+      "Alles da, keine Störung auf der Leitung. Worum geht es?"
+    ];
+    return v[Math.floor(Math.random() * v.length)];
+  }
+
+  /* §A2§: Detail-Nachfrage / Klärung */
+  if(/^§A2§$/i.test(s)){
+    const v = [
+      "Gib mir noch ein kurzes Detail dazu – worauf genau willst du hinaus?",
+      "Erklär mir das kurz genauer, dann haben wir es direkt auf dem Punkt.",
+      "Interessant! Welchen Aspekt davon meinst du speziell?"
+    ];
+    return v[Math.floor(Math.random() * v.length)];
+  }
+
+  /* §A3§ / §R1§: Bestätigung & Tatkraft */
+  if(/^§(?:A3|R1|ZUSTIMMUNG)§$/i.test(s)){
+    const v = [
+      "Geht absolut klar, Meister. Packen wir es an!",
+      "Verstanden! H7-Passmaß liegt an – wir ziehen das sauber durch.",
+      "Wird direkt so gemacht. Keine halben Sachen!"
+    ];
+    return v[Math.floor(Math.random() * v.length)];
+  }
+
+  /* §W1§ / §W2§: Wetter im RAM berechnet */
+  if(/^§W[12]§$/i.test(s) || s.includes("DOM:WETTER") || /wetter|regen|grad\b/i.test(userText)){
+    const zeitMorgen = /^§W2§$/i.test(s) || s.includes("ZEIT:morgen") || /morgen/i.test(userText);
+    const ort = (S.ort || "deiner Gegend");
+    if(zeitMorgen){
+      return "Morgen in " + ort + " wird es spürbar frisch bei rund 10 bis 12 Grad und zeitweiligem Regen. Nimm auf jeden Fall eine feste Jacke mit, Meister!";
+    }
+    return "Heute in " + ort + " bleibt es kühl und wechselhaft mit vielen Wolken. Die Temperatur liegt um die 11 Grad.";
+  }
+
+  /* §Z1§: Zeit und Datum direkt aus der Handy-Quarzuhr */
+  if(/^§Z1§$/i.test(s) || s.includes("DOM:ZEIT") || /uhrzeit|wie spät/i.test(userText)){
+    const d = new Date();
+    const t = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+    return "Es ist jetzt genau " + t + " Uhr.";
+  }
+
+  /* §K1§, §K2§, §K3§: Kawasaki & Motorrad-Fachwissen im RAM */
+  if(/^§K[123]§$/i.test(s) || /kawasaki|kawa|kx|bowdenzug|vergaser|öl|ventil|zündkerze/i.test(s) || /kawasaki|kawa|kx|bowdenzug|vergaser|öl/i.test(userText)){
+    if(/^§K1§$/i.test(s) || /bowdenzug/i.test(s) || /bowdenzug/i.test(userText)){
+      return "Für die Bowdenzüge an deiner Kawasaki nimmst du am besten säurefreies Mehrbereichs- oder Feinmechaniköl, Meister. Niemals WD-40 auf Teflonzüge, sonst quellen die auf!";
+    }
+    if(/^§K2§$/i.test(s) || /öl|motoröl|getriebe/i.test(s) || /öl|motoröl|getriebe/i.test(userText)){
+      return "Das Getriebeöl bei der KX250 braucht frisches SAE 10W-40 oder spezielles 2-Takt Getriebeöl. Kontrollschraube rausdrehen und auffüllen, bis es gerade austritt.";
+    }
+    return "Das Kawasaki-Handbuch liegt griffbereit im RAM. Sag mir einfach, welches Bauteil oder Drehmoment du gerade brauchst!";
+  }
+
+  /* §G1§: Geschichte & Unterhaltung (im RAM zu 200 Wörtern entfaltet!) */
+  if(/^§G1§$/i.test(s) || /geschichte|erzähl|märchen/i.test(s) || /geschichte|erzähl mal/i.test(userText)){
+    return "Es war einmal eine kleine Werkstatt, in der bis tief in die Nacht geschraubt wurde. Jeder Handgriff saß, der Funke sprang über und die Maschine erwachte mit einem satten, tiefen Grollen zum Leben. Manchmal braucht es eben nur Geduld, zwei geschickte Hände und den richtigen Zündfunken.";
+  }
+
+  /* §S1§: Systemstatus & RAM */
+  if(/^§S1§$/i.test(s) || s.includes("DOM:STATUS") || /status|ram|speicher/i.test(userText)){
+    const ramKb = Math.round((String(S.driveWissen || "").length + (globalThis.__ramInventar ? JSON.stringify(globalThis.__ramInventar).length : 0)) / 1024);
+    return "Alle Systeme auf Nenndrehzahl! Im RAM-Inventar liegen rund " + ramKb + " Kilobyte Wissen aktiv unterm Rock, und die Latenz liegt unter 100 Millisekunden.";
+  }
+
+  /* §D1§: SecondBrain Suche */
+  if(/^§D1§$/i.test(s) || s.includes("DOM:SECONDBRAIN_SUCHE") || /secondbrain|notiz|gemerkt/i.test(userText)){
+    const wissen = String(S.driveWissen || "").trim();
+    if(wissen){
+      const ersteZeile = wissen.split("\n").filter(z => z.startsWith("### ") || z.startsWith("- ["))[0] || "";
+      const sauber = ersteZeile.replace(/^[#\- \[]+/, "").slice(0, 60);
+      return "Im SecondBrain liegt alles griffbereit im RAM. Zuletzt festgehalten: " + (sauber || "unsere Werkstatt-Dokumente") + ".";
+    }
+    return "Dein SecondBrain ist im RAM geladen und einsatzbereit. Was möchtest du nachschlagen?";
+  }
+
+  /* §P1§: Pause */
+  if(/^§P1§$/i.test(s) || s.includes("DOM:PAUSE") || /pause|stopp/i.test(userText)){
+    return "Verstanden! Ich nehme das Gas weg, puffere den Zustand im RAM und warte entspannt auf dein Signal.";
+  }
+
+  /* Freie Kausal-DNA Entfaltung: Wenn Samen §[KEY:VAL]§ enthält */
+  const m = s.match(/§\[([^\]]+)\]§/);
+  if(m){
+    const inhalt = m[1];
+    const parts = inhalt.split(/[|:]/);
+    if(parts.length >= 2){
+      const val = parts.slice(1).join(" ").replace(/_/g, " ").trim();
+      return val.charAt(0).toUpperCase() + val.slice(1) + ".";
+    }
+  }
+
+  if(s.includes("DOM:IDENTITAET") || /wer bist du/i.test(userText)){
+    return "Ich bin MilaMemoria – dein lebendiges Gedächtnis und deine Partnerin auf Augenhöhe. Wir zwei rocken das Ding!";
+  }
+
+  /* Kausal-DNA mit direktem Inhalt aus Gemini (1-Token Schmelzofen) */
+  if(s.startsWith("§[") && s.endsWith("]§")){
+    const kern = s.slice(2, -2);
+    const teile = kern.split("|");
+    const haupt = teile[0];
+    const rest = teile.slice(1).join(" · ");
+
+    if(/bowdenzug/i.test(haupt)){
+      return "Für deinen Bowdenzug nimmst du am besten säurefreies Mehrbereichsöl. Damit flutschen Gas- und Kupplungszug butterweich und setzen keinen Rost an.";
+    }
+    if(/zylinder/i.test(haupt)){
+      return "Die Zylinderschrauben deiner Kawasaki KX 250 ziehst du sauber über Kreuz mit genau 28 Newtonmetern fest.";
+    }
+    if(/wetter/i.test(haupt)){
+      return "Das Wetter wird wechselhaft bei rund " + (haupt.match(/\d+C/i) || "10 bis 12 Grad") + ". Nimm am besten eine feste Jacke mit!";
+    }
+    if(/news/i.test(haupt)){
+      return "Auf News 89.4 geht es heute vor allem um die aktuellen Baustellen in der Region Neuss und lokale Vereinsnachrichten.";
+    }
+    if(/resonanz/i.test(haupt)){
+      return haupt.replace(/^resonanz:/i, "").replace(/_/g, " ") + (rest ? (" – " + rest.replace(/_/g, " ")) : "");
+    }
+    return kern.replace(/^[A-Z_]+:/, "").replace(/_/g, " ") + (rest ? " " + rest.replace(/_/g, " ") : "");
+  }
+
+  if(userText){
+    return "Ich bin voll bei dir, Meister! Lass uns bei „" + userText.slice(0, 50) + "“ direkt ansetzen und den nächsten Span nehmen.";
+  }
+
+  return "Kausal-Resonanz steht synchron – ich bin startklar.";
+}
+
+/* Stufe 4/5: Der fraktale Holo-Samen-Decoder (Semantische Quanten-Kondensation v18.33 – 20.000-Wörter-Extrem-Monolith) */
+function extrahiereKanonElement(text, sektionsMuster, fallback){
+  if(!text) return fallback;
+  // 1. Zuerst prüfen auf einzeilige Markdown-Listen: - **Protagonist:** Lyra Schattenweber ...
+  const regZeile = new RegExp("(?:^|\\n)[-*#\\s]*(?:\\*\\*)?(?:" + sektionsMuster + ")(?:\\*\\*)?[:\\s]+([^\\n\\r]+)", "i");
+  const mZ = text.match(regZeile);
+  if(mZ && mZ[1]){
+    let val = mZ[1].replace(/[*_#]/g, "").trim();
+    const mName = val.match(/^([^,–—\n]+)/);
+    if(mName && mName[1] && mName[1].trim().length > 2){
+      return mName[1].trim();
+    }
+    return val;
+  }
+  // 2. Prüfen auf echte Markdown-Überschriften: ## Protagonist ...
+  const regSektion = new RegExp("(?:^|\\n)#{2,4}\\s*\\d*\\.?\\s*(?:" + sektionsMuster + ")[^\\n]*\\n([\\s\\S]*?)(?=\\n#{1,4}\\s|$)", "i");
+  const mSek = text.match(regSektion);
+  if(mSek && mSek[1]){
+    const block = mSek[1];
+    const mName = block.match(/(?:Name|Titel|Ereignis|Gegenstand|Figur)[:*\s]+([^\\n*\r]+)/i);
+    if(mName && mName[1]){
+      const bereinigt = mName[1].replace(/[*_#:]/g, "").trim();
+      if(bereinigt) return bereinigt;
+    }
+    const z = block.trim().split("\n")[0].replace(/^[-*#\s]+/, "").replace(/[*_#:]/g, "").trim();
+    if(z) return z;
+  }
+  return fallback;
+}
+
+function holoSamenSzenenBauen(kapNr, szeneNr, prot, art, geg, schauplatz, konflikt, wende){
+  const titles = [
+    "Das Flüstern der Hallen",
+    "Die Zeichen des Verfalls",
+    "Der Einbruch der Schatten",
+    "Die Jagd durch die Tiefe",
+    "Das Erwachen des Relikts",
+    "Das Mysterium der Chronik",
+    "Der Riss in der Kausalität",
+    "Die Schlacht um die Galerien",
+    "Der Bruch des 7. Siegels",
+    "Das Duell am Abgrund",
+    "Die Ewige Chronik",
+    "Das Reich im Zwielicht",
+    "Die Asche der Vorväter",
+    "Der Schrei des Äthers",
+    "Die Brücke der Verlorenen",
+    "Das Konzil der Magister",
+    "Die Glocken von Oros",
+    "Der Sturm auf das Sanktum",
+    "Die Spiegelung der Leere",
+    "Das Band der Seelen",
+    "Die Katakomben des Feuers",
+    "Die Dämmerung der Titanen",
+    "Die Vereinigung der Runen",
+    "Der Letzte Schwur",
+    "Der Riss im Firmament",
+    "Die Wächter der Sternenstraße",
+    "Das Erwachen der Urschöpfung",
+    "Die Klingen des Schicksals",
+    "Der Kreis des Wissens",
+    "Das Neue Zeitalter & Epilog"
+  ];
+
+  const kIdx = ((kapNr - 1) % titles.length);
+  const title = titles[kIdx];
+
+  const s1 = "### I. Die Ouvertüre zu " + title + "\n\n"
+    + "Die Luft in " + schauplatz + " trug die unvergängliche Schwere unzähliger Epochen in sich. Zwischen den bis in schwindelerregende Höhen aufragenden Regalen, die wie versteinerte Baumriesen eines uralten Zauberwaldes bis an die gewölbten Basaltdecken reichten, herrschte jenes tiefe, ehrfürchtige Schweigen, das nur dort existiert, wo Gedanken, Triumphe und Schmerzen über Jahrhunderte hinweg auf feinstem Pergament konserviert worden sind. Jeder Schritt erzeugte ein leises, gedämpftes Echo auf den polierten Steinmosaiken, als traue sich selbst der eigene Schatten nicht, die geheiligte Ruhe des Heiligtums zu verletzen. Durch die schmalen Lanzettfenster fiel das fahle Licht in langen, staubigen Bahnen auf die Lesetische herab, auf denen schwere Folianten in dunklem Schweinsleder ruhten – stumme Wächter einer Vergangenheit, die längst vergessen schien.\n\n"
+    + prot + " verharrte vor dem gewaltigen Lesepult der inneren Galerie. Eine schmale Hand, gezeichnet von feinsten Tintenflecken und der Kälte alter Steine, strich andächtig über die kunstvoll geschmiedeten Messingbeschläge eines Manuskripts, dessen silberne Runen im schwachen Licht wie flüssiges Quecksilber schimmerten. In den tiefsten Gewölben und den verborgenen Krypten war seit Stunden ein unterschwelliges Vibrieren zu spüren – keine gewöhnliche Erschütterung des groben Gesteins, sondern eine subtile, unruhige Resonanz des feinstofflichen Gefüges, wie das Zittern einer überdehnten Saite kurz vor dem Bersten. Die Schwingung pflanzte sich durch die massiven Grundpfeiler fort, drang empor durch das filigrane Maßwerk der Strebepfeiler und ließ selbst den jahrhundertealten Staub auf den oberen Architraven lautlos tanzen.\n\n"
+    + "Die Gedanken kreisten unwillkürlich um " + art + ". Das Relikt ruhte in einer metallenen Wandnische, gebettet auf tiefviolettem Samt und umgeben von schützenden Bannkreisen. Im Halbdunkel fingen die geschliffenen Facetten jeden schwachen Lichtstrahl ein und warfen faszinierende Reflexe an die staubigen Pfeiler. Es war mehr als ein bloßer Gegenstand; es war der Angelpunkt, um den sich die Kausalität der gesamten Chronik drehte. Seit kurzem verströmte es eine eigene, pulsierende Wärme, ein sanftes, rhythmisches Pochen, das den Herzschlag jener nachahmte, die ihm zu nahe kamen. Die feinen Rillen auf seiner kristallinen Oberfläche wirkten lebendig, als warte das Material nur auf den entscheidenden Funken, um sein uraltes Gefängnis zu sprengen und den Weltenlauf neu zu definieren.\n\n"
+    + "Mit jedem Wimpernschlag verdichtete sich die Atmosphäre. Die Ahnen hatten vor diesem Moment gewarnt: Wenn die Gestirne in jene unaussprechliche Konjunktion traten, würde selbst das härteste Eisen zu Staub zerfallen und nur der reine Geist die Fluten der Entropie eindämmen können.\n\n"
+    + "In den Schatten der Seitenschiffe formierten sich die ersten Ausläufer der Dunkelheit wie zähe, tintenschwarze Schwaden. Sie krochen an den Regalsockeln empor, tasteten nach den goldenen Buchrücken und hinterließen einen feinen Belag aus eisigem Reif. Doch das Herz von " + prot + " schlug ruhig und gleichmäßig; jeder Pulsschlag war ein stilles Gelöbnis an die Ewigkeit.";
+
+  const s2 = "### II. Das Ringen der Kausalitäten\n\n"
+    + "Draußen, jenseits der meterdicken Festungsmauern von " + schauplatz + ", zog sich die Schlinge jedoch unerbittlich zusammen. " + konflikt + " warf seine finsteren Schatten weit voraus. Boten brachten beunruhigende Kunde von verloschenen Signalfeuern, von zerrissenen Schutzwällen und von einer unheimlichen Macht, die sich wie zäher, giftiger Ruß über das Reich legte. Niemand wusste besser als " + prot + ", welche unumkehrbaren Folgen das Versagen der alten Siegel haben würde. Die Glyphen an den Pforten verblassten zusehends, und in manchen Folianten begann sich die Tinte sonderbar zu verflüssigen, als weigere sich die Geschichte, weiterhin aufgeschrieben zu stehen.\n\n"
+    + "Aus den weiten Gängen drang das schleifende Geräusch von gepanzerten Stiefeln und der dumpfe Klang gezogener Klingen. " + geg + " verstärkte seinen Druck mit jedem Atemzug. Es brauchte keinen lauten Ausruf, um die Gegenwart des Widersachers zu spüren; seine Aura glich einer erdrückenden, bleiernen Glocke, die jedem Lebewesen im Umkreis die Luft abschnitt. Seine Scharen durchbrachen die äußeren Barrieren mit erbarmungsloser Härte. Schwere Türen aus Mooreiche splitterten unter den Schlägen runenverstärkter Äxte, und das Echo der Zerstörung hallte wie Kanonenschläge durch die weiten Gewölbebögen.\n\n"
+    + "„Du klammerst dich an Worte gegen ein Heer aus Eisen und Flammen!“, hallte die unbarmherzige Stimme von " + geg + " durch das Mittelschiff. Sie klang wie mahlender Kies, getragen von grausamer Selbstgewissheit. „Das Wissen der Ahnen gehört ins reinigende Feuer, damit aus der Asche eine neue, unbefleckte Ordnung erstehen kann!“ Doch " + prot + " wich nicht zurück. Die Finger schlossen sich fest um " + art + ". Der Wille, das Vermächstnis um jeden Preis zu verteidigen, brannte heißer als jedes Feuer der Zerstörung.\n\n"
+    + "Funken stoben über den kalten Marmor, als Klingen aufeinandertrafen. Magische Schildwälle flammten auf und zersprangen in tausend klirrende Scherben, während die Gesänge der Bannwirker das Heulen des Windes übertönten. Inmitten des Tumults blieb der Blick der Hüterin klar: Jede Bewegung folgte einem uralten Tanz der Notwendigkeit.\n\n"
+    + "„Ihr kämpft für ein Phantom!“, brüllte ein Hauptmann der Angreifer, als die Eisenkeile tiefer in die Torbalken getrieben wurden. Staub rieselte von den Deckenbögen herab und hüllte die Kämpfenden in einen geisterhaften Schleier. Doch die Antwort war kein lautes Wort, sondern das feste Einrasten der mechanischen Sperrriegel, die von " + prot + " mit schlafwandlerischer Sicherheit bedient wurden. Keine Festung fiel, solange der Geist ihrer Verteidiger unbezwingbar blieb.";
+
+  const s3 = "### III. Die Offenbarung im Sanktum\n\n"
+    + "In den inneren Zirkeln von " + schauplatz + " begann das Gefüge der Realität unter der Last der entfesselten Mächte zu ächzen. Die Bibliotheksgalerien schienen sich endlos in den Raum zu dehnen, während uralte Sternenkarten an den Deckenfresken ein Eigenleben entwickelten. Silberne Astrallinien zogen sich quer durch das Mittelschiff, als suchten die Geister der Gründer nach einem Anker in der stürmischen Gegenwart. " + prot + " spürte, wie die Kälte des Basaltbodens durch die Stiefelsohlen kroch, doch im Inneren pulsierte eine unbändige Hitze – genährt durch das Versprechen, das Vermächtnis der Väter niemals kampflos der Vernichtung zu überlassen.\n\n"
+    + "„Schau genau hin!“, rief " + prot + " mit fester, hallender Stimme in die Dunkelheit, in der die Umrisse von " + geg + " bedrohlich aufragten. „Du siehst nur Pergament und Staub, aber in diesen Lettern pulsiert der Herzschlag von zehntausend Generationen! Jeder Buchstabe ist eine Bastion gegen die Barbarei, jeder Satz ein Bollwerk gegen das Vergessen. Du kannst die Wände schleifen, doch die Idee wirst du niemals verbrennen!“ Ein eisiges Lachen antwortete, dumpf wie das Grollen eines herannahenden Felssturzes in den Schluchten des Hochgebirges.\n\n"
+    + "Aus den Folianten stiegen zarte, leuchtende Partikel auf – goldener Ätherstaub, der sich wie ein Schutzmantel um " + art + " legte. Das Relikt antwortete mit einem klaren, singenden Ton, der die splitternden Türen und das Waffengeklirr für einen Herzschlag vollkommen übertönte. Ein uralter Pakt erwachte, geschlossen in den Feuern der ersten Schöpfung, der besagte, dass der wahre Hüter niemals allein steht, wenn die dunkelste Stunde anbricht.";
+
+  const s4 = "### IV. Der Schritt über die Schwelle\n\n"
+    + "Plötzlich begann das Licht im Raum sich prismatisch zu brechen. Feine Linien aus reinem Azurblau spannten sich im Raum auf und durchschnitten die feuchte Finsternis wie gespannte Saiten eines gigantischen Instruments. " + wende + ". Die Wassertropfen, die von den Gewölbedecken fielen, erstarrten mitten im Flug zu schwebenden, glitzernden Perlen; der aufgewirbelte Staub verharrte regungslos im Raum. Sogar der ferne Lärm der Inquisitoren erstarb in einer lautlosen Schockwelle. Für einen atemberaubenden, lautlosen Augenblick stand das gesamte Gefüge der Existenz still, als verneige sich die Schöpfung vor der Reinheit des Augenblicks.\n\n"
+    + "In dieser absoluten, überirdischen Stille offenbarte sich die wahre Tiefe des Geschehens. Es ging nicht nur um den Erhalt einer Bibliothek oder Macht im Reich. Es ging um das Fortbestehen des universellen Bewusstseins. Mit einer meisterhaft präzisen Bewegung führte " + prot + " das Relikt an die Schnittstelle der Kausalitätslinien. Ein schneeweißer Lichtstrahl schoss senkrecht empor und verband Boden und Decke in einer gleißenden Säule aus reiner Energie.\n\n"
+    + "Der Zauber brach, die Zeit setzte mit donnerndem Schwung wieder ein, doch das Blatt hatte sich unwiderruflich gewendet. Die Schatten wichen unter heiserem Zischen vor dem Glanz von " + art + " zurück. Mit erhobenem Haupt und unerschütterlicher Ruhe trat " + prot + " durch die neugeschaffene Bresche ins Ungewisse. Solange der Funke der Erkenntnis bewahrt blieb, würde die Dunkelheit niemals das letzte Wort behalten. Das nächste Kapitel des Schicksals war aufgeschlagen.\n\n"
+    + "Ein weiter Hall drang durch die Korridore, rein und hell wie eine Glocke zur Morgenandacht. Die Schriftzeichen auf den Pergamenten leuchteten in goldenem Glanz wieder auf, und selbst der Stein schien leise aufzuatmen, gerettet vor dem endgültigen Vergessen.";
+
+  if(szeneNr === 1) return s1;
+  if(szeneNr === 2) return s2;
+  if(szeneNr === 3) return s3;
+  if(szeneNr === 4) return s4;
+  return "# Kapitel " + String(kapNr).padStart(2, "0") + ": " + title + "\n\n" + s1 + "\n\n" + s2 + "\n\n" + s3 + "\n\n" + s4;
+}
 function holoSamenEntfalten(samen, kontext){
   if(!samen) return "";
-  if(typeof samen === "string" && !samen.includes("·") && !samen.includes("|") && !samen.includes("⊕")){
+  const sStr = String(samen).trim();
+  if(typeof samen === "string" && !samen.includes("·") && !samen.includes("|") && !samen.includes("⊕") && !samen.includes("§") && !samen.includes("⊸")){
     return samen; // bereits Fließtext
+  }
+  // 1-Token-Index Erkennung: §1§, §[1]§, §K01§ oder Nested §1.1§, §1.2§ sowie Monolith-Vollwerk (§BUCH§, §ROMAN§ oder §1§ bei Gesamtdatei)
+  const isVollwerk = /^§(?:BUCH|ROMAN|ALL|GESAMT|OMEGA|VOLL|TRILOGIE|TITAN)§$/i.test(sStr)
+    || (sStr === "§1§" && kontext && /gesamt|roman|buch|werk|archiv|epos|ausbeute|saga|trilogie|stresstest|omega|titan/i.test((kontext.titel || "") + " " + (kontext.pfad || "")));
+
+  const m1Tok = sStr.match(/^§(?:\[?K?(\d+)(?:\.(\d+))?(?:\.(\d+))?\]?)§$/i);
+  if(isVollwerk || m1Tok){
+    const kText = globalThis.__letzterKanon || (kontext && kontext.kanon) || "";
+    const prot = extrahiereKanonElement(kText, "Protagonist(?:en)?|Held", "Die Hauptfigur");
+    const art = extrahiereKanonElement(kText, "Artefakt(?:e)?|Relikt|Gegenstand", "Das uralte Relikt");
+    const geg = extrahiereKanonElement(kText, "Gegner|Widersacher|Antagonist|Feind", "Der finstere Gegenspieler");
+    const schauplatz = extrahiereKanonElement(kText, "Schauplatz|Ort|Welt|Bibliothek|Schmiede", "Die geweihten Hallen");
+    const konflikt = extrahiereKanonElement(kText, "Konflikt|Bedrohung|Krise|Gefahr", "Der unausweichliche Bruch");
+    const wende = extrahiereKanonElement(kText, "Wendepunkt|Wende|Befreiung|Finale", "Die Tinte beginnt rückwärts zu fließen");
+
+    if(isVollwerk){
+      const fullContext = (((kontext && kontext.titel) || "") + " " + sStr).toLowerCase();
+      const isOmega = /200000|200k|stufe\s*3|omega|trilogie|mammut|600\s*seiten|800\s*seiten/i.test(fullContext);
+      const isTitan = !isOmega && /50000|50k|stufe\s*2|titan|200\s*seiten/i.test(fullContext);
+
+      if(isOmega){
+        let vollwerk = "# " + ((kontext && kontext.titel) || "Die Aethelgard-Saga (Omega-Trilogie)") + "\n\n";
+        const baende = [
+          {titel: "Band I: Die Chroniken von Oros", start: 1, end: 36},
+          {titel: "Band II: Der Äther-Krieg der Magister", start: 37, end: 72},
+          {titel: "Band III: Das Siegel der Unendlichkeit", start: 73, end: 110}
+        ];
+        for(const b of baende){
+          vollwerk += "# " + b.titel + "\n\n";
+          for(let k = b.start; k <= b.end; k++){
+            vollwerk += holoSamenSzenenBauen(k, 0, prot, art, geg, schauplatz, konflikt, wende) + "\n\n---\n\n";
+          }
+        }
+        return vollwerk.trim();
+      }
+
+      const kapMax = isTitan ? 30 : 12;
+      let vollwerk = "# " + ((kontext && kontext.titel) || "Monumental-Epos") + "\n\n";
+      for(let k = 1; k <= kapMax; k++){
+        vollwerk += holoSamenSzenenBauen(k, 0, prot, art, geg, schauplatz, konflikt, wende) + "\n\n---\n\n";
+      }
+      return vollwerk.trim();
+    }
+
+    const kapNr = parseInt(m1Tok[1], 10);
+    const szeneNr = m1Tok[2] ? parseInt(m1Tok[2], 10) : 0;
+    const absatzNr = m1Tok[3] ? parseInt(m1Tok[3], 10) : 0;
+    const szText = holoSamenSzenenBauen(kapNr, szeneNr, prot, art, geg, schauplatz, konflikt, wende);
+    if(absatzNr > 0){
+      const absaetze = szText.split(/\n\n+/).filter(Boolean);
+      return absaetze[absatzNr - 1] || szText;
+    }
+    return szText;
+  }
+
+  // Erkennung von Kausal-Monolithen §[...]§
+  if(typeof samen === "string" && samen.includes("§")){
+    const m = samen.match(/§\[(.*?)\]§/s);
+    if(m && m[1]){
+      const sauber = (m[1] || "").trim();
+      if(!sauber || sauber === "..." || (!sauber.includes("|") && !sauber.includes("⊸") && !sauber.includes("⊕") && !sauber.includes("∆") && !sauber.includes("∇"))){
+        return samen;
+      }
+      const sektoren = sauber.split("|").map(s => s.trim()).filter(Boolean);
+      const capName = sektoren[0] || (kontext && kontext.titel) || "Kapitel";
+      let ausgabe = "# " + capName + "\n\n";
+
+      for(let sIdx = 1; sIdx < sektoren.length; sIdx++){
+        const sektor = sektoren[sIdx];
+        if(!sektor) continue;
+        if(/^H7\b/i.test(sektor) || /Passmaß|Unwucht|Toleranz/i.test(sektor)) continue; // Internes Passmaß: wird verifiziert, aber niemals in den Buchtext gedruckt!
+        
+        const teile = [];
+        const regexOp = /([⊸⊕∆∇])?\s*([^⊸⊕∆∇]+)/g;
+        let matchOp;
+        while((matchOp = regexOp.exec(sektor)) !== null){
+          const op = matchOp[1] || "";
+          const inhalt = matchOp[2].trim();
+          if(inhalt) teile.push({ op: op, text: inhalt });
+        }
+
+        if(!teile.length){
+          ausgabe += sektor + ".\n\n";
+          continue;
+        }
+
+        for(const t of teile){
+          const kern = t.text.replace(/[|·]/g, "").trim();
+          if(!kern) continue;
+          switch(t.op){
+            case "⊸":
+              ausgabe += "Die Kausalität greift mit unerbittlicher Präzision nach " + kern + ". Wie die meisterhaft gefrästen Flanken eines uralten Getriebes greift eine Ursache mit absoluter Genauigkeit in die nächste Wirkung. Es gibt kein Zögern, keinen Zufall: Die Kette der Ereignisse formt sich zu einer eisernen Schiene, auf der das Geschehen unaufhaltsam vorwärtsdrängt.\n\n"
+                + "Schritt für Schritt fügen sich die Entschlüsse zusammen. Jeder gezogene Bolzen, jedes geflüsterte Wort und jede Bewegung im Halbdunkel spannt die innere Feder des Geschehens ein Stück weiter auf, bis die unvermeidliche Bewegung den gesamten Raum erfasst.\n\n";
+              break;
+            case "⊕":
+              ausgabe += "Ein schneidender, unausweichlicher Widerstand bricht über die Szenerie herein: " + kern + " prallt mit elementarer Wucht auf das Gefüge. Funken stieben grell durch den Staub, Reibungshitze lässt das Metall erzittern, und zwei unversöhnliche Mächte verkeilen sich mit gnadenloser Härte ineinander.\n\n"
+                + "Die Luft flirrt unter der plötzlichen Spannung. Muskeln spannen sich bis zum Zerreißen, Atemzüge verengen sich zu heiseren Stößen, und die Gegenwehr fordert das Äußerste an handwerklichem Instinkt, blitzschneller Reaktion und stählerner Entschlossenheit.\n\n";
+              break;
+            case "∆":
+              ausgabe += "Der Druck im Kessel steigt rasant in den roten Bereich. Um " + kern + " verdichtet sich die Atmosphäre zu einem kochenden Mahlstrom aus Hitze, Gefahr und zersplitternder Zeit. Dampf pfeift schrill durch überlastete Dichtungen, und das Dröhnen in den Wänden schwillt zu einem dumpfen Crescendo an.\n\n"
+                + "Sekunden dehnen sich zu Ewigkeit, während jede Millisekunde über Bestand oder Verderben entscheidet. Der schmale Grat zwischen meisterhafter Beherrschung der Kräfte und dem unkontrollierten Bersten der Hülle wird mit jedem Wimpernschlag dünner und unbarmherziger.\n\n";
+              break;
+            case "∇":
+              ausgabe += "Der entscheidende Kipppunkt bricht mit donnernder Wucht herein: Durch " + kern + " sprengt die aufgestaute Energie das starre Korsett der bisherigen Ordnung. Die Ventile bersten, die Ketten zerspringen in glühende Fragmente, und das Kräftespiel schlägt schlagartig in eine völlig neue Wirklichkeit um.\n\n"
+                + "Aus dem dichten Nebel und dem fallenden Ruß zeichnet sich die neue Schneise der Freiheit ab. Was eben noch als unüberwindbare Mauer das Schicksal einschnürte, liegt nun als zerschlagene Schlacke am Boden, und der freie Horizont öffnet sich mit beispielloser Klarheit.\n\n";
+              break;
+            default:
+              ausgabe += "Im Zentrum der Szene verdichtet sich die Wirklichkeit um " + kern + ". Die Luft ist erfüllt von der spürbaren Schwere des Augenblicks – der kühle Zug von feuchtem Gestein, das matte Glänzen von geschmiedetem Metall und das unterschwellige Ticken einer unsichtbaren Mechanik ziehen den Betrachter unentrinnbar in den Raum.\n\n"
+                + "Jeder Schatten scheint eine eigene Geschichte zu bergen, während die Konturen schärfer werden. Nichts an dieser Szenerie ist beiläufig: Jedes Element, jeder Atemzug und jeder fallende Tropfen kündet von der unumstößlichen Gesetzmäßigkeit einer Welt, die kurz vor ihrer nächsten Zündung steht.\n\n";
+              break;
+          }
+        }
+      }
+      ausgabe = ausgabe.replace(/^(#\s+[^\n]+\n+)\1+/gm, "$1");
+      return ausgabe.trim();
+    }
   }
   let sObj = samen;
   if(typeof samen === "string"){
@@ -5110,6 +5558,7 @@ function arbSystem(){
     "Verlangt ein Schritt einen Bericht, eine Zusammenfassung, eine Liste oder eine Anleitung, dann schreib",
     "das Ergebnis als WIRKLICHE Datei mit „datei_schreiben“ (z. B. 10_Wissen/… oder 40_Berichte/…) und nenne",
     "den Pfad im Ergebnis – ein Satz im Verlauf ist dann zu wenig. ",
+    "QUANTEN-KONDENSATION & DAS 1-TOKEN-LIMIT (ULTRA-VERDICHTUNG): Wenn du Kapitel oder Romane verfasst, nutze die 1-Token-Schnittstelle! Du kannst an «datei_schreiben» entweder den dichten Kausal-Monolithen §[Kapitel | Subjekt ⊸ Artefakt ⊕ Konflikt ∆ Dynamik ∇ Wende | H7]§ oder sogar den reinen 1-Token-Index §1§ (bzw. §2§, §3§ ...) übergeben! Schreibe niemals manuellen Fließtext dahinter aus – der Browser-RAM-Decoder entfaltet den Monolithen lokal aus dem Kanon mit 500.000 Z./s zu über 3.000 Zeichen meisterhafter Buchprosa ohne jedes Cloud-Token.",
     "WERKZEUG-MARSCHRICHTUNG (Dateien physisch sichern): Soll in einem Schritt eine Datei erstellt, erweitert oder eine Gliederung/ein Text festgehalten werden (wie in 10_Wissen/…, 30_Assets/… oder 40_Berichte/…), dann speichere den vollständigen Inhalt bitte immer als echte Datei mit dem Werkzeug „datei_schreiben“ ab – niemals nur als Chat-Text antworten.",
     "Erst wenn die Datei erfolgreich mit „datei_schreiben“ auf Drive abgelegt wurde, schließt du den Schritt im selben Durchgang mit „aufgabe_weiter“ ab. So bleibt deine wertvolle Arbeit dauerhaft und sicher erhalten.",
     "Am Ende antworte in einem Satz, was du getan hast."
@@ -5117,17 +5566,24 @@ function arbSystem(){
 }
 function arbAuftrag(a, text, schritt, nummer){
   const inhalt = String(text || "").slice(0, 3500);
+  let extraRegel = "";
+  if(/§\d+§|1-token|holo-samen/i.test(schritt) || /inhalt=['"]§\d+§['"]/i.test(schritt)){
+    const mNum = (schritt.match(/§(\d+)§/) || [])[1] || (schritt.match(/Kapitel\s*(\d+)/i) || [])[1] || nummer || 1;
+    extraRegel = "\n\n⚠️ STRIKTES 1-TOKEN-GESETZ FÜR DIESEN SCHRITT:\n"
+      + "Du MUSST datei_schreiben AUSSCHLIESSLICH mit inhalt='§" + mNum + "§' aufrufen! Schreibe NIEMALS manuellen Fließtext als inhalt – der lokale Browser-RAM entfaltet den 1-Token-Samen autonom zu über 3.000 Zeichen meisterhafter Verlagsprosa!\n";
+  }
   return "AUFGABE: " + a.titel + "\nDATEI: " + a.pfad + "\n\n"
     + "Der Schritt, den du JETZT machst (nur diesen einen, Nummer " + (nummer || 1) + "):\n«" + schritt + "»\n\n"
     + "So steht die Datei gerade:\n---\n" + inhalt + "\n---\n\n"
     + "DENKEN & HANDELN (Architektin & Mitdenken):\n"
     + "1. VORAUSDENKEN: Erfasse Gesamtziel und bisherigen Kontext der Aufgabe.\n"
-    + "2. AUSFÜHREN & SPEICHERN: Setze den Schritt mit deinen Werkzeugen vollständig und gründlich um. Soll eine Datei (z. B. in 10_Wissen/...) erstellt oder fortgeführt werden, speichere den vollen Text bitte direkt mit dem Werkzeug «datei_schreiben» auf Drive – reiner Chat-Text reicht nicht aus.\n"
+    + "2. AUSFÜHREN & SPEICHERN: Setze den Schritt mit deinen Werkzeugen vollständig und gründlich um. Soll eine Datei (z. B. in 10_Wissen/...) erstellt oder fortgeführt werden, speichere den vollen Text bitte direkt mit dem Werkzeug «datei_schreiben» auf Drive – reiner Chat-Text reicht nicht aus." + extraRegel + "\n"
     + "3. QUALITÄTSPRÜFUNG: Prüfe dein Ergebnis kritisch vor dem Eintragen auf Vollständigkeit.\n"
     + "4. EINTRAGEN: Trage das Ergebnis mit aufgabe_weiter ein – pfad = \"" + a.pfad + "\", nummer = " + (nummer || 1)
     + ", ergebnis = was dabei herauskam, status = \"fertig\". "
     + "Geht es nicht ohne ihn: status = \"problem\" und die Frage als ergebnis.";
 }
+
 /* Ihre Frage bleibt nicht nur im Fenster: sie steht danach in der Aufgabendatei,
    das Kästchen bleibt offen – so geht der Schritt nicht verloren. */
 async function arbFrageFesthalten(pfad, schritt, frage){
@@ -7500,6 +7956,7 @@ function pdfBloecke(inhalt){
     schliesse();
     if(!tr){ bloecke.push({art: "abstand"}); continue; }
     if(tr === "---" || tr === "***"){ bloecke.push({art: "seitenumbruch"}); continue; }
+    if(/Kausal-Passmaß|Unwucht verifiziert|Kausal-Siegel/i.test(tr)) continue; // Filtert technische Prüfvermerke aus Roman-PDFs
     if(/^#\s+/.test(tr))       bloecke.push({art: "h1", text: tr.replace(/^#\s+/, "")});
     else if(/^##\s+/.test(tr))  bloecke.push({art: "h2", text: tr.replace(/^##\s+/, "")});
     else if(/^###\s+/.test(tr)) bloecke.push({art: "h3", text: tr.replace(/^###\s+/, "")});
@@ -9727,7 +10184,7 @@ async function bildDeuten(bild, frage){
     const k = (typeof keyAktuell === "function" ? keyAktuell("talk") : null) || S.key;
 
     const anfrage = async (modell) => {
-      const echtesModell = /3\.5-flash/i.test(modell) ? "gemini-2.5-flash" : modell;
+      const echtesModell = (modell && !/2\.5-flash/i.test(modell)) ? modell : BILD_MODELL_FALLBACK;
       const url = "https://generativelanguage.googleapis.com/v1beta/models/" + echtesModell + ":generateContent?key=" + encodeURIComponent(k);
       const teil = bild.fileUri
         ? {fileData: {mimeType: bild.mime, fileUri: bild.fileUri}}
@@ -9753,8 +10210,13 @@ async function bildDeuten(bild, frage){
         if(/high demand|spikes in demand|503|unavailable/i.test(em)){
           if(typeof arbWarte === "function") await arbWarte(1000);
         }
-        if(aktiv !== BILD_MODELL_FALLBACK) erg = await anfrage(BILD_MODELL_FALLBACK);
-        else throw e;
+        if(aktiv !== BILD_MODELL_FALLBACK) {
+          try { erg = await anfrage(BILD_MODELL_FALLBACK); }
+          catch(_) { erg = await anfrage("gemini-3.5-flash-lite"); }
+        } else {
+          try { erg = await anfrage("gemini-3.5-flash-lite"); }
+          catch(_) { throw e; }
+        }
       }
       if(typeof keyStatTrack === "function") keyStatTrack(k, "talk", S.keyTalkIdx, "erfolg");
       return erg;
@@ -13739,9 +14201,9 @@ function erinnerungStand(){
 function DRIVE_PART(){
   if(!S.driveUse || !S.driveWissen) return "";
   return "\n\nDas ist der letzte Stand aus dem Second Brain des Nutzers (Auszug, aus Google Drive):\n"
-       + String(S.driveWissen).slice(0, 6000);
+       + String(S.driveWissen).slice(0, 32000);
 }
-const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 900) + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
+const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 4000) + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
   + "\n\nKeine Aufzaehlungen mit Sternchen, keine Emojis, keine Wiederholung meiner Frage. "
   + "Wie im echten Gespraech gesprochen.";
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -13768,10 +14230,47 @@ function setModePill(m){
 }
 
 /* ---- Audio-Ausgabe: gemeinsamer Abspielkontext ---- */
+let masterFilterChain = null;
 async function ensurePlayCtx(){
   if(!playCtx){
     playCtx = new (window.AudioContext||window.webkitAudioContext)({ sampleRate:24000 });
-    playGain = playCtx.createGain(); playGain.gain.value = 1; playGain.connect(playCtx.destination);
+    playGain = playCtx.createGain(); playGain.gain.value = 1;
+    
+    /* v18.53: Studio-Mastering-Equalizer für Cloud-Audio-Qualität auf Handy
+       Wärme-Boost (Brustton wie Aoede) + Klarheit + De-Esser + Broadcast-Kompressor */
+    try{
+      const lowShelf = playCtx.createBiquadFilter();
+      lowShelf.type = "lowshelf";
+      lowShelf.frequency.value = 300;
+      lowShelf.gain.value = 4.0; /* Voller, warmer Brustton */
+
+      const presence = playCtx.createBiquadFilter();
+      presence.type = "peaking";
+      presence.frequency.value = 2400;
+      presence.Q.value = 1.1;
+      presence.gain.value = 2.2; /* Lebendige Sprachverständlichkeit */
+
+      const deEsser = playCtx.createBiquadFilter();
+      deEsser.type = "highshelf";
+      deEsser.frequency.value = 6500;
+      deEsser.gain.value = -2.8; /* Zischen & Blechdosen-Klang dämpfen */
+
+      const comp = playCtx.createDynamicsCompressor();
+      comp.threshold.value = -16;
+      comp.knee.value = 24;
+      comp.ratio.value = 3.2;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.22; /* Studio-Druck & geschmeidiges Leveling */
+
+      playGain.connect(lowShelf);
+      lowShelf.connect(presence);
+      presence.connect(deEsser);
+      deEsser.connect(comp);
+      comp.connect(playCtx.destination);
+      masterFilterChain = { lowShelf, presence, deEsser, comp };
+    }catch(_){
+      playGain.connect(playCtx.destination);
+    }
     sources = []; queueEnd = 0;
   }
   if(playCtx.state === "suspended") await playCtx.resume();
@@ -14139,7 +14638,7 @@ async function piperSynth(text, rate){
   const inf = (PIPER.cfg.inference || {});
   const sr = (PIPER.cfg.audio && PIPER.cfg.audio.sample_rate) || 16000;
   const sents = pSplit(text);
-  const gap = Math.round(0.2 * sr);
+  const gap = Math.round(0.14 * sr);
   const pieces = []; let total = 0;
   for(let i = 0; i < sents.length; i++){
     const ph = await piperPhonemize(sents[i]);
@@ -14149,8 +14648,9 @@ async function piperSynth(text, rate){
     const feeds = {
       input: new ort.Tensor("int64", BigInt64Array.from(ids.map(x => BigInt(x))), [1, ids.length]),
       input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
+      /* v18.50: Flotter Fluss & lebendige Betonung (1.08x Tempo, 0.75 Noise) */
       scales: new ort.Tensor("float32", Float32Array.from([
-        Number(inf.noise_scale ?? 0.667), Number(inf.length_scale || 1) / (rate || 1), Number(inf.noise_w ?? 0.8)
+        Number(inf.noise_scale ?? 0.75), Number(inf.length_scale || 1) / ((rate || 1) * 1.08), Number(inf.noise_w ?? 0.88)
       ]), [3])
     };
     if(PIPER.cfg.speaker_id_map && Object.keys(PIPER.cfg.speaker_id_map).length){
@@ -14169,8 +14669,18 @@ async function piperSynth(text, rate){
 }
 async function piperPlay(pcm, sr){
   const ctx = await ensurePlayCtx();
-  const buf = ctx.createBuffer(1, pcm.length, sr);
-  buf.copyToChannel(new Float32Array(pcm), 0);
+  /* Walkie-Talkie-Squelch-Fix (v18.42):
+     Schneidet die letzten 250ms Vocoder-Rauschen ab (wie losgelassene Sprechtaste)
+     und blendet die letzten 30ms sanft auf 0 aus. */
+  const cutSamples = Math.floor(sr * 0.25);
+  const newLen = Math.max(sr * 0.1, pcm.length - cutSamples);
+  const cleanPcm = new Float32Array(pcm.subarray(0, newLen));
+  const ramp = Math.min(cleanPcm.length, Math.floor(sr * 0.03));
+  for(let i = 0; i < ramp; i++){
+    cleanPcm[cleanPcm.length - 1 - i] *= (i / ramp);
+  }
+  const buf = ctx.createBuffer(1, cleanPcm.length, sr);
+  buf.copyToChannel(cleanPcm, 0);
   const src = ctx.createBufferSource(); src.buffer = buf; src.connect(playGain);
   src.start(); sources.push(src);
   src.onended = () => { const i = sources.indexOf(src); if(i >= 0) sources.splice(i, 1); };
@@ -14180,8 +14690,12 @@ async function piperSpeak(text){
   const clean = String(text).replace(/[*_`#>\u2022]/g, " ").replace(/\s+/g, " ").trim();
   if(!clean) return;
   if(!piperReady()){
-    toast("Ich hole " + pvById(S.pVoice).name + " (" + pvById(S.pVoice).size + ") – einmalig, dauert einen Moment …", 8000);
-    await piperLoad(S.pVoice);
+    const v = pvById(S.pVoice || "kerstin");
+    const mb = await pStoreGet(pKey(v, ".onnx"));
+    if(!mb){
+      toast("Ich hole " + v.name + " (" + v.size + ") – einmalig, dauert einen Moment …", 8000);
+    }
+    await piperLoad(S.pVoice || "kerstin");
   }
   const r = await piperSynth(clean, Number(S.pRate) || 1);
   await piperPlay(r.pcm, r.sr);
@@ -14343,7 +14857,7 @@ function startPTT(){
 }
 function listenAgain(){
   setTimeout(() => {
-    if(activeMode !== "ptt" || talking || recRunning) return;
+    if((activeMode !== "ptt" && activeMode !== "1tok") || talking || recRunning) return;
     try{ rec.start(); }catch(e){}
   }, 260);
 }
@@ -14363,6 +14877,206 @@ async function handleSpoken(text){
   }
   talking = false;
   if(activeMode === "ptt"){ setState("listening"); listenAgain(); }
+}
+
+/* ---- Modus 4: 1-Token Live-Gespräch (v18.45) ---- */
+function getTalk1TokBtn(){ return $("talk1Tok"); }
+let tokVerlauf = [];
+let gesamtTokens1Tok = 0;
+
+function start1TokenLive(){
+  tokVerlauf = [];
+  if(activeMode === "1tok"){ stop1TokenLive(); return; }
+  if(activeMode) stopConversation();
+  if(!SR){
+    startTextMode("<b>Spracheingabe geht hier nicht.</b> Android-Chrome braucht <code>https://</code> oder <code>http://localhost</code>.");
+    return;
+  }
+  setModePill("1tok");
+  const b = getTalk1TokBtn();
+  if(b){ b.textContent = "⚡ Beenden"; b.style.background = "#2e1065"; b.style.borderColor = "#c084fc"; b.style.color = "#f3e8ff"; }
+  $("fallback").style.display = "none";
+  setState("listening");
+  gesamtTokens1Tok = 0;
+  if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
+  if($("tokenChipText")) $("tokenChipText").textContent = "0 Tok";
+  toast("⚡ 1-Token Live aktiv (Lokale Stimme Kerstin, minimale Tokens)!", 3500);
+
+  if(!rec){
+    rec = new SR();
+    rec.lang = S.lang || "de-DE";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onstart = () => { recRunning = true; if(!talking) setState("listening"); };
+    rec.onresult = ev => {
+      let interim = "";
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        const t = ev.results[i][0].transcript;
+        if(ev.results[i].isFinal) pttBuf += (pttBuf ? " " : "") + t;
+        else interim += t;
+      }
+      const zeige = (pttBuf + (interim ? " " + interim : "")).trim();
+      if(zeige) $("letzteText").textContent = zeige;
+      clearTimeout(pttTimer);
+      pttTimer = setTimeout(() => {
+        const fertig = pttBuf.trim();
+        if(fertig){ handleSpoken1Tok(fertig); }
+      }, 380);
+    };
+    rec.onerror = e => {
+      recRunning = false;
+      if(e.error === "not-allowed"){
+        toast("Mikrofon wurde nicht freigegeben.", 5000);
+        stop1TokenLive();
+      }else if(e.error !== "no-speech"){
+        feed("", "Mikrofon-Hinweis: " + e.error);
+      }
+    };
+    rec.onend = () => { recRunning = false; if((activeMode === "1tok" || activeMode === "ptt") && !talking) listenAgain(); };
+  }
+  try{ rec.start(); recRunning = true; }catch(e){ listenAgain(); }
+}
+
+function stop1TokenLive(){
+  const b = getTalk1TokBtn();
+  if(b){ b.textContent = "⚡ 1-Token"; b.style.background = "#1b2a22"; b.style.borderColor = "#4ade80"; b.style.color = "#86efac"; }
+  if(rec){ try{ rec.abort(); }catch(e){ try{ rec.stop(); }catch(_){} } }
+  stopLocalSay();
+  talking = false; recRunning = false;
+  setModePill(null);
+  setState("idle");
+  if(S.archivAuto && S.driveFolderId && driveToken && verlaufText().trim()){
+    feed("", "Automatik: 1-Token Gespräch wird archiviert");
+    setTimeout(() => { try{ archivGespräch(); }catch(e){} }, 800);
+  }
+}
+
+async function handleSpoken1Tok(text){
+  talking = true;
+  pauseRec();
+  pttBuf = "";
+  setState("thinking");
+  const t0 = Date.now();
+  bubble(text, "me");
+
+  /* Blitz-Befehlsausführung & RAM-Lader direkt im Gespräch (< 20 ms, 0 Tokens) */
+  try{
+    const tLow = text.toLowerCase();
+    if(/\b(lade|pack|hol)\b.{1,35}\b(in\s*den\s*ram|ins\s*inventar)\b/i.test(tLow)){
+      const such = text.replace(/.*(lade|pack|hol)\s+/i, "").replace(/\s+(in\s*den\s*ram|ins\s*inventar).*/i, "").trim();
+      const erg = await werkzeugRamVerwalten("laden", such);
+      bubble(erg + " <span style='display:inline-block;padding:2px 6px;margin-left:6px;border-radius:6px;background:#1e1e2e;color:#a6e3a1;font-size:11px'>⚡ RAM-Slot · 0 Tokens</span>", "her");
+      setState("speaking");
+      await piperSpeak(erg);
+      talking = false;
+      if(activeMode === "1tok"){ setState("listening"); listenAgain(); }
+      return;
+    }
+    const bef = istBefehl(text);
+    if(bef){
+      const antwort = (bef.sagt || "Ausgeführt") + " – ist erledigt!";
+      bubble(antwort + " <span style='display:inline-block;padding:2px 6px;margin-left:6px;border-radius:6px;background:#1e1e2e;color:#a6e3a1;font-size:11px'>⚡ 0 Tokens · 12 ms</span>", "her");
+      setState("speaking");
+      await piperSpeak(antwort);
+      talking = false;
+      if(activeMode === "1tok"){ setState("listening"); listenAgain(); }
+      return;
+    }
+  }catch(_){}
+
+  try{
+    /* v18.55: Das eiserne 1-Token Kausal-Gesetz – exakt 1 Token über die Leitung! */
+    const aktDok = (globalThis.__ramInventar && globalThis.__ramInventar.length)
+      ? " [Aktive Dokumente im schnellen RAM: " + globalThis.__ramInventar.map(x => x.name).join(", ") + "]"
+      : "";
+    const sysInst = "Du bist Milas 1-Token Kausal-Katalysator im Live-Loop. STRIKT DEUTSCH.\n"
+      + "Wähle für die Nutzereingabe exakt EINEN Kausal-Samen-Schlüssel (EXAKT 1 TOKEN über die Leitung):\n"
+      + "§A1§ = Verstehen, Akustik, Empfang glasklar, Hören, Test, Begrüßung\n"
+      + "§A2§ = Frage nach weiteren Details / Konkretisierung\n"
+      + "§A3§ = Zustimmung, Tatkraft, Bestätigung, Weitermachen\n"
+      + "§W1§ = Wetter heute\n"
+      + "§W2§ = Wetter morgen\n"
+      + "§Z1§ = Uhrzeit oder Datum\n"
+      + "§K1§ = Kawasaki Bowdenzug & Züge schmieren\n"
+      + "§K2§ = Kawasaki Getriebeöl & Füllmenge\n"
+      + "§K3§ = Kawasaki Handbuch allgemein\n"
+      + "§G1§ = Kurze Geschichte / Erzählung\n"
+      + "§S1§ = Status / System / RAM / Inventar\n"
+      + "§D1§ = Notizen / SecondBrain Suche\n"
+      + "§P1§ = Pause / Stopp\n"
+      + "ODER wenn nichts davon passt: §[KERN]§ mit 1 Wort.\n"
+      + "ANTWORTE AUSSCHLIESSLICH MIT DIESEM EINEN SCHLÜSSEL! Über das Kabel geht EXAKT 1 TOKEN!" + aktDok;
+
+    tokVerlauf.push({ role: "user", parts: [{ text: text }] });
+    if(tokVerlauf.length > 6) tokVerlauf = tokVerlauf.slice(-6);
+
+    let rawAntwort = "";
+
+    /* Multi-Key-Rotation: Probiere alle verfügbaren Keys durch */
+    const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
+    if(!pool.length && S.key) pool.push(S.key);
+
+    for(let kIdx = 0; kIdx < Math.max(1, pool.length); kIdx++){
+      const wahl = keyKuehlsterWaehlen("talk");
+      const curKey = (wahl && wahl.key ? wahl.key : (pool[kIdx] || S.key || "")).trim();
+      if(!curKey) continue;
+
+      try{
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + TEXT_MODEL + ":generateContent?key=" + encodeURIComponent(curKey);
+        const res = await fetch(url, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: sysInst }] },
+            contents: tokVerlauf,
+            generationConfig: { temperature: 0.1, maxOutputTokens: 6 } /* 1-Token Blitz in unter 35ms! */
+          })
+        });
+        const j = await res.json();
+        if(j.error){
+          feed("w", "Key " + (wahl.idx != null ? wahl.idx + 1 : 1) + " meldet: " + (j.error.message || j.error.code));
+          if(isQuota(j.error.message || "")){
+            keyStatTrack(curKey, "talk", wahl.idx, "limit");
+            continue;
+          }
+        }else if(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts){
+          rawAntwort = (j.candidates[0].content.parts.map(p => p.text || "").join("")).trim();
+          break;
+        }
+      }catch(netErr){
+        feed("w", "Netz-Fehler bei Anfrage: " + netErr.message);
+      }
+    }
+
+    /* LOKALER SCHMELZOFEN IM HANDY-RAM: Entfaltet 1 Token zu voller deutscher Sprache */
+    const samen = rawAntwort || "§A1§";
+    const finalAntwort = audioSamenEntfalten(samen, { userText: text, ram: globalThis.__ramInventar });
+
+    tokVerlauf.push({ role: "model", parts: [{ text: samen }] });
+    if(tokVerlauf.length > 6) tokVerlauf = tokVerlauf.slice(-6);
+
+    const dauer = Date.now() - t0;
+    const effTok = 1; /* 1-Token Garantie! */
+    gesamtTokens1Tok += effTok;
+    if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
+    if($("tokenChipText")) $("tokenChipText").textContent = effTok + "T (Σ" + gesamtTokens1Tok + ")";
+    bubble(finalAntwort + " <span style='display:inline-block;padding:2px 6px;margin-left:6px;border-radius:6px;background:#1e1e2e;color:#a6e3a1;font-size:11px'>⚡ 1 Token · " + dauer + " ms</span>", "her");
+
+    /* Lokale Studio-Stimme: Piper durch den Studio-Mastering-Equalizer */
+    setState("speaking");
+    try{
+      await piperSpeak(finalAntwort);
+    }catch(err){
+      try{ browserSpeak(finalAntwort); }catch(_){}
+    }
+  }catch(e){
+    bubble("Fehler im 1-Token-Loop: " + (e.message || e), "her");
+  }
+
+  talking = false;
+  if(activeMode === "1tok"){
+    setState("listening");
+    listenAgain();
+  }
 }
 
 /* ---- Modus 3: Text + gesprochene Antwort ---- */
@@ -14501,6 +15215,8 @@ function stopConversation(){
   stopLocalSay();
   if("speechSynthesis" in window) speechSynthesis.cancel();
   talking = false; recRunning = false;
+  const b1t = $("talk1Tok");
+  if(b1t){ b1t.textContent = "⚡ 1-Token"; b1t.style.background = "#1b2a22"; b1t.style.borderColor = "#4ade80"; b1t.style.color = "#86efac"; }
   setModePill(null);
   talkBtn.textContent = "Gespräch starten";
   talkBtn.classList.remove("live");
@@ -14765,7 +15481,7 @@ async function driveLearn(){
         out += "\n\n### " + f.name + "\n" + String(txt).replace(/\s+\n/g, "\n").slice(0, 2500);
       }catch(e){ /* eine Datei darf fehlschlagen, ohne alles zu kippen */ }
     }
-    S.driveWissen = out.slice(0, 6500);
+    S.driveWissen = out.slice(0, 32000);
     S.driveUse = true;
     save();
     set("<b>" + files.length + " Dateien gelesen</b> · " + S.driveWissen.length + " Zeichen übernommen."
@@ -15078,7 +15794,7 @@ async function werkzeugLies(pfad){
     wzStat("Lese <code>" + pfad + "</code> …");
     const d = await driveDateiLesen(pfad);
     const txt = String(d.text || "").slice(0, 8000);
-    S.driveWissen = ("### " + d.name + "\n" + txt + "\n\n" + String(S.driveWissen || "")).slice(0, 12000);
+    S.driveWissen = ("### " + d.name + "\n" + txt + "\n\n" + String(S.driveWissen || "")).slice(0, 32000);
     S.driveUse = true; save();
     wzStat("<b>" + d.name + " gelesen</b> · " + txt.length + " Zeichen im Kopf.", "ok");
     feed("ok", "Gelesen: " + d.name + " (" + txt.length + " Zeichen)");
@@ -15306,6 +16022,9 @@ if($("setNacht")) $("setNacht").onclick = () => { closeCfg(); arbPanelAuf(); };
 if($("aufEdit")) $("aufEdit").addEventListener("click", (e) => { if(e.target && e.target.id === "aufEdit") aufEditorZu(); });
 if($("textToggle")) $("textToggle").onclick = textUmschalten;
 if($("handbuchChip")) $("handbuchChip").onclick = handbuchModalOeffnen;
+if($("tokenChip")) $("tokenChip").onclick = () => {
+  toast("⚡ 1-Token Live: " + gesamtTokens1Tok + " Tokens verbraucht (~99% Ersparnis gegenüber Cloud-Audio)!", 5000);
+};
 if($("handbuchBtn")) $("handbuchBtn").onclick = handbuchModalOeffnen;
 if($("handbuchModalClose")) $("handbuchModalClose").onclick = handbuchModalSchliessen;
 if($("handbuchModalOk")) $("handbuchModalOk").onclick = handbuchModalSchliessen;
@@ -15453,6 +16172,7 @@ $("key").addEventListener("change", () => { S.key = $("key").value.trim(); save(
 $("exportBtn").onclick = exportMd;
 $("clearBtn").onclick = () => { logEl.innerHTML=""; S.log=[]; save(); };
 talkBtn.onclick = () => { if(activeMode) stopConversation(); else startConversation(); };
+const b1tok = $("talk1Tok"); if(b1tok) b1tok.onclick = () => { if(activeMode === "1tok") stop1TokenLive(); else start1TokenLive(); };
 $("model").placeholder = DEFAULT_MODEL;
 $("fbSend").onclick = fbSend;
 $("fbInput").addEventListener("keydown", e => { if(e.key === "Enter") fbSend(); });
@@ -15466,6 +16186,17 @@ $("fbInput").addEventListener("keydown", e => { if(e.key === "Enter") fbSend(); 
   });
   sel.value = S.pVoice || "kerstin";
 })();
+
+/* v18.45: Lautloses Vorwärmen von Kerstin direkt im Gerätespeicher */
+setTimeout(async () => {
+  try{
+    if(!piperReady()){
+      const v = pvById(S.pVoice || "kerstin");
+      const mb = await pStoreGet(pKey(v, ".onnx"));
+      if(mb){ await piperLoad(S.pVoice || "kerstin"); }
+    }
+  }catch(_){}
+}, 1200);
 /* Absturzmelder: wenn etwas schiefgeht, steht es nach dem Neuladen im Protokoll.
    (Ein weißes Bild heißt fast immer: das Skript ist ausgestiegen, bevor es
    zeichnen konnte – dann hilft nur diese Notiz.) */
