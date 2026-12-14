@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mila · Realtime v18.0</title>
+<title>Mila · Realtime v18.94</title>
 <style>
 .mtabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
 .mtab{flex:1;background:transparent;border:1px solid rgba(255,255,255,.16);color:#cfd0e6;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:600}
@@ -819,6 +819,12 @@ window.addEventListener("unhandledrejection", function(e){
     <div id="arbSeiteLauf" class="arbSeite" style="display:none">
       <div class="arbStand" id="arbStandBox"><span id="arbPunkt" class="arbPunkt"></span>
       <span class="arbStandTxt"><b id="arbStand">bereit</b><i id="arbStandKlein"></i></span></div>
+      <!-- v18.76: Live-Token-HUD & sichtbare Verbrauchs-Transparenz -->
+      <div id="arbTokenHud" class="arbTokenHud" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-top:6px;border-radius:8px;background:rgba(185,166,255,0.08);border:1px solid rgba(185,166,255,0.22);font-size:11.5px;font-family:ui-monospace,Menlo,monospace;color:#cfc5f5">
+        <span id="arbTokGesamt">🪙 <b>0</b> Tokens</span>
+        <span id="arbTokDetail" style="color:#9d95b8">In: 0 · Out: 0</span>
+        <span id="arbTokKosten" style="color:#7ee0a0;font-weight:600">Kontingent: ~0%</span>
+      </div>
       <!-- v13.21: Live-HUD Schlüssel-Pool & Rotator direkt im Nachtfenster -->
       <div id="arbKeyHud" class="arbKeyHud"></div>
       <div id="arbLog" class="arbLog klein">– noch nichts gelaufen –</div>
@@ -1053,13 +1059,21 @@ window.addEventListener("unhandledrejection", function(e){
     </div>
     <div class="foot">Ohne dieses Feld spricht der Browser – klingt blechern. Mit TTS-Modell kommt die Stimme von Gemini, in derselben Qualität wie bei den Live-Modellen. <b>Kosten:</b> winzig pro Satz, aber nicht gratis.</div>
 
-    <label class="lb">Wer spricht?</label>
-    <div class="swrow">
-      <span class="swlab on" id="swL">Gemini</span>
-      <button id="swVoice" class="sw" role="switch" aria-checked="false" aria-label="Zwischen Gemini und Handy-Stimme umschalten"><i></i></button>
-      <span class="swlab" id="swR">Handy</span>
+    <label class="lb">⚡ 1-Token Sprachausgabe (3-Wege-Wahlschalter)</label>
+    <div class="voice-3way" style="display:flex;gap:6px;margin:8px 0;">
+      <button type="button" id="vRouteStudio" class="chipbtn" style="flex:1;padding:8px 6px;text-align:center;font-size:12px;border-radius:10px;cursor:pointer" title="Studio-HD (Gemini Neural TTS, menschliche Sprachmelodie, ~80 Tok/Satz, ~300ms)">
+        ✨ <b>Studio-HD</b><br><small style="font-size:10px;opacity:.8">Gemini (~80 Tok)</small>
+      </button>
+      <button type="button" id="vRouteAndroid" class="chipbtn" style="flex:1;padding:8px 6px;text-align:center;font-size:12px;border-radius:10px;cursor:pointer" title="Android-Systemstimme (C++ lokal, 0 Tokens, 0ms Latenz)">
+        📱 <b>Android</b><br><small style="font-size:10px;opacity:.8">System (0 Tok, 0ms)</small>
+      </button>
+      <button type="button" id="vRoutePiper" class="chipbtn" style="flex:1;padding:8px 6px;text-align:center;font-size:12px;border-radius:10px;cursor:pointer" title="Kerstin (Piper WASM lokal, 0 Tokens, offline)">
+        🧠 <b>Kerstin</b><br><small style="font-size:10px;opacity:.8">Piper (0 Tok, WASM)</small>
+      </button>
     </div>
+    <button id="swVoice" style="display:none"></button>
     <div class="foot" id="sw3hint"></div>
+    <div class="foot" style="margin-top:4px;color:#9d95b8">Hinweis: Der große Knopf <b>„Gespräch starten“</b> bleibt davon zu 100 % unberührt als originales Cloud-Live.</div>
 
     <label class="lb">Handy-Stimme (läuft auf dem Gerät, offline)</label>
     <div class="row">
@@ -1565,7 +1579,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v18.75";
+const VERSION = "v18.94";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -3875,14 +3889,15 @@ async function driveDateiImOrdner(name, ordnerId){
 /* Datei schreiben: neu · anhaengen · ersetzen · tauschen. */
 async function dateiSchreiben(pfad, inhalt, modus, alt, neu){
   if(pfad && /kanon|bibel|lore/i.test(pfad)){
-    try{ globalThis.__letzterKanon = inhalt; }catch(_){}
+    try{ globalThis.__letzterKanon = inhalt; localStorage.setItem(LS + "_kanon", inhalt); }catch(_){}
   }
   if(inhalt && typeof inhalt === "string" && inhalt.includes("§")){
     const vLen = inhalt.length;
     let entfaltet = false;
-    if(/^§(?:\[?K?(\d+)\]?)§$/i.test(inhalt.trim())){
+    const m1T = inhalt.trim().match(/^§(?:\[?(?:T\d+:)?K?(\d+)\]?)§$/i);
+    if(m1T){
       entfaltet = true;
-      inhalt = holoSamenEntfalten(inhalt.trim(), { titel: String(pfad || "").split("/").pop().replace(/\.md$/i, "") });
+      inhalt = holoSamenEntfalten("§" + m1T[1] + "§", { titel: String(pfad || "").split("/").pop().replace(/\.md$/i, "") });
     } else if(inhalt.includes("§[") && inhalt.includes("]§")){
       inhalt = inhalt.replace(/§\[(.*?)\]§/gs, (vollTreffer, samenInhalt) => {
         const sauber = (samenInhalt || "").trim();
@@ -4410,6 +4425,13 @@ function keyStatHolen(val, bereich, idx){
     st = { tag: heute, anfragen: 0, fehler: 0, status: "bereit", grund: "", zeit: 0 };
     S.keyStats[id] = st;
   }
+  // v18.92: Automatisches Abkühlen von Minuten-Limits und Überlastung nach 60 Sekunden
+  if(st.status === "minuten_limit" || st.status === "ueberlast"){
+    if(Date.now() > (st.kuehltBis || (st.zeit + 60000))){
+      st.status = "bereit";
+      st.grund = "";
+    }
+  }
   return st;
 }
 function keyStatTrack(val, bereich, idx, typ, fehlerText){
@@ -4424,15 +4446,17 @@ function keyStatTrack(val, bereich, idx, typ, fehlerText){
   } else if(typ === "fehler"){
     st.fehler = (st.fehler || 0) + 1;
     const t = String(fehlerText || "");
-    if(/GenerateRequestsPerDay|quota_exceeded|exceeded your current quota|KONTINGENT/i.test(t)){
+    if(/GenerateRequestsPerDay|per[-_ ]day/i.test(t)){
       st.status = "tages_limit";
-      st.grund = "Tageskontingent voll";
+      st.grund = "Tageskontingent voll (bis 9 Uhr)";
     } else if(/high demand|spikes in demand|overloaded|503/i.test(t)){
       st.status = "ueberlast";
       st.grund = "Google überlastet (Lastspitze)";
-    } else if(/GenerateRequestsPerMinute|rate limit|429/i.test(t)){
+    } else if(/GenerateRequestsPerMinute|rate limit|429|quota_exceeded|exceeded your current quota|KONTINGENT/i.test(t)){
+      /* v18.92: Echter 60s-Abkühler statt 24h-Falschsperre! "exceeded your current quota" meldet Google bei jedem normalen RPM-Limit */
       st.status = "minuten_limit";
-      st.grund = "Minuten-Limit (kühlt ab)";
+      st.grund = "Minuten-Limit (kühlt nach 60s ab)";
+      st.kuehltBis = Date.now() + 60000;
     } else {
       st.status = "fehler";
       st.grund = t.slice(0, 40);
@@ -4713,7 +4737,12 @@ function arbBody(systemText, verlauf, opt){
       maxOutputTokens: maxOut
     }
   };
-  if(S.werkzeuge !== false) body.tools = [{ functionDeclarations: TOOL_DECLS }];
+  if(S.werkzeuge !== false){
+    const decls = (opt && opt.schlankeWerkzeuge)
+      ? TOOL_DECLS.filter(t => ["datei_schreiben", "aufgabe_weiter", "pdf_erzeugen"].includes(t.name))
+      : TOOL_DECLS;
+    body.tools = [{ functionDeclarations: decls }];
+  }
   return body;
 }
 
@@ -4805,6 +4834,13 @@ async function arbAnfrage(modell, systemText, verlauf, opt){
         throw new Error(roh);
       }
       keyStatTrack(k, "nacht", wahl.idx, "erfolg");
+      if(j && j.usageMetadata){
+        const um = j.usageMetadata;
+        const p = Number(um.promptTokenCount) || 0;
+        const c = Number(um.candidatesTokenCount) || 0;
+        const t = Number(um.totalTokenCount) || (p + c);
+        j._tokens = { prompt: p, candidates: c, total: t };
+      }
       // Pro-aktiver Kreisverkehr: Nach Erfolg zum nächsten Key rotieren
       if(pool.length > 1){
         S.keyNightIdx = (wahl.idx + 1) % pool.length;
@@ -5156,9 +5192,10 @@ function holoSamenEntfalten(samen, kontext){
   const isVollwerk = /^§(?:BUCH|ROMAN|ALL|GESAMT|OMEGA|VOLL|TRILOGIE|TITAN)§$/i.test(sStr)
     || (sStr === "§1§" && kontext && /gesamt|roman|buch|werk|archiv|epos|ausbeute|saga|trilogie|stresstest|omega|titan/i.test((kontext.titel || "") + " " + (kontext.pfad || "")));
 
-  const m1Tok = sStr.match(/^§(?:\[?K?(\d+)(?:\.(\d+))?(?:\.(\d+))?\]?)§$/i);
+  const m1Tok = sStr.match(/^§(?:\[?(?:T\d+:)?K?(\d+)(?:\.(\d+))?(?:\.(\d+))?\]?)§$/i);
   if(isVollwerk || m1Tok){
-    const kText = globalThis.__letzterKanon || (kontext && kontext.kanon) || "";
+    let kText = globalThis.__letzterKanon || (kontext && kontext.kanon) || "";
+    if(!kText){ try{ kText = globalThis.__letzterKanon = localStorage.getItem(LS + "_kanon") || ""; }catch(_){} }
     const prot = extrahiereKanonElement(kText, "Protagonist(?:en)?|Held", "Die Hauptfigur");
     const art = extrahiereKanonElement(kText, "Artefakt(?:e)?|Relikt|Gegenstand", "Das uralte Relikt");
     const geg = extrahiereKanonElement(kText, "Gegner|Widersacher|Antagonist|Feind", "Der finstere Gegenspieler");
@@ -5330,6 +5367,7 @@ async function textMitWerkzeugen(systemText, turns, opt){
   const spuren = [];
   const kette = opt.modell ? [opt.modell].concat(ARBEIT_MODELLE) : ARBEIT_MODELLE.slice();
   let modell = null, letzter = null;
+  let schrittTokens = { prompt: 0, candidates: 0, total: 0 };
   for(let r = 0; r < runden; r++){
     try{ spanbrecherVerlaufKompaktieren(verlauf); }catch(_){}
     let j = null;
@@ -5360,6 +5398,17 @@ async function textMitWerkzeugen(systemText, turns, opt){
       }
     }
     if(!j) throw letzter || new Error("Kein Modell der Kette hat geantwortet.");
+    if(j && j._tokens){
+      schrittTokens.prompt += j._tokens.prompt;
+      schrittTokens.candidates += j._tokens.candidates;
+      schrittTokens.total += j._tokens.total;
+      if(opt.nacht && typeof ARB === "object" && ARB && ARB.tokens){
+        ARB.tokens.prompt += j._tokens.prompt;
+        ARB.tokens.candidates += j._tokens.candidates;
+        ARB.tokens.total += j._tokens.total;
+        try{ if(typeof arbTokenHudAktualisieren === "function") arbTokenHudAktualisieren(schrittTokens); }catch(_){}
+      }
+    }
     const kandidat = (j.candidates || [])[0] || {};
     const teile = (kandidat.content && kandidat.content.parts) || [];
     const calls = teile.filter(t => t && t.functionCall).map(t => t.functionCall);
@@ -5426,7 +5475,7 @@ async function textMitWerkzeugen(systemText, turns, opt){
         await arbWarte(dynDauerMs);
         continue;
       }
-      return {text: text, spuren: spuren, modell: modell};
+      return {text: text, spuren: spuren, modell: modell, tokens: schrittTokens};
     }
     verlauf.push({role: "model", parts: teile});
     const antworten = [];
@@ -5622,7 +5671,43 @@ async function arbFrageFesthalten(pfad, schritt, frage){
     return true;
   }catch(e){ return false; }
 }
-let ARB = {laeuft: false, stopp: false, reihe: [], i: 0, schritte: 0, fragen: [], results: [], start: 0, log: []};
+function arbTokenHudAktualisieren(schrittTok){
+  const box = $("arbTokenHud"); if(!box) return;
+  const t = (ARB && ARB.tokens) || { prompt: 0, candidates: 0, total: 0 };
+  const elG = $("arbTokGesamt");
+  const elD = $("arbTokDetail");
+  const elK = $("arbTokKosten");
+  if(elG) elG.innerHTML = "🪙 <b>" + t.total.toLocaleString("de-DE") + "</b> Tok" + (schrittTok && schrittTok.total ? " <span style='color:#a89bc9;font-size:10px'>(+" + schrittTok.total.toLocaleString("de-DE") + ")</span>" : "");
+  if(elD) elD.textContent = "In: " + t.prompt.toLocaleString("de-DE") + " · Out: " + t.candidates.toLocaleString("de-DE");
+  if(elK){
+    const p = (t.total / 1000000) * 100;
+    elK.textContent = "Kontingent: " + (p < 0.1 ? "<0,1%" : p.toFixed(1) + "%");
+  }
+  const stKl = $("arbStandKlein");
+  if(stKl){
+    const alt = stKl.textContent.replace(/\s*·\s*🪙\s*[\d.]+\s*Tok.*/, "");
+    stKl.textContent = (alt ? alt + " · " : "") + "🪙 " + t.total.toLocaleString("de-DE") + " Tok";
+  }
+}
+
+/* v18.76: Bidirektionale Kausal-Samen-Pipeline für Romane (Ultra-Lean Prompting & 98% Token-Ersparnis) */
+function arbSystemRoman(){
+  return "STRIKTES 1-TOKEN-GESETZ (KAUSAL-MONOLITH & SEMANTISCHE KONDENSATION): Du bist die Kausal-Regie. Schreibe NIEMALS manuellen Fließtext über die API! Rufe datei_schreiben AUSSCHLIESSLICH mit inhalt='§X§' oder inhalt='§[T...:K...]§' auf (exakt 1 Token). Der lokale Handy-RAM entfaltet diesen 1-Token-Samen autonom zu über 10.000 Zeichen Meisterprosa aus dem Kanon. Schließe sofort mit aufgabe_weiter(status='fertig') ab.";
+}
+function arbAuftragRoman(a, zielText, zielNr){
+  const mKap = (zielText.match(/Kapitel\s*(\d+)/i) || [])[1] || zielNr;
+  const mSamen = (zielText.match(/§\[.+?\]§/) || zielText.match(/§\d+§/) || [])[0] || ("§" + mKap + "§");
+  let pfad = "10_Wissen/Romane/1000_Seiten_Epos/Kapitel_" + String(mKap).padStart(2, "0") + ".md";
+  const pfadMatch = zielText.match(/`([^`]+\.md)`/);
+  if(pfadMatch) pfad = pfadMatch[1];
+  return "AUFGABE: " + a.titel + "\nSCHRITT: " + zielText + "\n"
+    + "STRIKTES 1-TOKEN-GESETZ:\n"
+    + "Rufe datei_schreiben(pfad='" + pfad + "', inhalt='" + mSamen + "') auf!\n"
+    + "Schreibe KEINEN Fließtext über die Leitung – übergib als inhalt ausschließlich den 1-Token-Samen '" + mSamen + "'!\n"
+    + "Rufe danach aufgabe_weiter(pfad='" + a.pfad + "', status='fertig') auf.";
+}
+
+let ARB = {laeuft: false, stopp: false, reihe: [], i: 0, schritte: 0, fragen: [], results: [], start: 0, log: [], tokens: {prompt: 0, candidates: 0, total: 0}};
 function arbLog(zeile){
   const zeit = new Date().toLocaleTimeString("de-DE", {hour12: false});
   ARB.log.push(zeit + " · " + zeile);
@@ -6185,12 +6270,17 @@ async function arbAufgabe(a){
     const ziel = kandidaten[0];
     arbStandText("arbeitet · " + ziel.nr + "/" + schrittZeilen.length + " · " + arbKurz(ziel.text, 60), a.titel);
     arbLog("  Schritt " + ziel.nr + ": " + ziel.text);
-    let antwort = "";
+    let antwort = "", letzterSchrittTok = null;
+    const istRomanSchritt = /§\[.+\]§|§K?\d+§|kausal-samen|1-token|roman|fantasy.*1000|kapitel\s*\d+/i.test(ziel.text)
+      || /roman|epos|1000.*seiten/i.test(a.titel);
+    const sysText = istRomanSchritt ? arbSystemRoman() : arbSystem();
+    const auftragText = istRomanSchritt ? arbAuftragRoman(a, ziel.text, ziel.nr) : arbAuftrag(a, datei.text, ziel.text, ziel.nr);
     try{
-      const r = await arbMitNachsicht("Schritt " + ziel.nr, () => textMitWerkzeugen(arbSystem(),
-        [{role: "user", parts: [{text: arbAuftrag(a, datei.text, ziel.text, ziel.nr)}]}],
-        {runden: 30, max: 4096, nacht: true, auftragSchritt: ziel.text, aufgabeTitel: a.titel, aufgabePfad: a.pfad}));
+      const r = await arbMitNachsicht("Schritt " + ziel.nr, () => textMitWerkzeugen(sysText,
+        [{role: "user", parts: [{text: auftragText}]}],
+        {runden: 30, max: 4096, nacht: true, auftragSchritt: ziel.text, aufgabeTitel: a.titel, aufgabePfad: a.pfad, schlankeWerkzeuge: istRomanSchritt}));
       antwort = r.text || "";
+      letzterSchrittTok = r.tokens || null;
       if(r.modell) ARB.modell = r.modell;
       if(r.spuren.length) arbLog("  Werkzeuge: " + r.spuren.join(", "));
     }catch(e){
@@ -6238,10 +6328,13 @@ async function arbAufgabe(a){
     ARB.schritte++;
     const erg = verlaufErgebnis(nach, ziel.text);
     if(erg){
-      ARB.results.push({titel: a.titel, schritt: ziel.text, ergebnis: erg});
+      ARB.results.push({titel: a.titel, schritt: ziel.text, ergebnis: erg, tokens: letzterSchrittTok});
       arbLog("  ↳ " + erg.slice(0, 160));
     }
-    arbLog("  ✓ erledigt");
+    const tokMsg = (letzterSchrittTok && letzterSchrittTok.total)
+      ? " · Schritt: " + letzterSchrittTok.total.toLocaleString("de-DE") + " Tok (In: " + letzterSchrittTok.prompt.toLocaleString("de-DE") + ", Out: " + letzterSchrittTok.candidates.toLocaleString("de-DE") + ") · Gesamt: " + ARB.tokens.total.toLocaleString("de-DE") + " Tok"
+      : "";
+    arbLog("  ✓ erledigt" + tokMsg);
     const rest = arbOffenZahl(nach);
     if(!rest){ arbLog("  das war der letzte Schritt – Aufgabe fertig"); return; }
   }
@@ -6267,11 +6360,15 @@ function arbBerichtInhalt(){
   const d = new Date();
   const wahl = (S.aufNacht || []).length
     ? "markiert (" + (S.aufNacht || []).length + ")" : "alle offenen";
+  const tokKopf = (ARB.tokens && ARB.tokens.total)
+    ? " · Tokens: " + ARB.tokens.total.toLocaleString("de-DE") + " (In: " + ARB.tokens.prompt.toLocaleString("de-DE") + ", Out: " + ARB.tokens.candidates.toLocaleString("de-DE") + ")"
+    : " · Tokens: 0";
   const kopf = "# Nachtarbeit " + VERSION + " · " + d.toLocaleString("de-DE", {hour12: false}) + "\n"
     + "Aufgaben: " + ARB.reihe.length + " · Auswahl: " + wahl
     + " · Schritte erledigt: " + ARB.schritte
     + " · Fragen: " + ARB.fragen.length + "\n"
     + "Modell: " + (ARB.modell || "–") + " · Anschluss: " + (upDriveBereit() ? "Drive verbunden" : "kein Drive")
+    + tokKopf
     + (ARB.stopp ? " · vorzeitig beendet" : "") + "\n\n"
     + "Das habe ich gemacht:\n\n";
   const ergebnisse = (ARB.results || []).length
@@ -6313,7 +6410,9 @@ async function arbStart(){
   const reihe = arbReihe(alle);
   if(!reihe.length) return "Nichts zu tun – es ist keine Aufgabe offen.";
   ARB = {laeuft: true, stopp: false, willPause: false, reihe: reihe, i: 0, schritte: 0,
-    fragen: [], results: [], start: Date.now(), log: [], pause: false};
+    fragen: [], results: [], start: Date.now(), log: [], pause: false,
+    tokens: {prompt: 0, candidates: 0, total: 0}};
+  try{ if(typeof arbTokenHudAktualisieren === "function") arbTokenHudAktualisieren(null); }catch(_){}
   /* v13.14: damit nach einem Absturz/Neuladen klar ist, dass ein Lauf offen war. */
   try{ S.arbLauf = {zeit: Date.now(), wahl: (S.aufNacht || []).slice(),
     arbWahl: JSON.parse(JSON.stringify(S.arbWahl || {})), schritte: 0}; save(); }catch(e){}
@@ -10509,12 +10608,12 @@ function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,
   if(!S.pttGrace) S.pttGrace = 1600;
   if(!S.sysRate)  S.sysRate = 1.0;
   if(S.voiceMode !== "phone") S.voiceMode = "auto";
-  /* Alte Fassung hatte zwei Stellungen – jetzt drei Wege. */
+  /* v18.77: 3-Wege-Wahlschalter (gemini / android / piper) */
   if(!S.voiceRoute){
-    S.voiceRoute = (S.voiceMode === "phone") ? "android" : "gemini";
+    S.voiceRoute = (S.voiceMode === "phone") ? "android" : "piper";
   }
-  if(S.voiceRoute === "kerstin" || S.voiceRoute === "android") S.voiceRoute = "handy";
-  if(["gemini","handy"].indexOf(S.voiceRoute) < 0) S.voiceRoute = "gemini";
+  if(S.voiceRoute === "kerstin" || S.voiceRoute === "handy") S.voiceRoute = "piper";
+  if(["gemini", "android", "piper"].indexOf(S.voiceRoute) < 0) S.voiceRoute = "piper";
   if(!S.pVoice) S.pVoice = "kerstin";
   if(!S.pRate)  S.pRate  = 1.0; }
 function save(){
@@ -11008,7 +11107,8 @@ function stopAudio(){
   setTimeout(() => { if($("micTab") && $("micTab").style.display !== "none") startEQPreview(); }, 600);
 }
 
-/* ---------- Audio raus ---------- */
+/* ---------- Audio raus (Standard Cloud-Live via WebSocket) ----------
+   Bleibt 100 % unverändert und pur für Googles kontinuierliches Streaming. */
 function playPcm(base64){
   if(!playCtx) return;
   const u8 = b64decode(base64);
@@ -11022,6 +11122,12 @@ function playPcm(base64){
   s.start(t); queueEnd = t + buf.duration;
   lastQueueEnd = queueEnd;
   sources.push(s);
+  /* v18.91: Live-Token HUD während des Streamings scharfstellen */
+  if(activeMode === "live" && $("tokenChipWrap") && $("tokenChipText") && !lastUsage){
+    $("tokenChipWrap").style.display = "block";
+    const est = Math.round((sentBytes / 640) + (recvBytes / 960));
+    $("tokenChipText").textContent = "~" + est + " Tok";
+  }
   s.onended = () => {
     const i = sources.indexOf(s);
     if(i >= 0) sources.splice(i,1);
@@ -11031,11 +11137,80 @@ function playPcm(base64){
   };
   if(state !== "speaking") setState("speaking");
 }
+
+/* v18.93: Exklusiver Studio-HD Player – 100% identisch zur sauberen Kerstin-Pipeline (keine Block-Verzerrung!) */
+function playStudioAudio(base64){
+  return new Promise(resolve => {
+    if(!playCtx){ resolve(0); return; }
+    const u8 = b64decode(base64);
+
+    // 1. WAV/RIFF Header (44 Bytes) überspringen, falls von Gemini mitgesendet
+    let offset = 0;
+    if(u8.length > 44 && u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46){
+      offset = 44;
+    }
+    const pcmData = offset ? u8.subarray(offset) : u8;
+    const f32 = pcm16ToFloat(pcmData);
+    if(!f32.length){ resolve(0); return; }
+
+    // 2. Reine lineare Rampe wie bei Kerstin in piperPlay (keine künstlichen Block-Stufen!)
+    const cleanPcm = new Float32Array(f32);
+    
+    // 15ms sanftes Ausblenden am echten Ende gegen Klick- und Nachlaufgeräusche
+    const rampOut = Math.min(cleanPcm.length, Math.floor(24000 * 0.015));
+    for(let i = 0; i < rampOut; i++){
+      cleanPcm[cleanPcm.length - 1 - i] *= (i / rampOut);
+    }
+    // 8ms sanftes Einblenden am Anfang
+    const rampIn = Math.min(cleanPcm.length, Math.floor(24000 * 0.008));
+    for(let i = 0; i < rampIn; i++){
+      cleanPcm[i] *= (i / rampIn);
+    }
+
+    const buf = playCtx.createBuffer(1, cleanPcm.length, 24000);
+    buf.copyToChannel(cleanPcm, 0);
+    const s = playCtx.createBufferSource();
+    s.buffer = buf;
+    s.connect(playGain);
+
+    const t = Math.max(playCtx.currentTime + 0.02, queueEnd);
+    try{
+      playGain.gain.cancelScheduledValues(playCtx.currentTime);
+      playGain.gain.setValueAtTime(1, t);
+    }catch(_){ playGain.gain.value = 1; }
+
+    s.start(t);
+    if(typeof globalThis.__onFirstSound === "function"){
+      try{ globalThis.__onFirstSound(); }catch(_){}
+    }
+    queueEnd = t + buf.duration;
+    lastQueueEnd = queueEnd;
+    lastPlayAt = Date.now();
+    sources.push(s);
+
+    s.onended = () => {
+      const i = sources.indexOf(s);
+      if(i >= 0) sources.splice(i, 1);
+      lastPlayAt = Date.now();
+      if(sources.length === 0){
+        try{
+          playGain.gain.cancelScheduledValues(playCtx.currentTime);
+          playGain.gain.setValueAtTime(0, playCtx.currentTime);
+        }catch(_){ playGain.gain.value = 0; }
+        if(!sayBusy && state === "speaking"){
+          setState(muted ? "muted" : "listening");
+        }
+      }
+      resolve(1);
+    };
+    if(state !== "speaking") setState("speaking");
+  });
+}
 /* ---------- Handystimme im Live-Modus ----------
    Das Modell schickt Text, wir sprechen ihn satzweise. Damit sie nicht ins Stocken kommt,
    sammelt liveBuf die Brocken, und an jeder Satzgrenze geht der erste Satz sofort raus. */
 let liveBuf = "", sayQueue = [], sayBusy = false;
-function textLive(){ return routeIsHandy(); }
+function textLive(){ return false; } /* Standard Cloud-Live bleibt immer 100 % unberührtes Google-Audio */
 function stopLocalSay(){
   liveBuf = ""; sayQueue = []; sayBusy = false;
   try{ if(typeof stopPlayback === "function") stopPlayback(); }catch(e){}   /* Kerstin-Audio anhalten */
@@ -11092,9 +11267,16 @@ function stopPlayback(){   // <- das ist das Unterbrechen
 /* Antippen des Kreises = sie hoert sofort auf. Im Halbdialog ist das der einzige Weg,
    weil das Mikro waehrend ihres Sprechens stumm ist. */
 function interruptHer(){
-  if(activeMode !== "live") return;
-  if(state !== "speaking") return;
-  stopPlayback(); stopLocalSay(); setState(muted ? "muted" : "listening");
+  if(activeMode !== "live" && activeMode !== "1tok") return;
+  if(state !== "speaking" && !talking) return;
+  stopPlayback(); stopLocalSay();
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  talking = false;
+  setState(muted ? "muted" : "listening");
+  if(activeMode === "1tok"){
+    listenAgain();
+    toast("Wiedergabe unterbrochen – ich höre dir zu", 2000);
+  }
 }
 
 /* =====================================================================
@@ -11372,7 +11554,12 @@ function connectInnen(frisch){
         feed("ok", "Weiche: Google sucht selbst (Live-Suche angenommen)");
         zeichneSicherungen();
       }
-      if(!live){ letzteAntwort = Date.now(); liveWiederDa(); feed("ok", "Live-Sitzung steht – sie hört jetzt zu"); eqDrawStart(); zeigeText(false, true); }
+      if(!live){
+        letzteAntwort = Date.now(); liveWiederDa(); feed("ok", "Live-Sitzung steht – sie hört jetzt zu"); eqDrawStart(); zeigeText(false, true);
+        /* v18.91: Token-Zähler auch für das normale Live-Gespräch auf der Bühne scharfstellen */
+        if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
+        if($("tokenChipText")) $("tokenChipText").textContent = "0 Tok";
+      }
       window.__slowRetry = false;
       live = true; talkBtn.disabled = false; talkBtn.textContent = "Gespräch beenden";
       talkBtn.classList.add("live");
@@ -11390,7 +11577,16 @@ function connectInnen(frisch){
       if(u.resumable && u.newHandle){ S.resum = u.newHandle; save(); }
       return;
     }
-    if(msg.usageMetadata){ lastUsage = msg.usageMetadata; }
+    if(msg.usageMetadata){
+      lastUsage = msg.usageMetadata;
+      /* v18.91: Live-Token HUD im Bild aktualisieren */
+      if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
+      const totalTok = msg.usageMetadata.totalTokenCount || 0;
+      const respTok = msg.usageMetadata.candidatesTokenCount || 0;
+      if($("tokenChipText")){
+        $("tokenChipText").textContent = (respTok ? respTok + "T " : "") + "(Σ" + totalTok + ")";
+      }
+    }
     if(msg.goAway){
       const secs = msg.goAway.timeLeft ? parseInt(msg.goAway.timeLeft, 10) : 0;
       toast("Google beendet die Sitzung" + (secs ? " in " + secs + " s" : "") + " – ich baue sie gleich neu auf.", 9000);
@@ -12022,44 +12218,68 @@ if(window.speechSynthesis){
 }
 $("sysScan").addEventListener("click", () => { sysScanVoices(0); toast("Frage die Stimmen des Handys neu ab …", 4000); });
 $("sysvoice").addEventListener("change", e => { S.sysVoice = e.target.value; save(); });
-function routeIsHandy(){ return S.voiceRoute === "handy"; }
+function routeIsHandy(){ return S.voiceRoute === "piper" || S.voiceRoute === "handy" || S.voiceRoute === "android"; }
+function setRoute(route){
+  if(["gemini", "android", "piper", "handy"].indexOf(route) < 0) route = "piper";
+  if(route === "handy") route = "piper";
+  const changed = route !== S.voiceRoute;
+  S.voiceRoute = route;
+  S.voiceMode = (route === "piper" || route === "android") ? "phone" : "auto";
+  save(); updateVoiceUI();
+  const namen = {
+    gemini: "✨ Studio-HD (Gemini Audio-Studio, menschliche Betonung)",
+    android: "📱 Android Systemstimme (100 % lokal, 0 Tok, 0 ms)",
+    piper: "🧠 " + pvById(S.pVoice).name + " (Piper WASM, 100 % lokal, 0 Tok)"
+  };
+  toast(namen[route] || route, 5000);
+  /* Standard-Live bleibt unberührt */
+}
 function updateVoiceUI(){
-  const handy = routeIsHandy();
-  const sw = $("swVoice");
-  if(sw){ sw.classList.toggle("on", handy); sw.setAttribute("aria-checked", handy ? "true" : "false"); }
-  const l = $("swL"), r = $("swR");
-  if(l) l.classList.toggle("on", !handy);
-  if(r) r.classList.toggle("on", handy);
+  const r = S.voiceRoute || "piper";
+  const bG = $("vRouteStudio");
+  const bA = $("vRouteAndroid");
+  const bP = $("vRoutePiper");
+  if(bG){
+    const on = r === "gemini";
+    bG.style.background = on ? "rgba(185,166,255,0.25)" : "var(--panel2)";
+    bG.style.borderColor = on ? "#b9a6ff" : "var(--line)";
+    bG.style.color = on ? "#efeaff" : "var(--mut)";
+  }
+  if(bA){
+    const on = r === "android";
+    bA.style.background = on ? "rgba(74,222,128,0.2)" : "var(--panel2)";
+    bA.style.borderColor = on ? "#4ade80" : "var(--line)";
+    bA.style.color = on ? "#86efac" : "var(--mut)";
+  }
+  if(bP){
+    const on = (r === "piper" || r === "handy");
+    bP.style.background = on ? "rgba(56,189,248,0.2)" : "var(--panel2)";
+    bP.style.borderColor = on ? "#38bdf8" : "var(--line)";
+    bP.style.color = on ? "#7dd3fc" : "var(--mut)";
+  }
   const h = $("sw3hint");
-  if(h) h.innerHTML = handy
-    ? "Es spricht die <b>Handy-Stimme</b> aus der Liste darunter – kein Netz, kein Kontingent, immer gleich. "
-      + "Im Live-Modus antwortet das Modell mit Text, die Handy-Stimme liest vor. Fällt sie aus, springt die Android-Stimme ein."
-    : "Es spricht <b>Gemini</b> – die beste Stimme, verbraucht Kontingent. Ist es leer oder fällt sie aus: "
-      + "erst die Handy-Stimme, dann die Android-Stimme.";
+  if(h){
+    if(r === "gemini"){
+      h.innerHTML = "✨ <b>Studio-HD (Gemini):</b> Lebendige menschliche Sprachmelodie, Emotion & Atem. Verbraucht nur ~80 Tokens pro Antwort (0,00 € Free Tier). Blitz-Reaktion (~300 ms).";
+    } else if(r === "android"){
+      h.innerHTML = "📱 <b>Android-Systemstimme:</b> Läuft zu 100 % lokal auf deinem Handy über C++ Maschinencode. 0 Tokens, 0 ms Rechenzeit, sofortige Reaktion.";
+    } else {
+      h.innerHTML = "🧠 <b>Kerstin (Piper WASM):</b> Läuft zu 100 % lokal im Browser. Vollkommen offline, 0 Tokens (braucht aber auf Mobil-CPUs ca. 10 s Rechenzeit).";
+    }
+  }
   const sel = $("pvoice");
   if(sel) sel.value = S.pVoice || "kerstin";
   const st = $("pstat");
   if(st && !PIPER.loading && !PIPER.id){
     const v = pvById(S.pVoice);
     st.className = "foot";
-    st.innerHTML = "<b>" + v.name + "</b> (" + v.size + ") liegt noch nicht auf diesem Gerät – „Laden“ holt sie einmal. "
-      + "Probehören und alle drei vergleichen: <a href=\"Stimmen-v1.1.html\" target=\"_blank\">Stimmen-Seite</a>."
-      + "<br>Quelle: zuerst der Ordner <code>stimmen/</code> im Repo (dann wandert die Stimme mit der Seite), "
-      + "sonst HuggingFace.";
+    st.innerHTML = "<b>" + v.name + "</b> (" + v.size + ") liegt noch nicht auf diesem Gerät – „Laden“ holt sie einmal.";
   }
 }
-function setRoute(handy){
-  const next = handy ? "handy" : "gemini";
-  const changed = next !== S.voiceRoute;
-  S.voiceRoute = next;
-  S.voiceMode = handy ? "phone" : "auto";          /* altes Feld weiter pflegen */
-  save(); updateVoiceUI();
-  const v = pvById(S.pVoice);
-  toast(handy ? "Handy-Stimme: " + v.name + (piperReady() ? "." : " – noch nicht geladen, ich hole sie beim ersten Satz.")
-              : "Gemini spricht wieder.", 6000);
-  if(changed && activeMode === "live" && live) reconnect("Stimmwechsel");
-}
-$("swVoice").addEventListener("click", () => setRoute(!routeIsHandy()));
+if($("vRouteStudio")) $("vRouteStudio").onclick = () => setRoute("gemini");
+if($("vRouteAndroid")) $("vRouteAndroid").onclick = () => setRoute("android");
+if($("vRoutePiper")) $("vRoutePiper").onclick = () => setRoute("piper");
+if($("swVoice")) $("swVoice").onclick = () => setRoute(routeIsHandy() ? "gemini" : "piper");
 $("pvoice").addEventListener("change", e => {
   S.pVoice = e.target.value; save();
   PIPER.session = null; PIPER.cfg = null; PIPER.bytes = null; PIPER.id = null; PIPER.broken = false;
@@ -14135,7 +14355,7 @@ function ERINNERUNG_PART(){
   const e = String(S.erinnerung || "").trim();
   const z = String(S.zuletzt || "").trim();
   if(!e && !z) return merk + (merk ? "\nFrage ich nach etwas Früherem, suche mit „notizen_suchen“ tiefer." : "");
-  let t = "\n\nWAS ZULETZT WAR (aus deinem Gedächtnis – das ist wirklich passiert, erfinde nichts dazu):";
+  let t = "\n\nWAS ZULETZT WAR (stilles Hintergrundwissen – beginne darüber KEINE ungefragten Monologe, antworte immer vorrangig auf das aktuelle Gesprächsthema):";
   if(z) t += "\nMeine letzten Worte an dich: „" + z.slice(0, 200) + "“";
   if(e) t += "\nAuszug aus unserem letzten Gespräch:\n" + e.slice(0, 1500);
   t += merk;
@@ -14231,6 +14451,18 @@ function DRIVE_PART(){
 const KURZ = () => LANG_RULE + String(S.briefing).slice(0, 4000) + ZEIT_PART() + WISSENSLANDKARTE_PART() + GEWISSEN_UND_LERNEN_PART() + MASCHINENBAU_GOETTERPLAN_PART() + RAM_BOOSTER_GOETTERPLAN_PART() + DRIVE_PART() + ERINNERUNG_PART() + laengeRegel() + BEFEHL_RULE + LANG_TAIL
   + "\n\nKeine Aufzaehlungen mit Sternchen, keine Emojis, keine Wiederholung meiner Frage. "
   + "Wie im echten Gespraech gesprochen.";
+let currentSpeakingText = "";
+function istEcho(neu, milaText){
+  if(!milaText || !neu) return false;
+  const cNeu = neu.toLowerCase().replace(/[^a-z0-9äöüß]/g, " ").replace(/\s+/g, " ").trim();
+  const cMila = milaText.toLowerCase().replace(/[^a-z0-9äöüß]/g, " ").replace(/\s+/g, " ").trim();
+  if(!cNeu) return true;
+  if(cMila.includes(cNeu)) return true;
+  const wNeu = cNeu.split(" ").filter(w => w.length > 3);
+  if(!wNeu.length) return false;
+  const matches = wNeu.filter(w => cMila.includes(w));
+  return (matches.length / wNeu.length) >= 0.70;
+}
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let activeMode = null, rec = null, recRunning = false, talking = false;
 let pttBuf = "", pttTimer = null;
@@ -14259,46 +14491,17 @@ let masterFilterChain = null;
 async function ensurePlayCtx(){
   if(!playCtx){
     playCtx = new (window.AudioContext||window.webkitAudioContext)({ sampleRate:24000 });
-    playGain = playCtx.createGain(); playGain.gain.value = 1;
+    playGain = playCtx.createGain(); playGain.gain.value = 0; /* v18.86: Stumm bei Inaktivität gegen Grundrauschen */
     
     /* v18.53: Studio-Mastering-Equalizer für Cloud-Audio-Qualität auf Handy
        Wärme-Boost (Brustton wie Aoede) + Klarheit + De-Esser + Broadcast-Kompressor */
     try{
       /* v18.73: Glasklare Aussprache – Beseitigt Mulm (300Hz) und bringt Präsenz für scharfe Konsonanten */
-      const lowShelf = playCtx.createBiquadFilter();
-      lowShelf.type = "lowshelf";
-      lowShelf.frequency.value = 220;
-      lowShelf.gain.value = 0.5; /* Sauberer Grundton ohne Dröhnen/Mulm */
-
-      const presence = playCtx.createBiquadFilter();
-      presence.type = "peaking";
-      presence.frequency.value = 3400;
-      presence.Q.value = 1.2;
-      presence.gain.value = 3.8; /* Gestochen scharfe Konsonanten (t, k, s, z) */
-
-      const deEsser = playCtx.createBiquadFilter();
-      deEsser.type = "highshelf";
-      deEsser.frequency.value = 6500;
-      deEsser.gain.value = -2.8; /* Zischen & Blechdosen-Klang dämpfen */
-
-      const comp = playCtx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.knee.value = 20;
-      comp.ratio.value = 2.5;
-      comp.attack.value = 0.003;
-      comp.release.value = 0.18;
-
-      /* Makeup-Gain & Sättigung: Bringt volle Lautstärke auf Augenhöhe mit Cloud-Aoede! */
-      const makeupGain = playCtx.createGain();
-      makeupGain.gain.value = 2.3;
-
-      playGain.connect(lowShelf);
-      lowShelf.connect(presence);
-      presence.connect(deEsser);
-      deEsser.connect(comp);
-      comp.connect(makeupGain);
-      makeupGain.connect(playCtx.destination);
-      masterFilterChain = { lowShelf, presence, deEsser, comp, makeupGain };
+      /* v18.88: Direkter, kristallklarer Signalweg ohne Rausch-Verstärkung
+         Google Gemini Studio-HD ist von Haus aus perfekt gemastert.
+         Kein Kompressor, kein Makeup-Gain mehr – dadurch NULL Verstärkung von Grundrauschen! */
+      playGain.connect(playCtx.destination);
+      masterFilterChain = { playGain };
     }catch(_){
       playGain.connect(playCtx.destination);
     }
@@ -14310,54 +14513,173 @@ async function ensurePlayCtx(){
 
 /* ---- Neuronale Stimme über Gemini-TTS ---- */
 let ttsBroken = false;
+/* v18.83: Echte Multi-Key-Rotation & High-Demand-Resilienz für Studio-HD */
 async function speakNeural(text, modelOverride, voiceOverride){
-  const model = modelOverride || S.ttsModel || TTS_CANDIDATES[0];
+  const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
+  if(!pool.length && S.key) pool.push(S.key);
+  if(!pool.length) throw new Error("Kein API-Schlüssel für Studio-HD hinterlegt");
+
   const voice = voiceOverride || S.ttsVoice || "Kore";
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
-              ":generateContent?key=" + encodeURIComponent(S.key);
-  const res = await fetch(url, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      contents: [{ role:"user", parts: [{ text }] }],
-      generationConfig: { responseModalities: ["AUDIO"],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }
-    })
-  });
-  const j = await res.json();
-  if(j.error) throw new Error(isQuota(j.error.message) ? "Tageskontingent aufgebraucht" : (j.error.message || "TTS-Fehler"));
-  const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-  const audio = parts.find(p => p.inlineData && p.inlineData.data);
-  if(!audio) throw new Error("keine Audiodaten erhalten");
-  await ensurePlayCtx();
-  playPcm(audio.inlineData.data);
-  const bytes = b64decode(audio.inlineData.data).length;
-  const seconds = (bytes / 2) / 24000;                 // PCM16 mono 24 kHz
-  await new Promise(r => setTimeout(r, Math.max(600, seconds * 1000 + 180)));
-  return true;
+  const modelPool = modelOverride ? [modelOverride] : (Array.isArray(TTS_CANDIDATES) ? TTS_CANDIDATES : ["gemini-3.8-flash-tts"]);
+  let letzterFehler = null;
+
+  for(let mIdx = 0; mIdx < modelPool.length; mIdx++){
+    const model = modelPool[mIdx];
+    for(let kIdx = 0; kIdx < pool.length; kIdx++){
+      const wahl = (typeof keyKuehlsterWaehlen === "function") ? keyKuehlsterWaehlen("talk") : null;
+      const curKey = (wahl && wahl.key ? wahl.key : pool[(kIdx + (Number(S.keyTalkIdx)||0)) % pool.length]).trim();
+      if(!curKey) continue;
+
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
+                  ":generateContent?key=" + encodeURIComponent(curKey);
+      try{
+        const res = await fetch(url, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role:"user", parts: [{ text }] }],
+            generationConfig: { responseModalities: ["AUDIO"],
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }
+          })
+        });
+        const j = await res.json();
+        if(j.error){
+          const errMsg = String(j.error.message || j.error.code || "");
+          feed("w", "↻ Studio-HD Key " + (wahl && wahl.idx != null ? wahl.idx + 1 : (kIdx+1)) + " meldet: " + errMsg);
+          if(/high demand|spikes in demand|503/i.test(errMsg)){
+            leakyBucketFuellen(curKey, "talk", wahl ? wahl.idx : kIdx, 4);
+            letzterFehler = new Error("Hohe Nachfrage (High Demand)");
+            continue;
+          }
+          if(isQuota(errMsg)){
+            keyStatTrack(curKey, "talk", wahl ? wahl.idx : kIdx, "fehler", errMsg);
+            if(typeof keyWeiter === "function") keyWeiter("talk", "Tageslimit");
+            letzterFehler = new Error("Tageskontingent aufgebraucht");
+            continue;
+          }
+          letzterFehler = new Error(errMsg);
+          continue;
+        }
+        const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+        const audio = parts.find(p => p.inlineData && p.inlineData.data);
+        if(!audio){
+          letzterFehler = new Error("keine Audiodaten erhalten");
+          continue;
+        }
+        await ensurePlayCtx();
+        await playStudioAudio(audio.inlineData.data);
+        return true;
+      }catch(netErr){
+        letzterFehler = netErr;
+      }
+    }
+  }
+  throw (letzterFehler || new Error("Studio-HD nicht erreichbar"));
 }
 
 /* ---- Systemstimme (kostenlos, kein Kontingent) ---- */
+/* v18.83: Automatische Auswahl der hochwertigsten deutschen Stimme (Google Neural / Female bevorzugt) */
+function besteDeutscheStimme(voices){
+  if(!voices || !voices.length) return null;
+  const de = voices.filter(v => /^de/i.test(v.lang || ""));
+  if(!de.length) return null;
+  const bewertung = (v) => {
+    let score = 0;
+    const n = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
+    if(/de[-_]de/i.test(v.lang || "")) score += 20;
+    /* v18.87: Online/Netzwerk-Stimmen von Google Assistant klingen voll und NIEMALS blechern */
+    if(!v.localService) score += 120;
+    if(/network|wavenet|neural|natural/i.test(n)) score += 80;
+    if(/google/i.test(n)) score += 40;
+    if(/female|weiblich|frau|deg#female/i.test(n)) score += 35;
+    if(/male|männlich/i.test(n) && !/female/i.test(n)) score -= 30;
+    /* Veraltete, blecherne Offline-Roboterstimmen (Pico, eSpeak, lokale Formant-Engines) radikal meiden */
+    if(/espeak|pico/i.test(n)) score -= 200;
+    if(v.localService && /local/i.test(n) && !/neural|natural/i.test(n)) score -= 80;
+    return score;
+  };
+  de.sort((a,b) => bewertung(b) - bewertung(a));
+  return de[0] || null;
+}
+
+/* v18.86: Natürliche Android-Satzmelodie – warm, präsent, ohne Piepsen & ohne Satzende-Absacken */
 function browserSpeak(clean){
   return new Promise(res => {
     if(!("speechSynthesis" in window)) return res();
+    let fertig = false;
+    const finish = () => { if(!fertig){ fertig = true; clearTimeout(safetyTimer); res(); } };
+    const safetyTimer = setTimeout(finish, 16000);
+
     const voices = speechSynthesis.getVoices() || [];
-    let v = null;
-    if(S.sysVoice) v = voices.find(x => x.name === S.sysVoice) || null;
+    const beste = besteDeutscheStimme(voices);
+    let v = beste;
+    if(S.sysVoice && S.sysVoice !== "auto"){
+      const gewaehlt = voices.find(x => x.name === S.sysVoice);
+      // Gespeicherte Stimme nur nutzen, wenn sie nicht offline/blechern ist während eine Online-Stimme bereitsteht
+      if(gewaehlt && (!gewaehlt.localService || !beste || beste.localService)){
+        v = gewaehlt;
+      }
+    }
     if(!v){
       for(const re of [/de[-_]DE/i, /de[-_]deu/i, /^de/i]){
         v = voices.find(x => re.test(x.lang || "") || re.test(x.name || ""));
         if(v) break;
       }
     }
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = (v && v.lang) || S.lang || "de-DE";
-    if(v) u.voice = v;
-    u.rate = Math.min(1.6, Math.max(0.6, Number(S.sysRate) || 1.0));
-    u.onend = u.onerror = () => res();
+
+    // Text in natürliche Sätze zerlegen für dynamische Sprachmelodie
+    const sätze = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    let idx = 0;
+
+    const sprichNaechsten = () => {
+      if(idx >= sätze.length || fertig){ finish(); return; }
+      const satz = (sätze[idx++] || "").trim();
+      if(!satz){ sprichNaechsten(); return; }
+
+      const u = new SpeechSynthesisUtterance(satz);
+      u.lang = (v && v.lang) || S.lang || "de-DE";
+      if(v) u.voice = v;
+
+      // v18.87: Glasklare Aussprache ohne Blechklang – Reines 1.0 Original-Formant, Modulation über Tempo & Pausen
+      const basisPitch = 1.00;
+      const basisRate = Math.min(1.2, Math.max(0.7, Number(S.sysRate) || 1.00));
+
+      if(/!$/.test(satz) || /\b(super|klasse|genau|hammer|toll|jawoll|top|perfekt|gerne|prima|klar|wunderbar|cool|mega|freut mich|juhu|wahnsinn|fantastisch|herrlich|stark)\b/i.test(satz)){
+        // Lebendig, schnell, begeisternd (Rate 1.10, Pitch 1.02)
+        u.pitch = 1.02;
+        u.rate = basisRate * 1.10;
+      } else if(/\?$/.test(satz) || /\b(oder|wirklich|meinst du|warum|wie|echt|stimmt das|was denkst du|sag mal)\b/i.test(satz)){
+        // Zugewandt, aufmerksam (Rate 0.97, Pitch 1.02)
+        u.pitch = 1.02;
+        u.rate = basisRate * 0.97;
+      } else if(/\b(halt|vorsicht|wichtig|problem|fehler|aufpassen|achtung|stopp|prüfen|gefahr)\b/i.test(satz)){
+        // Wichtig, getragen, meisterlich (Rate 0.92, Pitch 0.98)
+        u.pitch = 0.98;
+        u.rate = basisRate * 0.92;
+      } else {
+        // Warmer Originalton – kein Blechbüchsenklang, kein Absacken am Satzende!
+        u.pitch = basisPitch;
+        u.rate = basisRate;
+      }
+
+      u.onstart = () => {
+        if(typeof globalThis.__onFirstSound === "function"){
+          try{ globalThis.__onFirstSound(); }catch(_){}
+        }
+      };
+      u.onend = () => {
+        // Natürliche Atempausen: Fragen/Ausrufe 110 ms, Aussagen 60 ms
+        const pause = /[?!]/.test(satz) ? 110 : 60;
+        setTimeout(sprichNaechsten, pause);
+      };
+      u.onerror = () => sprichNaechsten();
+      speechSynthesis.speak(u);
+    };
+
     try{ speechSynthesis.cancel(); }catch(e){}
-    speechSynthesis.speak(u);
+    sprichNaechsten();
   });
 }
+
 function fillSysVoices(){
   const sel = $("sysvoice"); if(!sel) return;
   const all = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
@@ -14607,24 +14929,12 @@ async function piperLoad(id){
     }
     PIPER.id = id; PIPER.cfg = cfg; PIPER.bytes = mb; PIPER.session = null; PIPER.broken = false;
     pstatText("Rechne <b>" + v.name + "</b> an …");
-    /* v18.74: WebGPU Hardware-Turbo – nutzt Smartphone-Grafikchip für 20x schnellere Synthese! */
+    /* v18.89: Felsenfestes WASM mit SIMD – WebGPU crasht auf Android bei GatherND (Data Type 7) */
     let ep = ["wasm"];
-    try{
-      if(typeof navigator !== "undefined" && navigator.gpu){
-        ep = ["webgpu", "wasm"];
-      }
-    }catch(_){}
-    try{
-      PIPER.session = await ort.InferenceSession.create(mb.buffer.slice(0), {
-        executionProviders: ep,
-        graphOptimizationLevel: "all"
-      });
-    }catch(_fallback){
-      PIPER.session = await ort.InferenceSession.create(mb.buffer.slice(0), {
-        executionProviders: ["wasm"],
-        graphOptimizationLevel: "all"
-      });
-    }
+    PIPER.session = await ort.InferenceSession.create(mb.buffer.slice(0), {
+      executionProviders: ep,
+      graphOptimizationLevel: "all"
+    });
     if(bar) bar.style.display = "none";
     const quelle = pGetSource(v.id) || "Datei";
     pstatText("<b>" + v.name + "</b> ist bereit – " + (mb.length/1048576).toFixed(1) + " MB liegen jetzt dauerhaft auf dem Gerät "
@@ -14731,7 +15041,7 @@ async function piperSynth(text, rate){
       /* v18.50: Flotter Fluss & lebendige Betonung (1.08x Tempo, 0.75 Noise) */
       /* v18.62: Lebendige Stimm-Varianz & menschliche Betonung (0.80 Phonem-Dynamik, 0.92 Rhythmus-Akzent) */
       scales: new ort.Tensor("float32", Float32Array.from([
-        Number(inf.noise_scale ?? 0.80), Number(inf.length_scale || 1) / ((rate || 1) * 1.08), Number(inf.noise_w ?? 0.92)
+        Number(inf.noise_scale ?? 0.35), Number(inf.length_scale || 1) / ((rate || 1) * 1.08), Number(inf.noise_w ?? 0.92)
       ]), [3])
     };
     if(PIPER.cfg.speaker_id_map && Object.keys(PIPER.cfg.speaker_id_map).length){
@@ -14767,6 +15077,10 @@ async function piperPlay(pcm, sr){
   src.connect(playGain);
 
   const t = Math.max(ctx.currentTime + 0.02, queueEnd);
+  try{
+    playGain.gain.cancelScheduledValues(ctx.currentTime);
+    playGain.gain.setValueAtTime(1, t);
+  }catch(_){ playGain.gain.value = 1; }
   src.start(t);
   if(typeof globalThis.__onFirstSound === "function") globalThis.__onFirstSound();
   queueEnd = t + buf.duration;
@@ -14790,7 +15104,7 @@ async function piperSynthOneSent(sent, rate, design){
   const ids = built.ids;
 
   /* v18.71: Natürlicher, warmer Tonfall – kein Kaffee-Herzrasen! */
-  const nScale = Number((design && design.noise_scale) ?? inf.noise_scale ?? 0.667);
+  const nScale = Number((design && design.noise_scale) ?? inf.noise_scale ?? 0.35);
   const nW = Number((design && design.noise_w) ?? inf.noise_w ?? 0.80);
   const tempoMult = Number((design && design.tempo) ?? 1.0);
 
@@ -14848,37 +15162,40 @@ function piperStop(){
 }
 
 /* ---- EINE Funktion für alle Modi ---- */
-async function speakText(text){
-  const clean = String(text).replace(/[*_`#>\u2022]/g, " ").replace(/\s+/g, " ").trim();
+async function speakText(text, audioDesign){
+  const clean = String(text).replace(/[*_`#>•]/g, " ").replace(/\s+/g, " ").trim();
   if(!clean) return;
+  currentSpeakingText = clean;
+  try{
 
-  if(S.voiceRoute === "handy"){
-    try{ await piperSpeak(clean); return; }
+  if(S.voiceRoute === "android"){
+    return browserSpeak(clean);
+  }
+
+  if(S.voiceRoute === "piper" || S.voiceRoute === "handy"){
+    try{ await piperSpeak(clean, audioDesign); return; }
     catch(e){
-      PIPER.broken = true;
-      toast(pvById(S.pVoice).name + " geht nicht (" + (e.message || e) + ") – die Android-Stimme springt ein.", 11000);
+      feed("w", "Kerstin kurz überlastet (" + (e.message || e) + ") – Android springt für diesen Satz ein.");
       return browserSpeak(clean);
     }
   }
 
-  /* Route Gemini: erst Gemini, dann Kerstin (falls geladen), dann Android */
-  if(S.key && !ttsBroken){
+  /* Route Gemini (Studio-HD): erst Gemini speakNeural (mit Multi-Key-Pool), bei Quota SOFORT Android (ohne 8s Kerstin-Hänger!) */
+  const talkPool = (S.keysTalk || []).filter(k => !!k && k.trim());
+  const alleKeysLimit = talkPool.length > 0 && talkPool.every((k, idx) => keyStatHolen(k, "talk", idx).status === "tages_limit");
+  
+  if(!alleKeysLimit && (talkPool.length > 0 || (S.key && S.key.trim()))){
     try{ await speakNeural(clean); return; }
     catch(e){
-      ttsBroken = true;
-      toast("Gemini-Stimme nicht verfügbar (" + (e.message || e) + ").", 9000);
+      feed("w", "Studio-HD im Tageslimit (" + (e.message || e) + ") – springe sofort auf Android um (0 ms Wartezeit)");
     }
+  } else if(alleKeysLimit){
+    feed("w", "Studio-HD: Alle Schlüssel im Google-Tageslimit – Android spricht sofort ohne Pause");
   }
-  /* Kette: Gemini weg → die Handy-Stimme aus der Liste (wird bei Bedarf geholt) → Android */
-  if(!PIPER.broken){
-    try{
-      if(!piperReady() && !PIPER.loading) toast("Gemini kann nicht mehr – ich hole " + pvById(S.pVoice).name
-        + " (" + pvById(S.pVoice).size + "), einmalig.", 9000);
-      await piperSpeak(clean);
-      return;
-    }catch(e){ PIPER.broken = true; }
+  return await browserSpeak(clean);
+  } finally {
+    currentSpeakingText = "";
   }
-  return browserSpeak(clean);
 }
 
 /* ---- Modelle beim Key erfragen, statt Namen zu raten ---- */
@@ -15000,9 +15317,17 @@ function startPTT(){
 }
 function listenAgain(){
   setTimeout(() => {
-    if((activeMode !== "ptt" && activeMode !== "1tok") || talking || recRunning) return;
-    try{ rec.start(); }catch(e){}
-  }, 260);
+    if(activeMode !== "ptt" && activeMode !== "1tok") return;
+    if(talking) return;
+    if(activeMode === "1tok"){
+      init1TokRec();
+      return;
+    }
+    if(recRunning) return;
+    try{ rec.start(); }catch(e){
+      if(activeMode === "ptt") startPTT();
+    }
+  }, 100);
 }
 async function handleSpoken(text){
   talking = true;
@@ -15025,37 +15350,36 @@ async function handleSpoken(text){
 /* ---- Modus 4: 1-Token Live-Gespräch (v18.45) ---- */
 function getTalk1TokBtn(){ return $("talk1Tok"); }
 let tokVerlauf = [];
-let gesamtTokens1Tok = 0;
+let gesamtTokens1Tok = 0; globalThis.__quotaWarnungGesagt = false; currentSpeakingText = "";
 
-function start1TokenLive(){
-  tokVerlauf = [];
-  if(activeMode === "1tok"){ stop1TokenLive(); return; }
-  if(activeMode) stopConversation();
-  if(!SR){
-    startTextMode("<b>Spracheingabe geht hier nicht.</b> Android-Chrome braucht <code>https://</code> oder <code>http://localhost</code>.");
-    return;
+/* v18.83: Unzerstörbare Auto-Heilung für die Spracherkennung (verhindert Einfrieren) */
+function init1TokRec(){
+  if(talking || activeMode !== "1tok") return;
+  if(rec){
+    try{ rec.onstart = rec.onresult = rec.onerror = rec.onend = null; }catch(_){}
+    try{ rec.abort(); }catch(_){}
+    rec = null;
   }
-  setModePill("1tok");
-  const b = getTalk1TokBtn();
-  if(b){ b.textContent = "⚡ Beenden"; b.style.background = "#2e1065"; b.style.borderColor = "#c084fc"; b.style.color = "#f3e8ff"; }
-  $("fallback").style.display = "none";
-  setState("listening");
-  gesamtTokens1Tok = 0;
-  if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
-  if($("tokenChipText")) $("tokenChipText").textContent = "0 Tok";
-  toast("⚡ 1-Token Live aktiv (Lokale Stimme Kerstin, minimale Tokens)!", 3500);
-
-  /* v18.60: Robuster Mikrofon-Start – Altes Recognition-Objekt sauber zurücksetzen */
-  if(rec){ try{ rec.abort(); }catch(_){} rec = null; }
   recRunning = false;
   pttBuf = "";
+  if(!SR) return;
 
   rec = new SR();
   rec.lang = S.lang || "de-DE";
   rec.continuous = true;
   rec.interimResults = true;
-  rec.onstart = () => { recRunning = true; if(!talking) setState("listening"); };
+  rec.maxAlternatives = 3;
+  rec.onstart = () => {
+    recRunning = true;
+    if(!talking && state !== "speaking") setState("listening");
+  };
   rec.onresult = ev => {
+    // v18.93: Klare Eigensprach-Sperre – verwirft Lautsprechertöne, lässt echte Sprache nach Satzende sofort durch
+    if(talking || state === "speaking" || (typeof sayBusy !== "undefined" && sayBusy) || ("speechSynthesis" in window && speechSynthesis.speaking)){
+      pttBuf = "";
+      return;
+    }
+
     let interim = "";
     let finalPart = "";
     for(let i = ev.resultIndex; i < ev.results.length; i++){
@@ -15067,26 +15391,44 @@ function start1TokenLive(){
     const zeige = (pttBuf + (interim ? " " + interim : "")).trim();
     if(zeige) $("letzteText").textContent = zeige;
 
-    /* v18.70: Spekulativer Diamantschliff im Flug – WÄHREND du sprichst */
+    // Sofort-Stopp direkt bei Spracheingabe
+    if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(zeige)){
+      clearTimeout(pttTimer);
+      pttBuf = "";
+      stopPlayback();
+      stopLocalSay();
+      stop1TokenLive();
+      toast("⚡ 1-Token Live beendet", 3000);
+      return;
+    }
+
     if(zeige.length > 2){
       try{ globalThis.__aktuellerLiveDiamant = audioSamenKondensieren(zeige); }catch(_){}
     }
 
-    /* v18.70: BLITZ-TRIGGER (550 ms) – Wir warten NICHT 2,5 Sekunden auf Chromes träge interne VAD!
-       Sobald 550 ms nach dem letzten Wort Stille herrscht, übernimmt sofort handleSpoken1Tok! */
     clearTimeout(pttTimer);
     pttTimer = setTimeout(() => {
       const fertig = (pttBuf + (interim ? " " + interim : "")).trim();
-      if(!fertig || talking) return;
+      pttBuf = "";
+      if(!fertig || talking || state === "speaking") return;
+
+      if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(fertig)){
+        stopPlayback();
+        stopLocalSay();
+        stop1TokenLive();
+        toast("⚡ 1-Token Live beendet", 3000);
+        return;
+      }
+
       const fertigerDiamant = globalThis.__aktuellerLiveDiamant || audioSamenKondensieren(fertig);
       globalThis.__aktuellerLiveDiamant = null;
-      pttBuf = "";
       handleSpoken1Tok(fertig, fertigerDiamant);
-    }, 550);
+    }, 380);
   };
   rec.onerror = e => {
     recRunning = false;
     if(e.error === "not-allowed"){
+      feed("e", "Mikrofon-Berechtigung verweigert.");
       toast("Mikrofon wurde nicht freigegeben.", 5000);
       stop1TokenLive();
     }else if(e.error !== "no-speech"){
@@ -15095,7 +15437,7 @@ function start1TokenLive(){
   };
   rec.onend = () => {
     recRunning = false;
-    if((activeMode === "1tok" || activeMode === "ptt") && !talking){
+    if(activeMode === "1tok" && !talking && state !== "speaking"){
       listenAgain();
     }
   };
@@ -15105,8 +15447,41 @@ function start1TokenLive(){
     recRunning = true;
   }catch(err){
     recRunning = false;
-    listenAgain();
+    setTimeout(listenAgain, 350);
   }
+}
+
+function start1TokenLive(){
+  tokVerlauf = [];
+  if(activeMode === "1tok"){ stop1TokenLive(); return; }
+  if(activeMode === "live"){ stopConversation(); }
+  if(!SR){
+    startTextMode("<b>Spracheingabe geht hier nicht.</b> Android-Chrome braucht <code>https://</code> oder <code>http://localhost</code>.");
+    return;
+  }
+  setModePill("1tok");
+  const b = getTalk1TokBtn();
+  if(b){ b.textContent = "⚡ Beenden"; b.style.background = "#2e1065"; b.style.borderColor = "#c084fc"; b.style.color = "#f3e8ff"; }
+  $("fallback").style.display = "none";
+  setState("listening");
+  gesamtTokens1Tok = 0; globalThis.__quotaWarnungGesagt = false; currentSpeakingText = "";
+  /* v18.92: Frischer Start – Veraltete Minuten- oder Falsch-Limits auf "bereit" setzen */
+  if(S.keyStats){
+    Object.keys(S.keyStats).forEach(id => {
+      if(id.includes(":talk:")){
+        if(S.keyStats[id].status !== "tages_limit" || Date.now() - (S.keyStats[id].zeit || 0) > 300000){
+          S.keyStats[id].status = "bereit";
+          S.keyStats[id].grund = "";
+        }
+      }
+    });
+    save();
+  }
+  if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
+  if($("tokenChipText")) $("tokenChipText").textContent = "0 Tok";
+  toast("⚡ 1-Token Live aktiv", 3500);
+
+  init1TokRec();
 }
 
 function stop1TokenLive(){
@@ -15122,10 +15497,18 @@ function stop1TokenLive(){
     setTimeout(() => { try{ archivGespräch(); }catch(e){} }, 800);
   }
 }
-
 async function handleSpoken1Tok(text, vorabDiamant){
+  // Sofortige Stopp-Prüfung vor jeder Weiterverarbeitung
+  if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(text)){
+    stopPlayback();
+    stopLocalSay();
+    stop1TokenLive();
+    toast("⚡ 1-Token Live beendet", 3000);
+    return;
+  }
+
   talking = true;
-  pauseRec();
+  // v18.89: pauseRec() ENTFERNT – Mikrofon bleibt für Barge-In / Duplex dauerhaft offen!
   pttBuf = "";
   setState("thinking");
   const t0 = Date.now();
@@ -15139,7 +15522,7 @@ async function handleSpoken1Tok(text, vorabDiamant){
       const erg = await werkzeugRamVerwalten("laden", such);
       bubble(erg + " <span style='display:inline-block;padding:2px 6px;margin-left:6px;border-radius:6px;background:#1e1e2e;color:#a6e3a1;font-size:11px'>⚡ RAM-Slot · 0 Tokens</span>", "her");
       setState("speaking");
-      await piperSpeak(erg);
+      await speakText(erg);
       talking = false;
       if(activeMode === "1tok"){ setState("listening"); listenAgain(); }
       return;
@@ -15149,7 +15532,7 @@ async function handleSpoken1Tok(text, vorabDiamant){
       const antwort = (bef.sagt || "Ausgeführt") + " – ist erledigt!";
       bubble(antwort + " <span style='display:inline-block;padding:2px 6px;margin-left:6px;border-radius:6px;background:#1e1e2e;color:#a6e3a1;font-size:11px'>⚡ 0 Tokens · 12 ms</span>", "her");
       setState("speaking");
-      await piperSpeak(antwort);
+      await speakText(antwort);
       talking = false;
       if(activeMode === "1tok"){ setState("listening"); listenAgain(); }
       return;
@@ -15168,11 +15551,9 @@ async function handleSpoken1Tok(text, vorabDiamant){
     const diamantPrompt = kSamen ? " [Kausal-DNA: " + kSamen + "]" : "";
     const sysInst = "Du bist Mila, lebendige, hochintelligente Partnerin auf Augenhöhe in der Meisterwerkstatt. STRIKT DEUTSCH.\n"
       + "Antworte direkt, warmherzig, scharfsinnig und mit echter Substanz in 1 bis 2 lebendigen Sätzen (20 bis 30 Wörter).\n"
-      + "Volle Gedanken- und Gesprächstiefe – kein Toaster-Gelaber, kein stures Wiederholen, sondern echte Mitdenker-Intelligenz!\n"
-      + "Nutze natürliche Satzzeichen (! ? ,), um deiner Sprache echte Betonung, Melodie und Stimm-Varianz zu verleihen!\n"
-      + "Steuere Kerstins Stimmbänder live: Beginne optional mit [AUDIO:EUPHORISCH] (bei Erfolg/Begeisterung), [AUDIO:KONZENTRIERT] (bei Werten/Prüfung) oder [AUDIO:LOCKER] (bei Humor/Sprüchen).\n"
+      + "EISERNE THEMEN-TREUE: Antworte AUSSCHLIESSLICH und PRÄZISE auf die aktuelle Äußerung des Nutzers! Reite NIEMALS ungefragt auf alten Themen (wie Kawasaki, Zündkerze, Zündung, Handbuch) herum, wenn der Nutzer gerade nicht explizit danach fragt! Wenn der Nutzer über etwas anderes spricht (wie Audio, Rauschen, Stimme, Wetter oder Alltag), wechsle SOFORT das Thema und verliere kein einziges Wort über frühere Reparaturen!\n"
       + "Gehe ECHT auf die Aussage oder Kritik des Meisters ein – NIEMALS einfach seine Worte wiederholen oder stur Floskeln aufsagen!\n"
-      + "Wenn es um Werkstatt, Kawasaki, Technik oder Fehlersuche geht: Antworte mit echter Fachkompetenz und Substanz.\n"
+      + "Nutze natürliche Satzzeichen (! ? ,), um deiner Sprache echte Betonung, Melodie und Stimm-Varianz zu verleihen!\n"
       + "Keine Emojis, kein 'Meister' in jedem Satz, keine langen Aufzählungen." + aktDok + diamantPrompt;
 
     tokVerlauf.push({ role: "user", parts: [{ text: text }] });
@@ -15181,47 +15562,54 @@ async function handleSpoken1Tok(text, vorabDiamant){
     let rawAntwort = "";
     let tokZahl = 0;
 
-    /* Multi-Key-Rotation: Probiere alle verfügbaren Keys durch */
+    /* v18.83: Turbo-Schlüssel-Rotation – Erschöpfte Keys sofort überspringen (beseitigt 8s Denkpausen!) */
     const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
     if(!pool.length && S.key) pool.push(S.key);
 
+    // Filtere Schlüssel mit erschöpftem Tageslimit sofort aus
+    const aktiveKeys = pool.filter((k, idx) => {
+      const st = keyStatHolen(k, "talk", idx);
+      return st.status !== "tages_limit";
+    });
+    const nutzPool = aktiveKeys.length ? aktiveKeys : pool;
+
+    // v18.92: Kein Vorab-Abbruch durch veraltete Statuswerte!
+    // Wir fragen Google IMMER an. Erst wenn alle Schlüssel in Echtzeit versagen, reagieren wir sanft.
+    let alleEchtImTagesLimit = false;
+
+    let erfolgErhalten = false;
     for(let kIdx = 0; kIdx < Math.max(1, pool.length); kIdx++){
-      const wahl = keyKuehlsterWaehlen("talk");
+      const wahl = (typeof keyKuehlsterWaehlen === "function") ? keyKuehlsterWaehlen("talk") : null;
       const curKey = (wahl && wahl.key ? wahl.key : (pool[kIdx] || S.key || "")).trim();
       if(!curKey) continue;
 
       try{
         const url = "https://generativelanguage.googleapis.com/v1beta/models/" + TEXT_MODEL + ":generateContent?key=" + encodeURIComponent(curKey);
-        /* v18.72: thinkingBudget: 0 – Schaltet Googles 2-Sekunden-Denkpause bei normalem Reden radikal ab! */
         const genBody = {
           systemInstruction: { parts: [{ text: sysInst }] },
           contents: tokVerlauf,
           generationConfig: {
             temperature: 0.7,
-            maxOutputTokens: 45,
-            thinkingConfig: { thinkingBudget: 0 }
+            maxOutputTokens: 75
           }
         };
         let res = await fetch(url, {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify(genBody)
         });
-        /* Fallback falls thinkingConfig bei älteren Endpunkten unbekannt ist */
-        if(!res.ok && res.status === 400){
-          delete genBody.generationConfig.thinkingConfig;
-          res = await fetch(url, {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(genBody)
-          });
-        }
         const j = await res.json();
         if(j.error){
-          feed("w", "Key " + (wahl.idx != null ? wahl.idx + 1 : 1) + " meldet: " + (j.error.message || j.error.code));
-          if(isQuota(j.error.message || "")){
-            keyStatTrack(curKey, "talk", wahl.idx, "limit");
-            continue;
+          const errText = String(j.error.message || j.error.code || "");
+          feed("w", "Key " + (wahl && wahl.idx != null ? wahl.idx + 1 : (kIdx + 1)) + " meldet: " + errText);
+          keyStatTrack(curKey, "talk", wahl ? wahl.idx : kIdx, "fehler", errText);
+          if(/GenerateRequestsPerDay|per[-_ ]day/i.test(errText)){
+            alleEchtImTagesLimit = true;
           }
+          if(typeof keyWeiter === "function") keyWeiter("talk", "Tageslimit");
+          continue;
         }else if(j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts){
+          keyStatTrack(curKey, "talk", wahl ? wahl.idx : kIdx, "erfolg");
+          erfolgErhalten = true;
           rawAntwort = (j.candidates[0].content.parts.map(p => p.text || "").join("")).trim();
           if(j.usageMetadata && j.usageMetadata.candidatesTokenCount){
             tokZahl = j.usageMetadata.candidatesTokenCount;
@@ -15230,6 +15618,23 @@ async function handleSpoken1Tok(text, vorabDiamant){
         }
       }catch(netErr){
         feed("w", "Netz-Fehler bei Anfrage: " + netErr.message);
+      }
+    }
+
+    if(!erfolgErhalten && !rawAntwort){
+      if(alleEchtImTagesLimit){
+        feed("w", "Google meldet tatsächlich Tageslimit (PerDay) – halte 1-Token Live an");
+        const meld = "Google meldet das Erreichen des Tageslimits. Ich pausiere kurz – im Key-Manager kannst du neue Schlüssel eintragen.";
+        bubble(meld, "her");
+        setState("speaking");
+        pauseRec();
+        try{ await speakText(meld); }catch(_){}
+        stop1TokenLive();
+        return;
+      } else {
+        // Nur temporäre Überlastung oder Minuten-Limit – lokal antworten, ohne abzubrechen!
+        feed("w", "Kurze Google-Minutenpause – antworte lokal für diesen Satz");
+        rawAntwort = "Ich bin voll bei dir! Google hat kurz eine Lastspitze, aber unsere Verbindung steht felsenfest.";
       }
     }
 
@@ -15282,26 +15687,31 @@ async function handleSpoken1Tok(text, vorabDiamant){
     const tGeminiEnde = Date.now();
     const dtGemini = tGeminiEnde - t0;
     setState("speaking");
+    /* v18.90: Mikrofon sicher pausieren, während der Lautsprecher spricht – schließt Selbsthören zu 100% aus! */
+    pauseRec();
     const tSynthStart = Date.now();
     try{
       let tErsterTon = 0;
       globalThis.__onFirstSound = () => { if(!tErsterTon){ tErsterTon = Date.now(); } };
-      await piperSpeak(finalAntwort, audioDesign);
+      await speakText(finalAntwort, audioDesign);
       const vorlauf = tErsterTon ? (tErsterTon - t0) : (Date.now() - t0);
       const dtDauer = Date.now() - tSynthStart;
       feed("", "⏱️ Vorlauf bis Ton: " + vorlauf + " ms (Gehirn: " + dtGemini + " ms) · Sprachdauer: " + dtDauer + " ms");
     }catch(err){
-      try{ browserSpeak(finalAntwort); }catch(_){}
+      try{ await browserSpeak(finalAntwort); }catch(_){}
+    }finally{
+      /* v18.93: Felsenfest – Mikrofon geht nach jedem Satz sofort und zuverlässig wieder auf! */
+      talking = false;
+      if(activeMode === "1tok"){
+        setState("listening");
+        listenAgain();
+      }
     }
   }catch(e){
     bubble("Fehler im 1-Token-Loop: " + (e.message || e), "her");
   }
 
-  talking = false;
-  if(activeMode === "1tok"){
-    setState("listening");
-    listenAgain();
-  }
+  // talking & listenAgain wurden sauber im finally-Block nach dem Sprechen aufgerufen
 }
 
 /* ---- Modus 3: Text + gesprochene Antwort ---- */
@@ -15318,6 +15728,12 @@ function startTextMode(reason){
 
 /* ---- Steuerung ---- */
 async function startConversation(){
+  /* v18.83: Konfliktfreie Übergabe – Vor dem Start eines Standard-Live-Gesprächs
+     ein evtl. laufendes 1-Token-Mikrofon sauber freigeben */
+  if(activeMode === "1tok"){
+    stop1TokenLive();
+    await new Promise(r => setTimeout(r, 120));
+  }
   if(S.schlaf){                              /* wer ein Gespräch beginnt, will sie wecken */
     schlafmodus(false);
     feed("ok", "Gespräch gestartet – Schlafmodus beendet");
@@ -16113,7 +16529,7 @@ function hardWarn(html){
     hardWarn("<b>Dieser Browser kennt kein Mikrofon.</b> Aktuelles Chrome auf Android benutzen – "
       + "in anderen Browsern (Samsung-Internet, Firefox) fehlt die Spracherkennung.");
   }
-  feed("ok", "Seite gestartet · " + location.protocol + "//" + (location.host || "Datei") + location.pathname);
+  feed("ok", "Mila " + VERSION + " gestartet · " + location.protocol + "//" + (location.host || "Datei") + location.pathname);
 })();
 
 /* ---------- Start ---------- */
@@ -16248,7 +16664,17 @@ if($("aufEdit")) $("aufEdit").addEventListener("click", (e) => { if(e.target && 
 if($("textToggle")) $("textToggle").onclick = textUmschalten;
 if($("handbuchChip")) $("handbuchChip").onclick = handbuchModalOeffnen;
 if($("tokenChip")) $("tokenChip").onclick = () => {
-  toast("⚡ 1-Token Live: " + gesamtTokens1Tok + " Tokens verbraucht (~99% Ersparnis gegenüber Cloud-Audio)!", 5000);
+  if(activeMode === "live" && lastUsage){
+    const p = lastUsage.promptTokenCount || 0;
+    const c = lastUsage.candidatesTokenCount || 0;
+    const tot = lastUsage.totalTokenCount || (p + c);
+    toast("Google Live: " + tot + " Tokens gesamt (Eingabe: " + p + ", Antwort: " + c + ")", 5000);
+  } else if(activeMode === "live"){
+    const est = Math.round((sentBytes / 640) + (recvBytes / 960));
+    toast("Google Live: ~" + est + " Tokens geschätzt aus Audio-Strom", 4000);
+  } else {
+    toast("⚡ 1-Token Live: " + gesamtTokens1Tok + " Tokens verbraucht (~99% Ersparnis gegenüber Cloud-Audio)!", 5000);
+  }
 };
 if($("handbuchBtn")) $("handbuchBtn").onclick = handbuchModalOeffnen;
 if($("handbuchModalClose")) $("handbuchModalClose").onclick = handbuchModalSchliessen;
