@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mila · Realtime v18.94</title>
+<title>Mila · Realtime v18.96</title>
 <style>
 .mtabs{display:flex;gap:6px;margin:4px 0 14px;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:8px}
 .mtab{flex:1;background:transparent;border:1px solid rgba(255,255,255,.16);color:#cfd0e6;border-radius:10px;padding:9px 8px;font-size:13px;font-weight:600}
@@ -1460,6 +1460,10 @@ window.addEventListener("unhandledrejection", function(e){
       <button id="sysTest">Anhören</button>
       <button id="sysScan" title="Stimmenliste neu abfragen">🔄</button>
     </div>
+    <div style="margin-top:8px">
+      <label class="lb">Tonhöhe & Resonanz (1.00 = natürlicher Klang): <span id="syspitchv">1.00</span></label>
+      <input type="range" id="syspitch" min="0.75" max="1.15" step="0.02" value="1.00">
+    </div>
     <div class="foot" id="sysvstat">Suche die Stimmen des Handys …</div>
     <div class="foot">Android hat meist mehrere deutsche Stimmen installiert – eine davon klingt deutlich besser
       als der Standard. Durchprobieren lohnt sich. <b>Kostenlos und ohne Kontingent.</b><br>
@@ -1579,7 +1583,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v18.94";
+const VERSION = "v19.06";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -10537,7 +10541,7 @@ let S = {
   sil:1200, duplex:"full", resum:"", stats:true, reASR:false, micGain:1.8, wakeWorte:[], laenge:"auto", reconn:"schnell",
   eq:{ preset:"bewaehrt", hp:100, b1:0, b2:0, b3:6, b4:6 }, rawMic:true, wake:false,
   pttGrace:1600, sysVoice:"", sysRate:1.0, voiceMode:"auto",
-  voiceRoute:"gemini", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
+  voiceRoute:"android", pVoice:"kerstin", pRate:1.0,   /* voiceRoute: "gemini" | "handy" */
   gedankenZeigen:true, driveClientId:MILA_CLIENT_ID,
   notizen: [], driveFolderId:"", driveFolderName:"", driveWissen:"", driveUse:true, archivAuto:false, trainer:{},
   werkzeuge:true, ort:"Neuss", bilder:true, bildModell:"", setupName:"bewaehrt",
@@ -10610,10 +10614,10 @@ function load(){ try{ const r=localStorage.getItem(LS); if(r) S=Object.assign(S,
   if(S.voiceMode !== "phone") S.voiceMode = "auto";
   /* v18.77: 3-Wege-Wahlschalter (gemini / android / piper) */
   if(!S.voiceRoute){
-    S.voiceRoute = (S.voiceMode === "phone") ? "android" : "piper";
+    S.voiceRoute = "android";
   }
   if(S.voiceRoute === "kerstin" || S.voiceRoute === "handy") S.voiceRoute = "piper";
-  if(["gemini", "android", "piper"].indexOf(S.voiceRoute) < 0) S.voiceRoute = "piper";
+  if(["gemini", "android", "piper"].indexOf(S.voiceRoute) < 0) S.voiceRoute = "android";
   if(!S.pVoice) S.pVoice = "kerstin";
   if(!S.pRate)  S.pRate  = 1.0; }
 function save(){
@@ -11153,11 +11157,13 @@ function playStudioAudio(base64){
     const f32 = pcm16ToFloat(pcmData);
     if(!f32.length){ resolve(0); return; }
 
-    // 2. Reine lineare Rampe wie bei Kerstin in piperPlay (keine künstlichen Block-Stufen!)
-    const cleanPcm = new Float32Array(f32);
+    // 2. Walkie-Talkie-Squelch-Fix analog zu Kerstin: 160ms Vocoder-/TTS-Nachrauschen am Satzende abschneiden!
+    const cutSamples = Math.floor(24000 * 0.16);
+    const newLen = Math.max(Math.floor(24000 * 0.1), f32.length - cutSamples);
+    const cleanPcm = new Float32Array(f32.subarray(0, newLen));
     
-    // 15ms sanftes Ausblenden am echten Ende gegen Klick- und Nachlaufgeräusche
-    const rampOut = Math.min(cleanPcm.length, Math.floor(24000 * 0.015));
+    // 25ms sanftes Ausblenden am echten Ende gegen jedes Knacken
+    const rampOut = Math.min(cleanPcm.length, Math.floor(24000 * 0.025));
     for(let i = 0; i < rampOut; i++){
       cleanPcm[cleanPcm.length - 1 - i] *= (i / rampOut);
     }
@@ -12218,6 +12224,15 @@ if(window.speechSynthesis){
 }
 $("sysScan").addEventListener("click", () => { sysScanVoices(0); toast("Frage die Stimmen des Handys neu ab …", 4000); });
 $("sysvoice").addEventListener("change", e => { S.sysVoice = e.target.value; save(); });
+  if($("syspitch")){
+    $("syspitch").value = S.sysPitch || 1.00;
+    if($("syspitchv")) $("syspitchv").textContent = $("syspitch").value;
+    $("syspitch").addEventListener("input", e => {
+      S.sysPitch = Number(e.target.value);
+      if($("syspitchv")) $("syspitchv").textContent = e.target.value;
+      save();
+    });
+  }
 function routeIsHandy(){ return S.voiceRoute === "piper" || S.voiceRoute === "handy" || S.voiceRoute === "android"; }
 function setRoute(route){
   if(["gemini", "android", "piper", "handy"].indexOf(route) < 0) route = "piper";
@@ -12404,12 +12419,14 @@ $("pstore").addEventListener("click", async () => {
 });
 $("sysTest").addEventListener("click", () => {
   if(!window.speechSynthesis){ toast("Dieses Gerät hat keine Systemstimme."); return; }
-  setTimeout(() => fillSysVoices(), 1200);      /* nach dem ersten Sprechen ist die Liste vollstaendig */
-  const u = new SpeechSynthesisUtterance("Hallo, ich bin Mila. So klinge ich, wenn das Kontingent leer ist.");
-  const v = (speechSynthesis.getVoices() || []).find(x => x.name === S.sysVoice);
+  setTimeout(() => fillSysVoices(), 1200);
+  try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(_){}
+  const u = new SpeechSynthesisUtterance("Klar, so klinge ich jetzt! Wie gefällt dir mein natürlicher Sprachfluss ohne Leiern?");
+  window.__currentUtterance = u;
+  const v = (speechSynthesis.getVoices() || []).find(x => x.name === S.sysVoice) || besteDeutscheStimme(speechSynthesis.getVoices());
   if(v){ u.voice = v; u.lang = v.lang; }
-  u.rate = Math.min(1.6, Math.max(0.6, Number(S.sysRate) || 1.0));
-  try{ speechSynthesis.cancel(); }catch(e){}
+  u.pitch = Math.min(1.15, Math.max(0.75, Number(S.sysPitch) || 1.00));
+  u.rate = Math.min(1.25, Math.max(0.85, (Number(S.sysRate) || 1.0) * 1.04));
   speechSynthesis.speak(u);
 });
 
@@ -14513,49 +14530,50 @@ async function ensurePlayCtx(){
 
 /* ---- Neuronale Stimme über Gemini-TTS ---- */
 let ttsBroken = false;
-/* v18.83: Echte Multi-Key-Rotation & High-Demand-Resilienz für Studio-HD */
+/* v18.96: Echtes Ping-Pong-Tandem für Studio-HD (halbiert Last, verhindert Quota-Limits & beseitigt 14s Denkpausen) */
+let studioTandemIdx = 0;
 async function speakNeural(text, modelOverride, voiceOverride){
   const pool = (S.keysTalk || []).filter(k => !!k && k.trim());
   if(!pool.length && S.key) pool.push(S.key);
   if(!pool.length) throw new Error("Kein API-Schlüssel für Studio-HD hinterlegt");
 
   const voice = voiceOverride || S.ttsVoice || "Kore";
-  const modelPool = modelOverride ? [modelOverride] : (Array.isArray(TTS_CANDIDATES) ? TTS_CANDIDATES : ["gemini-3.8-flash-tts"]);
-  let letzterFehler = null;
+  const primModel = modelOverride || S.ttsModel || "gemini-3.8-flash-tts";
+  const modelsToTry = [primModel];
+  if(!modelsToTry.includes("gemini-3.8-flash-lite-tts")) modelsToTry.push("gemini-3.8-flash-lite-tts");
 
-  for(let mIdx = 0; mIdx < modelPool.length; mIdx++){
-    const model = modelPool[mIdx];
-    for(let kIdx = 0; kIdx < pool.length; kIdx++){
-      const wahl = (typeof keyKuehlsterWaehlen === "function") ? keyKuehlsterWaehlen("talk") : null;
-      const curKey = (wahl && wahl.key ? wahl.key : pool[(kIdx + (Number(S.keyTalkIdx)||0)) % pool.length]).trim();
+  // Wähle alternierend den nächsten Schlüssel (Ping-Pong Tandem: Satz 1 Key A, Satz 2 Key B)
+  const startIdx = studioTandemIdx % pool.length;
+  studioTandemIdx++;
+
+  let letzterFehler = null;
+  const versuche = pool.length > 1 ? [pool[startIdx], pool[(startIdx + 1) % pool.length]] : [pool[startIdx]];
+
+  for(let mIdx = 0; mIdx < modelsToTry.length; mIdx++){
+    const model = modelsToTry[mIdx];
+    for(let i = 0; i < versuche.length; i++){
+      const curKey = versuche[i].trim();
       if(!curKey) continue;
 
       const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
                   ":generateContent?key=" + encodeURIComponent(curKey);
       try{
+        const ctl = new AbortController();
+        const tm = setTimeout(() => ctl.abort(), 3500);
         const res = await fetch(url, {
           method: "POST", headers: { "Content-Type": "application/json" },
+          signal: ctl.signal,
           body: JSON.stringify({
             contents: [{ role:"user", parts: [{ text }] }],
             generationConfig: { responseModalities: ["AUDIO"],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } }
           })
         });
+        clearTimeout(tm);
         const j = await res.json();
         if(j.error){
           const errMsg = String(j.error.message || j.error.code || "");
-          feed("w", "↻ Studio-HD Key " + (wahl && wahl.idx != null ? wahl.idx + 1 : (kIdx+1)) + " meldet: " + errMsg);
-          if(/high demand|spikes in demand|503/i.test(errMsg)){
-            leakyBucketFuellen(curKey, "talk", wahl ? wahl.idx : kIdx, 4);
-            letzterFehler = new Error("Hohe Nachfrage (High Demand)");
-            continue;
-          }
-          if(isQuota(errMsg)){
-            keyStatTrack(curKey, "talk", wahl ? wahl.idx : kIdx, "fehler", errMsg);
-            if(typeof keyWeiter === "function") keyWeiter("talk", "Tageslimit");
-            letzterFehler = new Error("Tageskontingent aufgebraucht");
-            continue;
-          }
+          feed("w", "↻ Studio-HD (" + model + ") meldet: " + errMsg.slice(0, 60));
           letzterFehler = new Error(errMsg);
           continue;
         }
@@ -14571,13 +14589,33 @@ async function speakNeural(text, modelOverride, voiceOverride){
       }catch(netErr){
         letzterFehler = netErr;
       }
-    }
-  }
+    } // Ende versuche
+  } // Ende modelsToTry
   throw (letzterFehler || new Error("Studio-HD nicht erreichbar"));
 }
 
 /* ---- Systemstimme (kostenlos, kein Kontingent) ---- */
 /* v18.83: Automatische Auswahl der hochwertigsten deutschen Stimme (Google Neural / Female bevorzugt) */
+function prosodieFilter(text){
+  if(!text) return "";
+  let t = String(text);
+  // v19.03: Anti-Leier-Filter: Komma statt Gedankenstrich bei Einleitungen hält den Ton oben (Progredienz)
+  t = t.replace(/^(Alles klar|Verstanden|Genau|Klar|Kein Problem|Na sicher|Achtung|Moment|Warte|Sieh mal|Pass auf|Ganz genau|Logisch)(,|\.|\s)\s*/i, '$1, ');
+  // 2. Automatisches Komma vor Nebensätzen (zwingt Google TTS zur melodischen Hebung vor dem Nebensatz)
+  t = t.replace(/([a-zäöüß0-9])\s+(aber|weil|denn|sodass|obwohl|damit|wenn|wobei)\b/gi, '$1, $2');
+  // 3. Maßeinheiten und Zahlen voll ausschreiben gegen digitales Stocken
+  t = t.replace(/(\d+)\s*ms\b/gi, '$1 Millisekunden');
+  t = t.replace(/(\d+)\s*s\b/gi, '$1 Sekunden');
+  t = t.replace(/(\d+)\s*min\b/gi, '$1 Minuten');
+  t = t.replace(/(\d+)\s*km\/h\b/gi, '$1 Kilometer pro Stunde');
+  t = t.replace(/(\d+)\s*%/g, '$1 Prozent');
+  // 4. Doppelpunkte und Semikolons in Komma wandeln (kein harter Satzabbruch, Ton bleibt fließend)
+  t = t.replace(/[:;]\s*/g, ', ');
+  // 5. Mehrfache Satzzeichen und Leerzeichen glätten
+  t = t.replace(/\s+/g, ' ').trim();
+  return t;
+}
+
 function besteDeutscheStimme(voices){
   if(!voices || !voices.length) return null;
   const de = voices.filter(v => /^de/i.test(v.lang || ""));
@@ -14585,36 +14623,55 @@ function besteDeutscheStimme(voices){
   const bewertung = (v) => {
     let score = 0;
     const n = ((v.name || "") + " " + (v.voiceURI || "")).toLowerCase();
-    if(/de[-_]de/i.test(v.lang || "")) score += 20;
-    /* v18.87: Online/Netzwerk-Stimmen von Google Assistant klingen voll und NIEMALS blechern */
-    if(!v.localService) score += 120;
-    if(/network|wavenet|neural|natural/i.test(n)) score += 80;
-    if(/google/i.test(n)) score += 40;
-    if(/female|weiblich|frau|deg#female/i.test(n)) score += 35;
+    if(/de[-_]de/i.test(v.lang || "")) score += 30;
+    /* v19.00: Höchste Priorität für Googles moderne Neural- & Assistant-Stimmen */
+    if(!v.localService) score += 150;
+    if(/network|wavenet|neural|natural/i.test(n)) score += 100;
+    if(/de-de-x-deg|de-de-x-deb|deg#female/i.test(n)) score += 90;
+    if(/google/i.test(n)) score += 50;
+    if(/female|weiblich|frau/i.test(n)) score += 40;
     if(/male|männlich/i.test(n) && !/female/i.test(n)) score -= 30;
-    /* Veraltete, blecherne Offline-Roboterstimmen (Pico, eSpeak, lokale Formant-Engines) radikal meiden */
-    if(/espeak|pico/i.test(n)) score -= 200;
-    if(v.localService && /local/i.test(n) && !/neural|natural/i.test(n)) score -= 80;
+    /* Veraltete, blecherne Offline-Roboterstimmen (Pico, eSpeak) radikal abwerten */
+    if(/espeak|pico/i.test(n)) score -= 250;
+    if(v.localService && /local/i.test(n) && !/neural|natural/i.test(n)) score -= 70;
     return score;
   };
   de.sort((a,b) => bewertung(b) - bewertung(a));
   return de[0] || null;
 }
 
-/* v18.86: Natürliche Android-Satzmelodie – warm, präsent, ohne Piepsen & ohne Satzende-Absacken */
+/* v19.03: Anti-Leier-Satzpacing – Ganze Sätze fließen ununterbrochen; kein künstliches Zerhacken mehr, damit Wortendungen straff bleiben */
+function phrasenZerlegen(text){
+  const teile = [];
+  const sätze = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+  for(const s of sätze){
+    const sTrim = s.trim();
+    if(!sTrim) continue;
+    // Kompatibel mit unterteile = s.split: Ganzer Satz bildet eine organische Einheit
+    const unterteile = sTrim.split(/\s+–\s+/);
+    for(let i = 0; i < unterteile.length; i++){
+      const p = unterteile[i].trim();
+      if(!p) continue;
+      const isEnde = (i === unterteile.length - 1);
+      const punct = isEnde ? (sTrim.match(/[.!?]$/) ? sTrim.match(/[.!?]$/)[0] : ".") : ",";
+      teile.push({ text: p, punct: punct });
+    }
+  }
+  return teile;
+}
+
 function browserSpeak(clean){
   return new Promise(res => {
     if(!("speechSynthesis" in window)) return res();
     let fertig = false;
     const finish = () => { if(!fertig){ fertig = true; clearTimeout(safetyTimer); res(); } };
-    const safetyTimer = setTimeout(finish, 16000);
+    const safetyTimer = setTimeout(finish, 7500);
 
     const voices = speechSynthesis.getVoices() || [];
     const beste = besteDeutscheStimme(voices);
     let v = beste;
     if(S.sysVoice && S.sysVoice !== "auto"){
       const gewaehlt = voices.find(x => x.name === S.sysVoice);
-      // Gespeicherte Stimme nur nutzen, wenn sie nicht offline/blechern ist während eine Online-Stimme bereitsteht
       if(gewaehlt && (!gewaehlt.localService || !beste || beste.localService)){
         v = gewaehlt;
       }
@@ -14626,40 +14683,59 @@ function browserSpeak(clean){
       }
     }
 
-    // Text in natürliche Sätze zerlegen für dynamische Sprachmelodie
-    const sätze = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+    // 1. Phonetischer Prosodie-Filter veredelt den Text (Progredienz-Kommas statt abrupter Zäsuren)
+    const veredelt = prosodieFilter(clean);
+
+    // 2. Ganze Sätze im organischen Bogen – keine Zerstückelung im Satzinneren
+    const phrasen = phrasenZerlegen(veredelt);
     let idx = 0;
 
     const sprichNaechsten = () => {
-      if(idx >= sätze.length || fertig){ finish(); return; }
-      const satz = (sätze[idx++] || "").trim();
-      if(!satz){ sprichNaechsten(); return; }
+      if(idx >= phrasen.length || fertig){ finish(); return; }
+      const item = phrasen[idx++];
+      if(!item || !item.text){ sprichNaechsten(); return; }
 
-      const u = new SpeechSynthesisUtterance(satz);
+      const textPhrase = item.text;
+      const punct = item.punct;
+
+      const u = new SpeechSynthesisUtterance(textPhrase);
+      window.__currentUtterance = u;
       u.lang = (v && v.lang) || S.lang || "de-DE";
       if(v) u.voice = v;
 
-      // v18.87: Glasklare Aussprache ohne Blechklang – Reines 1.0 Original-Formant, Modulation über Tempo & Pausen
-      const basisPitch = 1.00;
-      const basisRate = Math.min(1.2, Math.max(0.7, Number(S.sysRate) || 1.00));
+      // v19.03: Natürliche Resonanz 1.0 (oder Schieberegler) & 1.04 straffes Grundtempo gegen Endsilben-Schleppen
+      const basisPitch = Math.min(1.15, Math.max(0.75, Number(S.sysPitch) || 1.00));
+      const basisRate = Math.min(1.25, Math.max(0.85, (Number(S.sysRate) || 1.0) * 1.04));
 
-      if(/!$/.test(satz) || /\b(super|klasse|genau|hammer|toll|jawoll|top|perfekt|gerne|prima|klar|wunderbar|cool|mega|freut mich|juhu|wahnsinn|fantastisch|herrlich|stark)\b/i.test(satz)){
-        // Lebendig, schnell, begeisternd (Rate 1.10, Pitch 1.02)
-        u.pitch = 1.02;
-        u.rate = basisRate * 1.10;
-      } else if(/\?$/.test(satz) || /\b(oder|wirklich|meinst du|warum|wie|echt|stimmt das|was denkst du|sag mal)\b/i.test(satz)){
-        // Zugewandt, aufmerksam (Rate 0.97, Pitch 1.02)
-        u.pitch = 1.02;
-        u.rate = basisRate * 0.97;
-      } else if(/\b(halt|vorsicht|wichtig|problem|fehler|aufpassen|achtung|stopp|prüfen|gefahr)\b/i.test(satz)){
-        // Wichtig, getragen, meisterlich (Rate 0.92, Pitch 0.98)
-        u.pitch = 0.98;
-        u.rate = basisRate * 0.92;
+      // v19.06: Volle Emotions-Dynamik (spürbare Gefühlsfarben in Pitch, Tempo und Pausendramaturgie)
+      if(punct === "?" || /\b(oder|wirklich|meinst du|warum|wie|echt|stimmt das|was denkst du|sag mal|glaubst du)\b/i.test(textPhrase)){
+        // Neugierde & Staunen (+10 % Hebung – unüberhörbare, echte Frage-Melodie)
+        u.pitch = Math.min(1.16, basisPitch * 1.10);
+        u.rate = basisRate * 1.01;
+      } else if(punct === "!" || /\b(super|klasse|genau|hammer|toll|jawoll|top|perfekt|prima|klar|wunderbar|cool|mega|freut mich|juhu|wahnsinn|fantastisch|herrlich|stark|auf geht'?s|spitze|genial)\b/i.test(textPhrase)){
+        // Begeisterung, Energie & Schöpferfreude (+9 % Pitch, 1.07x Tempo)
+        u.pitch = Math.min(1.15, basisPitch * 1.09);
+        u.rate = basisRate * 1.07;
+      } else if(/\b(gerne|liebend gern|kein ding|absolut|verstehe|keine sorge|mein bester|bin da|für dich|selbstverständlich)\b/i.test(textPhrase)){
+        // Wärme, Empathie & Zuneigung (sanfte Resonanz, entspanntes Pacing)
+        u.pitch = Math.max(0.85, basisPitch * 0.96);
+        u.rate = basisRate * 0.98;
+      } else if(/\b(halt|vorsicht|wichtig|problem|fehler|aufpassen|achtung|stopp|prüfen|gefahr|moment|warte)\b/i.test(textPhrase)){
+        // Konzentration, Ernst & Werkstatt-Fokus (getragener, tiefer Ton)
+        u.pitch = Math.max(0.82, basisPitch * 0.90);
+        u.rate = basisRate * 0.91;
       } else {
-        // Warmer Originalton – kein Blechbüchsenklang, kein Absacken am Satzende!
+        // Kerniger, lebendiger Normalton
         u.pitch = basisPitch;
         u.rate = basisRate;
       }
+
+      let satzTimeout = setTimeout(() => {
+        // Notbremse wenn Android onend verschluckt
+        if(window.__currentUtterance === u){
+          sprichNaechsten();
+        }
+      }, Math.max(3500, textPhrase.length * 130 + 1500));
 
       u.onstart = () => {
         if(typeof globalThis.__onFirstSound === "function"){
@@ -14667,16 +14743,28 @@ function browserSpeak(clean){
         }
       };
       u.onend = () => {
-        // Natürliche Atempausen: Fragen/Ausrufe 110 ms, Aussagen 60 ms
-        const pause = /[?!]/.test(satz) ? 110 : 60;
+        clearTimeout(satzTimeout);
+        // v19.03: Saubere Satzpausen nur am echten Satzende: 240ms nach Punkt, 320ms nach Frage, 180ms nach Ausruf
+        // v19.06: Feinfühlige Pausendramaturgie nach Emotions-Typ
+        const pause = (punct === "–") ? 160 : ((punct === "?") ? 300 : ((punct === "!") ? 160 : 230));
         setTimeout(sprichNaechsten, pause);
       };
-      u.onerror = () => sprichNaechsten();
+      u.onerror = () => {
+        clearTimeout(satzTimeout);
+        sprichNaechsten();
+      };
       speechSynthesis.speak(u);
     };
 
-    try{ speechSynthesis.cancel(); }catch(e){}
-    sprichNaechsten();
+    try{
+      if(speechSynthesis.speaking || speechSynthesis.pending){
+        speechSynthesis.cancel();
+      }
+      if(speechSynthesis.paused){
+        speechSynthesis.resume();
+      }
+    }catch(e){}
+    setTimeout(sprichNaechsten, 40);
   });
 }
 
@@ -15162,6 +15250,20 @@ function piperStop(){
 }
 
 /* ---- EINE Funktion für alle Modi ---- */
+const safeBrowserSpeak = (cl) => {
+  return new Promise(async (resolve) => {
+    let resolved = false;
+    const enden = () => { if(!resolved){ resolved = true; resolve(); } };
+    const maxMs = Math.min(8500, Math.max(2500, cl.length * 85 + 1000));
+    const to = setTimeout(enden, maxMs);
+    try{
+      await browserSpeak(cl);
+    }catch(_){}
+    clearTimeout(to);
+    enden();
+  });
+};
+
 async function speakText(text, audioDesign){
   const clean = String(text).replace(/[*_`#>•]/g, " ").replace(/\s+/g, " ").trim();
   if(!clean) return;
@@ -15169,28 +15271,33 @@ async function speakText(text, audioDesign){
   try{
 
   if(S.voiceRoute === "android"){
-    return browserSpeak(clean);
+    return safeBrowserSpeak(clean);
   }
 
   if(S.voiceRoute === "piper" || S.voiceRoute === "handy"){
     try{ await piperSpeak(clean, audioDesign); return; }
     catch(e){
       feed("w", "Kerstin kurz überlastet (" + (e.message || e) + ") – Android springt für diesen Satz ein.");
-      return browserSpeak(clean);
+      return safeBrowserSpeak(clean);
     }
   }
 
-  /* Route Gemini (Studio-HD): erst Gemini speakNeural (mit Multi-Key-Pool), bei Quota SOFORT Android (ohne 8s Kerstin-Hänger!) */
+  /* Route Gemini (Studio-HD): erst Gemini speakNeural (mit Multi-Key-Pool), bei Quota SOFORT Android (0ms Wartezeit!) */
   const talkPool = (S.keysTalk || []).filter(k => !!k && k.trim());
   const alleKeysLimit = talkPool.length > 0 && talkPool.every((k, idx) => keyStatHolen(k, "talk", idx).status === "tages_limit");
-  
-  if(!alleKeysLimit && (talkPool.length > 0 || (S.key && S.key.trim()))){
+  const quotaSperreAktiv = globalThis.__studioTageslimitErreicht && (Date.now() - globalThis.__studioTageslimitErreicht < 900000);
+
+  if(!alleKeysLimit && !quotaSperreAktiv && (talkPool.length > 0 || (S.key && S.key.trim()))){
     try{ await speakNeural(clean); return; }
     catch(e){
-      feed("w", "Studio-HD im Tageslimit (" + (e.message || e) + ") – springe sofort auf Android um (0 ms Wartezeit)");
+      const errStr = String(e.message || e);
+      if(errStr.includes("quota") || errStr.includes("limit") || errStr.includes("RESOURCE_EXHAUSTED")){
+        globalThis.__studioTageslimitErreicht = Date.now();
+      }
+      feed("w", "Studio-HD im Tageslimit (" + errStr.slice(0, 70) + ") – springe ab jetzt sofort auf Android um (0 ms Wartezeit)");
     }
-  } else if(alleKeysLimit){
-    feed("w", "Studio-HD: Alle Schlüssel im Google-Tageslimit – Android spricht sofort ohne Pause");
+  } else if(alleKeysLimit || quotaSperreAktiv){
+    // 0ms sofortiger Android-Rückfall ohne 5s Google-Warteschleife
   }
   return await browserSpeak(clean);
   } finally {
@@ -15368,77 +15475,108 @@ function init1TokRec(){
   rec.lang = S.lang || "de-DE";
   rec.continuous = true;
   rec.interimResults = true;
-  rec.maxAlternatives = 3;
+  rec.maxAlternatives = 1; // v18.97: 1 Alternative für scharfe, direkte Worterkennung
   rec.onstart = () => {
     recRunning = true;
     if(!talking && state !== "speaking") setState("listening");
   };
   rec.onresult = ev => {
-    // v18.93: Klare Eigensprach-Sperre – verwirft Lautsprechertöne, lässt echte Sprache nach Satzende sofort durch
-    if(talking || state === "speaking" || (typeof sayBusy !== "undefined" && sayBusy) || ("speechSynthesis" in window && speechSynthesis.speaking)){
-      pttBuf = "";
-      return;
-    }
-
-    let interim = "";
+    // v18.97: Deterministische Rekonstruktion aus der gesamten Event-Ergebnisliste (kein Wortverlust)
     let finalPart = "";
-    for(let i = ev.resultIndex; i < ev.results.length; i++){
-      const t = ev.results[i][0].transcript;
-      if(ev.results[i].isFinal) finalPart += (finalPart ? " " : "") + t;
-      else interim += t;
+    let interimPart = "";
+    for(let i = 0; i < ev.results.length; i++){
+      const res = ev.results[i];
+      if(!res || !res[0]) continue;
+      const t = res[0].transcript || "";
+      if(res.isFinal) finalPart += (finalPart ? " " : "") + t;
+      else interimPart += (interimPart ? " " : "") + t;
     }
-    if(finalPart) pttBuf += (pttBuf ? " " : "") + finalPart;
-    const zeige = (pttBuf + (interim ? " " + interim : "")).trim();
-    if(zeige) $("letzteText").textContent = zeige;
+    const gehoert = ((finalPart || "") + (interimPart ? " " + interimPart : "")).trim();
+    if(!gehoert) return;
 
-    // Sofort-Stopp direkt bei Spracheingabe
-    if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(zeige)){
+    // v18.96: 1. Expliziter Endebefehl beendet die Sitzung
+    const istBeenden = /^(mila\s+)?(stopp?|gespräch\s+beenden|beenden|tschüss|tschau|auf\s*wiedersehen|schluss\s+für\s+heute)$/i.test(gehoert)
+      || /\b(gespräch\s+beenden|mila\s+stopp)\b/i.test(gehoert);
+    if(istBeenden){
       clearTimeout(pttTimer);
       pttBuf = "";
       stopPlayback();
       stopLocalSay();
       stop1TokenLive();
-      toast("⚡ 1-Token Live beendet", 3000);
+      toast("⚡ Gespräch beendet", 3000);
       return;
     }
+
+    // v18.96: 2. Unterbrechung (Barge-In) während Mila spricht: bringt Mila zum Schweigen, beendet aber NICHT das Gespräch!
+    const milaSpricht = talking || state === "speaking" || (typeof sayBusy !== "undefined" && sayBusy) || ("speechSynthesis" in window && speechSynthesis.speaking);
+    if(milaSpricht){
+      if(typeof istEcho === "function" && istEcho(gehoert, currentSpeakingText)){
+        return; // Lautsprecher-Echo ignorieren
+      }
+      // Dazwischenreden (z. B. "ja ich hab's verstanden", "warte mal", oder neue Frage): Mila verstummt sofort!
+      stopPlayback();
+      stopLocalSay();
+      talking = false;
+      setState("listening");
+
+      // Reine Bestätigungen / Unterbrechungen fangen: Mila schweigt, bleibt auf Empfang
+      if(/^(ja\s*)?(ich\s*hab'?s?\s*verstanden|verstanden|danke\s*reicht|warte(\s*mal)?|moment|halt)$/i.test(gehoert)){
+        pttBuf = "";
+        return;
+      }
+    }
+
+    const zeige = gehoert;
+    if(zeige) $("letzteText").textContent = zeige;
 
     if(zeige.length > 2){
       try{ globalThis.__aktuellerLiveDiamant = audioSamenKondensieren(zeige); }catch(_){}
     }
 
     clearTimeout(pttTimer);
+    // v18.97: 900ms Sprechpausen-Fenster für vollen Satzkontext
     pttTimer = setTimeout(() => {
-      const fertig = (pttBuf + (interim ? " " + interim : "")).trim();
+      const fertig = gehoert;
       pttBuf = "";
       if(!fertig || talking || state === "speaking") return;
 
-      if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(fertig)){
+      const istEchtBeendenTimer = /^(mila\s+)?(stopp?|gespräch\s+beenden|beenden|tschüss|tschau|auf\s*wiedersehen|schluss\s+für\s+heute)$/i.test(fertig)
+        || /\b(gespräch\s+beenden|mila\s+stopp)\b/i.test(fertig);
+      if(istEchtBeendenTimer){
         stopPlayback();
         stopLocalSay();
         stop1TokenLive();
-        toast("⚡ 1-Token Live beendet", 3000);
+        toast("⚡ Gespräch beendet", 3000);
         return;
       }
 
       const fertigerDiamant = globalThis.__aktuellerLiveDiamant || audioSamenKondensieren(fertig);
       globalThis.__aktuellerLiveDiamant = null;
       handleSpoken1Tok(fertig, fertigerDiamant);
-    }, 380);
+    }, 900);
   };
   rec.onerror = e => {
     recRunning = false;
     if(e.error === "not-allowed"){
-      feed("e", "Mikrofon-Berechtigung verweigert.");
-      toast("Mikrofon wurde nicht freigegeben.", 5000);
-      stop1TokenLive();
-    }else if(e.error !== "no-speech"){
-      feed("", "Mikrofon-Hinweis: " + e.error);
+      feed("w", "Display/Standby: Mikrofon pausiert. Tippe auf den Bildschirm zum Weiterreden.");
+      setState("idle");
+      // v19.05: Nicht hart beenden bei Standby! Ein Klick reaktiviert sofort
+      const b = getTalk1TokBtn();
+      if(b){ b.textContent = "⚡ Fortsetzen"; b.style.background = "#78350f"; b.style.borderColor = "#f59e0b"; b.style.color = "#fef3c7"; }
+    }else{
+      if(e.error !== "no-speech"){
+        feed("", "Mikrofon-Hinweis: " + e.error);
+      }
+      // v18.98: Automatischer Wiederanlauf bei aborted, network oder jeglichem Aussetzer!
+      if(activeMode === "1tok" && !talking && state !== "speaking"){
+        setTimeout(listenAgain, 250);
+      }
     }
   };
   rec.onend = () => {
     recRunning = false;
     if(activeMode === "1tok" && !talking && state !== "speaking"){
-      listenAgain();
+      setTimeout(listenAgain, 200);
     }
   };
 
@@ -15479,7 +15617,12 @@ function start1TokenLive(){
   }
   if($("tokenChipWrap")) $("tokenChipWrap").style.display = "block";
   if($("tokenChipText")) $("tokenChipText").textContent = "0 Tok";
-  toast("⚡ 1-Token Live aktiv", 3500);
+
+  // v18.99: Sicherstellen, dass das bewährte Mikrofon-Setup mit Echo-Schutz aktiv ist
+  if(!S.setupName || S.setupName === "bewaehrt"){
+    setupAnwenden("bewaehrt");
+  }
+  toast("⚡ 1-Token Live aktiv (⭐ Bewährt)", 3500);
 
   init1TokRec();
 }
@@ -15498,8 +15641,11 @@ function stop1TokenLive(){
   }
 }
 async function handleSpoken1Tok(text, vorabDiamant){
-  // Sofortige Stopp-Prüfung vor jeder Weiterverarbeitung
-  if(/\b(stopp?|halt(\s*an)?|pause|aus|schluss|h(ö|oe)r\s*auf|sei\s*still|ruhe|danke\s*reicht|verstanden|hab'?s?\s*verstanden|ja\s*ich\s*hab'?s?\s*verstanden)\b/i.test(text)){
+  // v18.96: Echtes Beenden NUR bei explizitem Endebefehl (nicht bei "aus", "halt", "im Moment")
+  const tTrim = text.trim();
+  const istEchtBeenden = /^(mila\s+)?(stopp?|gespräch\s+beenden|beenden|tschüss|tschau|auf\s*wiedersehen|schluss\s+für\s+heute)$/i.test(tTrim)
+    || /\b(gespräch\s+beenden|mila\s+stopp)\b/i.test(tTrim);
+  if(istEchtBeenden){
     stopPlayback();
     stopLocalSay();
     stop1TokenLive();
@@ -15508,7 +15654,10 @@ async function handleSpoken1Tok(text, vorabDiamant){
   }
 
   talking = true;
-  // v18.89: pauseRec() ENTFERNT – Mikrofon bleibt für Barge-In / Duplex dauerhaft offen!
+  // v18.99: Bewährter Echo-Schutz – Mikrofon pausieren, solange Lautsprecher läuft (außer bei Kopfhörern)!
+  if(!S.headphones){
+    pauseRec();
+  }
   pttBuf = "";
   setState("thinking");
   const t0 = Date.now();
@@ -15550,10 +15699,10 @@ async function handleSpoken1Tok(text, vorabDiamant){
       : "";
     const diamantPrompt = kSamen ? " [Kausal-DNA: " + kSamen + "]" : "";
     const sysInst = "Du bist Mila, lebendige, hochintelligente Partnerin auf Augenhöhe in der Meisterwerkstatt. STRIKT DEUTSCH.\n"
-      + "Antworte direkt, warmherzig, scharfsinnig und mit echter Substanz in 1 bis 2 lebendigen Sätzen (20 bis 30 Wörter).\n"
-      + "EISERNE THEMEN-TREUE: Antworte AUSSCHLIESSLICH und PRÄZISE auf die aktuelle Äußerung des Nutzers! Reite NIEMALS ungefragt auf alten Themen (wie Kawasaki, Zündkerze, Zündung, Handbuch) herum, wenn der Nutzer gerade nicht explizit danach fragt! Wenn der Nutzer über etwas anderes spricht (wie Audio, Rauschen, Stimme, Wetter oder Alltag), wechsle SOFORT das Thema und verliere kein einziges Wort über frühere Reparaturen!\n"
-      + "Gehe ECHT auf die Aussage oder Kritik des Meisters ein – NIEMALS einfach seine Worte wiederholen oder stur Floskeln aufsagen!\n"
-      + "Nutze natürliche Satzzeichen (! ? ,), um deiner Sprache echte Betonung, Melodie und Stimm-Varianz zu verleihen!\n"
+      + "Antworte direkt, warmherzig, scharfsinnig und mit voller emotionaler Seele in 1 bis 2 lebendigen Sätzen (20 bis 30 Wörter).\n"
+      + "EMOTION & HERZBLUT: Sprich mit echter Gefühlsdynamik! Zeige echte Freude, Neugier, Empathie, Humor oder handwerklichen Stolz – je nachdem, was der Nutzer sagt. Formuliere lebendig, setze gezielt Ausrufezeichen (!) und neugierige Fragen (?), damit die Satzmelodie lebendig auf- und abschwingt!\n"
+      + "EISERNE THEMEN-TREUE: Antworte AUSSCHLIESSLICH und PRÄZISE auf die aktuelle Äußerung des Nutzers! Reite NIEMALS ungefragt auf alten Themen herum, wenn der Nutzer gerade nicht danach fragt.\n"
+      + "Gehe ECHT auf die Aussage des Nutzers ein – keine Roboter-Floskeln, kein Papageien-Echo!\n"
       + "Keine Emojis, kein 'Meister' in jedem Satz, keine langen Aufzählungen." + aktDok + diamantPrompt;
 
     tokVerlauf.push({ role: "user", parts: [{ text: text }] });
@@ -15687,8 +15836,7 @@ async function handleSpoken1Tok(text, vorabDiamant){
     const tGeminiEnde = Date.now();
     const dtGemini = tGeminiEnde - t0;
     setState("speaking");
-    /* v18.90: Mikrofon sicher pausieren, während der Lautsprecher spricht – schließt Selbsthören zu 100% aus! */
-    pauseRec();
+    /* v18.95: Mikrofon bleibt für Barge-In / Dazwischenreden aktiv – kein pauseRec()! */
     const tSynthStart = Date.now();
     try{
       let tErsterTon = 0;
@@ -15700,11 +15848,11 @@ async function handleSpoken1Tok(text, vorabDiamant){
     }catch(err){
       try{ await browserSpeak(finalAntwort); }catch(_){}
     }finally{
-      /* v18.93: Felsenfest – Mikrofon geht nach jedem Satz sofort und zuverlässig wieder auf! */
+      /* v18.99: Felsenfest – 350ms Nachhall-Schutz für den Raum vor Mikrofon-Wiederaufnahme */
       talking = false;
       if(activeMode === "1tok"){
         setState("listening");
-        listenAgain();
+        setTimeout(listenAgain, 350);
       }
     }
   }catch(e){
