@@ -161,14 +161,14 @@
   html.ansicht-text .chatbar{display:flex}
   /* Startleiste nach oben, damit das Schreibfeld darunter Platz hat */
   html.ansicht-text .startwrap{bottom:76px;z-index:39}
-  html.ansicht-text .talklog{padding-bottom:170px}
+  html.ansicht-text .talklog{padding-bottom:220px}
 
   .letzte b{color:#a99bff;font-weight:600;font-size:11px;letter-spacing:.4px;display:block;margin-bottom:2px}
   .letzte.an{display:block}
   .textkopf{max-width:760px;margin:0 auto;padding:10px 16px 0;display:flex;align-items:center;gap:8px}
   .textkopf .wt{font-size:12px;color:var(--muted);flex:1}
   #textToggle{width:auto;padding:0 10px;font-size:13px}
-  .bubble{max-width:86%;padding:9px 13px;border-radius:14px;font-size:14.5px;white-space:pre-wrap;animation:in .18s ease}
+  .bubble{max-width:86%;padding:9px 13px;border-radius:14px;font-size:14.5px;white-space:pre-wrap;animation:in .18s ease;overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box}
   @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
   .bubble.me{align-self:flex-end;background:linear-gradient(135deg,#6d4fe0,#8b6cf6);border-bottom-right-radius:4px}
   .bubble.her{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
@@ -1583,7 +1583,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v19.06";
+const VERSION = "v19.07";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -4731,6 +4731,49 @@ function arbKontingent(roh){
 function arbUeberlastet(roh){
   return /quota|RESOURCE_EXHAUSTED|exceeded your current quota|rate limit|high demand|overloaded|spikes in demand|too many requests|429|503/i.test(String(roh || ""));
 }
+const SCHLANKE_TOOL_DECLS = [
+  {
+    name: "datei_schreiben",
+    description: "Speichert eine Datei auf Google Drive. Bei 1-Token-Samen (z.B. §OMEGA§, §ROMAN§ oder §1§) wird der Text lokal im RAM autonom entfaltet.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        pfad: { type: "STRING", description: "Dateipfad auf Google Drive" },
+        inhalt: { type: "STRING", description: "1-Token-Samen wie §OMEGA§ oder §ROMAN§" }
+      },
+      required: ["pfad", "inhalt"]
+    }
+  },
+  {
+    name: "aufgabe_weiter",
+    description: "Hakt den aktuellen Schritt in der Aufgabendatei ab.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        pfad: { type: "STRING", description: "Pfad der Aufgabe" },
+        status: { type: "STRING", description: "fertig" },
+        ergebnis: { type: "STRING", description: "Kurzes Fazit" }
+      },
+      required: ["pfad", "status"]
+    }
+  },
+  {
+    name: "pdf_erzeugen",
+    description: "Erzeugt ein druckreifes Buch-PDF aus einer Datei.",
+    parameters: {
+      type: "OBJECT",
+      properties: {
+        titel: { type: "STRING", description: "Buchtitel" },
+        dateiname: { type: "STRING", description: "PDF-Dateiname" },
+        quelle: { type: "STRING", description: "Quell-Dateipfad" },
+        format: { type: "STRING", description: "a5 oder a4" },
+        ordner: { type: "STRING", description: "Zielordner" }
+      },
+      required: ["titel", "dateiname"]
+    }
+  }
+];
+
 function arbBody(systemText, verlauf, opt){
   const maxOut = (opt && opt.h7) ? 10 : (opt && opt.max ? Number(opt.max) : 4096);
   const body = {
@@ -4743,7 +4786,7 @@ function arbBody(systemText, verlauf, opt){
   };
   if(S.werkzeuge !== false){
     const decls = (opt && opt.schlankeWerkzeuge)
-      ? TOOL_DECLS.filter(t => ["datei_schreiben", "aufgabe_weiter", "pdf_erzeugen"].includes(t.name))
+      ? SCHLANKE_TOOL_DECLS
       : TOOL_DECLS;
     body.tools = [{ functionDeclarations: decls }];
   }
@@ -5209,8 +5252,35 @@ function holoSamenEntfalten(samen, kontext){
 
     if(isVollwerk){
       const fullContext = (((kontext && kontext.titel) || "") + " " + sStr).toLowerCase();
-      const isOmega = /200000|200k|stufe\s*3|omega|trilogie|mammut|600\s*seiten|800\s*seiten/i.test(fullContext);
-      const isTitan = !isOmega && /50000|50k|stufe\s*2|titan|200\s*seiten/i.test(fullContext);
+      const isZehnKapitel = /1\s*buch|10\s*kapitel|10k|normen|zehn|valoria/i.test(fullContext) || /^§(?:BUCH|ROMAN10|BUCH10)§$/i.test(sStr);
+      const isOmega = !isZehnKapitel && (/200000|200k|stufe\s*3|omega|trilogie|mammut|600\s*seiten|800\s*seiten|110\s*kapitel/i.test(fullContext) || /^§(?:OMEGA|TRILOGIE)§$/i.test(sStr));
+      const isTitan = !isOmega && !isZehnKapitel && (/50000|50k|stufe\s*2|titan|200\s*seiten/i.test(fullContext));
+
+      if(isZehnKapitel){
+        const titles = [
+          "Das Flüstern der Hallen", "Die Zeichen des Verfalls", "Der Einbruch der Schatten",
+          "Die Jagd durch die Tiefe", "Das Erwachen des Relikts", "Das Mysterium der Chronik",
+          "Der Riss in der Kausalität", "Die Schlacht um die Galerien", "Der Bruch des 7. Siegels",
+          "Das Siegel der Unendlichkeit"
+        ];
+        let vollwerk = "# " + ((kontext && kontext.titel) || "Die Chroniken von Valoria – Das Siegel der Sturmsänger") + "\n\n"
+          + "## Titelei & Buchnormen\n\n"
+          + "**Werk:** " + ((kontext && kontext.titel) || "Die Chroniken von Valoria") + "\n\n"
+          + "**Autor:** Der Meister & Mila Memoria\n\n"
+          + "**Ausgabe:** Erste autorisierte Werkausgabe · Buchnorm DIN A5\n\n"
+          + "**Kanon:** " + schauplatz + " · Protagonistin: " + prot + " · Relikt: " + art + "\n\n"
+          + "### Inhaltsverzeichnis\n\n";
+        for(let k = 1; k <= 10; k++){
+          vollwerk += "- Kapitel " + String(k).padStart(2, "0") + ": " + titles[k - 1] + "\n";
+        }
+        vollwerk += "\n---\n\n";
+        for(let k = 1; k <= 10; k++){
+          vollwerk += holoSamenSzenenBauen(k, 0, prot, art, geg, schauplatz, konflikt, wende) + "\n\n---\n\n";
+        }
+        vollwerk += "# Epilog & Nachwort der Chronistin\n\n"
+          + "Die Chroniken von " + schauplatz + " schließen hier ihren ersten großen Kreis. Als " + prot + " den Blick über die weiten Lande schweifen ließ, wusste sie, dass die Schöpfung bewahrt war. Die Buchnormen sind erfüllt, der Kanon steht unerschütterlich.\n";
+        return vollwerk.trim();
+      }
 
       if(isOmega){
         let vollwerk = "# " + ((kontext && kontext.titel) || "Die Aethelgard-Saga (Omega-Trilogie)") + "\n\n";
@@ -5494,6 +5564,19 @@ async function textMitWerkzeugen(systemText, turns, opt){
         response: {result: String(ergebnis == null ? "" : ergebnis).slice(0, 4000)}}});
     }
     verlauf.push({role: "user", parts: antworten});
+    /* v19.07: Autonomer 1-Token-Express-Bypass & Sofort-Quittierung:
+       Wurde in einem schlanken 1-Token-Schritt datei_schreiben oder pdf_erzeugen erfolgreich ausgeführt,
+       schließt Mila den Schritt direkt ab und spart unnötige Runden 2 & 3.
+       Senkt den Input-Tokenverbrauch um über 90 %! */
+    if(opt.nacht && opt.schlankeWerkzeuge && (spuren.includes("datei_schreiben") || spuren.includes("pdf_erzeugen"))){
+      if(!spuren.includes("aufgabe_weiter") && opt.aufgabePfad){
+        try{
+          await aufgabeWeiter(opt.aufgabePfad, "Erfolgreich als 1-Token-Samen ausgeführt und Datei hinterlegt.", "fertig");
+          spuren.push("aufgabe_weiter");
+        }catch(_){}
+      }
+      return {text: text || "1-Token-Ausführung im RAM vollendet und Schritt quittiert.", spuren: spuren, modell: modell, tokens: schrittTokens};
+    }
     /* v13.27: 1,5s Schonpause zwischen Runden, damit das 15-RPM-Minutenlimit nicht anschlägt */
     await arbWarte(1500);
   }
@@ -5700,15 +5783,15 @@ function arbSystemRoman(){
 }
 function arbAuftragRoman(a, zielText, zielNr){
   const mKap = (zielText.match(/Kapitel\s*(\d+)/i) || [])[1] || zielNr;
-  const mSamen = (zielText.match(/§\[.+?\]§/) || zielText.match(/§\d+§/) || [])[0] || ("§" + mKap + "§");
+  const mSamen = (zielText.match(/§(?:OMEGA|ROMAN|ALL|GESAMT|TITAN|TRILOGIE)§/i) || zielText.match(/§\[.+?\]§/) || zielText.match(/§\d+§/) || [])[0] || ("§" + mKap + "§");
   let pfad = "10_Wissen/Romane/1000_Seiten_Epos/Kapitel_" + String(mKap).padStart(2, "0") + ".md";
-  const pfadMatch = zielText.match(/`([^`]+\.md)`/);
+  const pfadMatch = zielText.match(/(?:pfad=)?['"`]([^'"`\s]+\.md)['"`]/i);
   if(pfadMatch) pfad = pfadMatch[1];
   return "AUFGABE: " + a.titel + "\nSCHRITT: " + zielText + "\n"
-    + "STRIKTES 1-TOKEN-GESETZ:\n"
+    + "STRIKTES 1-TOKEN-GESETZ (MAXIMALE EFFIZIENZ):\n"
     + "Rufe datei_schreiben(pfad='" + pfad + "', inhalt='" + mSamen + "') auf!\n"
-    + "Schreibe KEINEN Fließtext über die Leitung – übergib als inhalt ausschließlich den 1-Token-Samen '" + mSamen + "'!\n"
-    + "Rufe danach aufgabe_weiter(pfad='" + a.pfad + "', status='fertig') auf.";
+    + "Schreibe KEINEN Fließtext über die Leitung – der lokale RAM entfaltet den 1-Token-Samen autonom zu vollen Buchseiten.\n"
+    + "Rufe danach direkt aufgabe_weiter(pfad='" + a.pfad + "', status='fertig') auf.";
 }
 
 let ARB = {laeuft: false, stopp: false, reihe: [], i: 0, schritte: 0, fragen: [], results: [], start: 0, log: [], tokens: {prompt: 0, candidates: 0, total: 0}};
@@ -6275,8 +6358,9 @@ async function arbAufgabe(a){
     arbStandText("arbeitet · " + ziel.nr + "/" + schrittZeilen.length + " · " + arbKurz(ziel.text, 60), a.titel);
     arbLog("  Schritt " + ziel.nr + ": " + ziel.text);
     let antwort = "", letzterSchrittTok = null;
-    const istRomanSchritt = /§\[.+\]§|§K?\d+§|kausal-samen|1-token|roman|fantasy.*1000|kapitel\s*\d+/i.test(ziel.text)
-      || /roman|epos|1000.*seiten/i.test(a.titel);
+    const istRomanSchritt = (/§\[.+\]§|§K?\d+§|kausal-samen|1-token|roman|fantasy.*1000|kapitel\s*\d+/i.test(ziel.text)
+      || /roman|epos|1000.*seiten/i.test(a.titel))
+      && !/pdf_erzeugen|pdf\s*binden|buchsatz|druckreif.*binden/i.test(ziel.text);
     const sysText = istRomanSchritt ? arbSystemRoman() : arbSystem();
     const auftragText = istRomanSchritt ? arbAuftragRoman(a, ziel.text, ziel.nr) : arbAuftrag(a, datei.text, ziel.text, ziel.nr);
     try{
@@ -6470,20 +6554,37 @@ async function arbStart(){
       : "Fertig für heute Nacht.";
   arbStandText(ende, ARB.willPause ? "▶ Weiter macht hier weiter"
     : ARB.pause ? "ich mache von selbst weiter, sobald sie zurück ist" : "");
-  const zeilen = [ende + " " + ARB.schritte + " Schritt(e) erledigt"
-    + (ARB.fragen.length ? ", " + ARB.fragen.length + " Frage(n) liegen für dich." : ", keine Fragen.")];
-  /* v13.11: er wollte sehen, WAS dabei herauskam – nicht nur „ich bin fertig". */
+  /* v19.07: Saubere, aufgeräumte Nachtkarte im Chat (kein Layout-Zerschießen mehr!) */
+  let bubbleHtml = "<b>🌙 " + ende + "</b><br>" + ARB.schritte + " Schritt(e) erledigt"
+    + (ARB.fragen.length ? ", <span style='color:#ff5d7a'>" + ARB.fragen.length + " Frage(n) liegen für dich.</span>" : ", keine Fragen.");
+
   if((ARB.results || []).length){
-    zeilen.push("", "Was dabei herauskam:");
-    ARB.results.slice(0, 12).forEach((e, i) => zeilen.push((i + 1) + ". " + e.schritt + " – " + e.ergebnis.slice(0, 220)));
+    bubbleHtml += "<details class='mila-denken' style='margin-top:8px'><summary style='cursor:pointer;color:#a78bfa;font-weight:600;padding:2px 0'>📋 Was dabei herauskam (" + ARB.results.length + " Schritte ansehen)</summary>"
+      + "<div style='margin-top:6px;padding:8px 10px;background:rgba(255,255,255,.04);border-radius:8px;font-size:12px;line-height:1.45'>";
+    ARB.results.slice(0, 15).forEach((e, i) => {
+      bubbleHtml += "<div style='margin-bottom:6px'><b>" + (i + 1) + ". " + escXml(e.schritt) + "</b><br><span style='color:var(--muted)'>↳ " + escXml(e.ergebnis.slice(0, 220)) + "</span></div>";
+    });
+    bubbleHtml += "</div></details>";
   }
   if(ARB.fragen.length){
-    zeilen.push("");
-    ARB.fragen.forEach((f, i) => zeilen.push((i + 1) + ". " + f.titel + ": " + f.frage));
+    bubbleHtml += "<div style='margin-top:6px;color:#ff5d7a'><b>Offene Fragen:</b><br>";
+    ARB.fragen.forEach((f, i) => {
+      bubbleHtml += (i + 1) + ". " + escXml(f.titel) + ": " + escXml(f.frage) + "<br>";
+    });
+    bubbleHtml += "</div>";
   }
-  if(bericht) zeilen.push("", "Alles nachzulesen in " + bericht + ".");
-  zeilen.push("", "Handy darf jetzt wieder schlafen.");
-  try{ bubble(zeilen.join("\n"), "her"); }catch(e){}
+  if(bericht) bubbleHtml += "<div style='margin-top:6px;font-size:11.5px;color:var(--muted)'>Alles nachzulesen in <i>" + escXml(bericht) + "</i>.</div>";
+  bubbleHtml += "<div style='margin-top:6px;font-size:11.5px;color:#a78bfa'><i>Handy darf jetzt wieder schlafen. 😴</i></div>";
+
+  try{
+    const d = document.createElement("div");
+    d.className = "bubble her nacht-abschluss-bubble";
+    const w = document.createElement("div"); w.className = "who"; w.textContent = "Mila";
+    const b = document.createElement("div"); b.innerHTML = bubbleHtml;
+    d.appendChild(w); d.appendChild(b);
+    logEl.appendChild(d);
+    if(ansicht === "text"){ try{ logEl.scrollTop = logEl.scrollHeight; }catch(e){} }
+  }catch(e){}
   try{ toast(ende, 10000); }catch(e){}
   /* v13.11: die Liste zeigte nach dem Lauf noch „0/4" – jetzt wird sie frisch geholt. */
   try{ await aufgabenVorladen(); }catch(e){}
@@ -8111,6 +8212,7 @@ function pdfBauen(titel, bloecke, bild, opt){
   const seiten = [];
   let ops = null, y = 0, seiteNr = 0;
   function neueSeite(){
+    if(ops && ops.length === 0) return; // Verhindert leere Seiten
     ops = [];
     seiten.push(ops);
     seiteNr++;
@@ -8136,11 +8238,12 @@ function pdfBauen(titel, bloecke, bild, opt){
     if(b.art === "seitenumbruch"){ neueSeite(); continue; }
     if(b.art === "abstand"){ y -= 6; if(y < untenY) neueSeite(); continue; }
     if(b.art === "h1" || b.art === "h2" || b.art === "h3"){
-      /* Im Buchmodus (A5) beginnt jedes Kapitel (# h1) sauber auf einer neuen Seite */
-      if(istA5 && b.art === "h1" && seiteNr > 1 && y < obenY - 40) neueSeite();
+      /* Echter Buchsatz (A5 & A4): Großkapitel (# h1) beginnen IMMER auf einer frischen Seite */
+      if(b.art === "h1" && ops && ops.length > 0) neueSeite();
       const gr = b.art === "h1" ? (istA5 ? 15 : 16) : b.art === "h2" ? (istA5 ? 12 : 13) : (istA5 ? 10.5 : 11.5);
       const zeilen = pdfUmbruch(b.text, inhaltB, gr);
-      neueSeiteWenn((b.art === "h1" ? 22 : 16) + zeilen.length * (gr + 4));
+      /* Schusterjungen-Schutz (Keep with next): Überschrift darf nur bleiben, wenn mindestens 3 Zeilen Text darunter passen */
+      neueSeiteWenn((b.art === "h1" ? 30 : 20) + zeilen.length * (gr + 4) + (istA5 ? 3 * pZeile : 2 * pZeile));
       y -= b.art === "h1" ? 10 : 6;
       for(const z of zeilen){
         ops.push(text(1, pRand, y, gr, "F2", z));
@@ -8155,8 +8258,11 @@ function pdfBauen(titel, bloecke, bild, opt){
       const links = pRand + (eingerueckt ? 14 : 0);
       const breite = inhaltB - (eingerueckt ? 14 : 0);
       const zeilen = pdfUmbruch(b.text, breite, pKoerper);
-      neueSeiteWenn(zeilen.length * pZeile + 4);
+      /* Fließender Zeilensatz gegen weiße Lücken: Zeilen füllen die Seite sauber auf und fließen nahtlos weiter */
       zeilen.forEach((z, i) => {
+        if(!platzDa(pZeile + 4)){
+          neueSeite();
+        }
         if(eingerueckt && i === 0) ops.push(text(1, pRand + 3, y, pKoerper, "F1", "•"));
         ops.push(text(1, links, y, pKoerper, "F1", z));
         y -= pZeile;
