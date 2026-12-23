@@ -1583,7 +1583,7 @@ window.addEventListener("unhandledrejection", function(e){
    ===================================================================== */
 
 const LS = "milaRealtimeV1";
-const VERSION = "v19.14";
+const VERSION = "v19.15";
 window.VERSION = VERSION;
 try{
   const altCfg = JSON.parse(localStorage.getItem(LS) || "{}");
@@ -13146,6 +13146,17 @@ async function upSelbstHeilen(){
   }catch(e){ return null; }
 }
 async function upMerken(html){
+  /* ZERO-TRUST INTEGRITÄTS-WÄCHTER (v19.15): Schützt vor Fremdcode & Injektionen */
+  if(/rocket-loader|cdn-cgi|type="[a-f0-9]+-text\/javascript"/i.test(html)){
+    try{ feed("w", "🛡️ Quarantäne: Fremdcode im Update erkannt & automatisch desinfiziert!"); }catch(_){}
+    html = html
+      .replace(/<script\s+type="[a-f0-9]+-text\/javascript">/gi, "<script>")
+      .replace(/<script[^>]*rocket-loader[^>]*><\/script>/gi, "")
+      .replace(/<script[^>]*cdn-cgi[^>]*><\/script>/gi, "");
+  }
+  if(!/const\s+VERSION\s*=\s*"[^"]+"/i.test(html) || !/<\/html>/i.test(html)){
+    throw new Error("Quarantäne-Abbruch: Datei beschädigt oder unvollständig!");
+  }
   const db = await upDb();
   await new Promise((res, rej) => {
     const tx = db.transaction("fassungen", "readwrite");
